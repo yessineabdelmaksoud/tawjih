@@ -1,0 +1,53 @@
+[project]
+name = "tawjih"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Yessine Abdelmaksoud", email = "yessine.abdelmaksoud@youtestme.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.2",
+]
+llm = [
+    "litellm>=1.112.2",
+    "tenacity>=9.2.1",
+]
+cascade = [
+    "scikit-learn>=1.9.1",
+]
+# Graphe d'agent (P6) : LangGraph, routage déterministe, pas de multi-agent.
+agent = [
+    "langgraph>=0.6",
+]
+# Recherche documentaire (P5) et alignement des recommandations (P4) : BGE-M3 sur CPU, poids dans le cache HF.
+rag = [
+    "torch>=2.6",
+    "transformers>=4.50",
+    "numpy>=2.0",
+    "psycopg[binary]>=3.2",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]

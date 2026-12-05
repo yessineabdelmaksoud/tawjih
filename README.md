@@ -1,0 +1,185 @@
+# tawjih-api
+
+Backend de Tawjih : catalogue officiel des filières 2026 et calcul déterministe du score d'orientation.
+Aucun chiffre ne vient du modèle de langage : FG, T et positions sortent de ce moteur, testé sur les
+exemples officiels du guide.
+
+## Lancer
+
+```bash
+uv sync
+uv run uvicorn tawjih.api.app:app --reload --port 8000   # doc interactive : http://localhost:8000/docs
+uv run pytest -q
+```
+
+Les données viennent de `../tawjih-data/data` (ou du dossier indiqué par `TAWJIH_DATA`). Pour les lire dans PostgreSQL
+(base chargée par `tawjih-data/scripts/charger_base.py`) : `uv sync --extra postgres` puis
+`TAWJIH_PG_URL=postgresql://tawjih:<mot de passe>@127.0.0.1:5433/tawjih`. Les deux sources donnent le même catalogue
+(723 filières identiques, mêmes tests).
+Origines CORS autorisées : `TAWJIH_ORIGINES` (par défaut `http://localhost:5173`, le front).
+
+## Routes
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/sante` | état du service |
+| GET | `/api/regles` | formules FG par section, libellés des matières |
+| GET | `/api/filieres?type_bac=&q=&domaine=&tutelle=&limite=&decalage=` | liste filtrée des 723 filières |
+| GET | `/api/filieres/{code}` | une filière : formule, capacité et scores 2023–2025 par type de bac |
+| POST | `/api/fg` | `{section, notes}` → FG avec le détail ligne par ligne |
+| POST | `/api/score` | `{code, section, notes, gouvernorat?}` → FG, T, position, écarts, sources ; avec `gouvernorat`, le bonus de 7 % est décidé par Tawjih (`bonus_applique` : oui / non / indécidable, et `bonus_raison`) |
+| GET | `/api/catalogue` | les 723 filières en un appel (≈ 80 ko compressé) : intitulé, diplôme et durée lus dans le guide, libellés français du domaine et de l'université, offres par bac |
+| POST | `/api/scores` | `{section, notes, codes?}` → FG une fois, puis T et position pour chaque filière (erreur par filière au lieu de tout bloquer) |
+| POST | `/api/comparer` | `{code, section, t}` → place un score T donné par l'élève face aux derniers orientés, sans le recalculer |
+| POST | `/api/chat` | **P2** · un tour : `{message?, eleve_id?, conversation_id?, clarification?, confirmation?}` → blocs typés à afficher, suggestions, sources, profil, état du dialogue |
+| POST | `/api/eleves` | crée un élève (201) et rend son profil vide |
+| GET | `/api/eleves/{id}/profil?historique=` | profil dérivé + faits (confirmé / déduit / à confirmer, remplacé par…), rétention en jours |
+| PUT | `/api/eleves/{id}/faits` | `{cle, valeur}` : corriger un fait (`valeur: null` l'oublie) ; clé hors liste fermée → 422 |
+| POST | `/api/eleves/{id}/faits/{fait_id}/confirmation?accepte=` | accepter ou refuser une contradiction avant remplacement |
+| DELETE | `/api/eleves/{id}` | effacement complet (élève, conversations, tours, faits) |
+| POST | `/api/recommandations` | **P4** · `{eleve_id | profil, categorie?, limite?}` → filières classées, chaque raison renvoie à un champ calculé |
+| POST | `/api/agent` | **P6, expérimental** (`TAWJIH_AGENT=1`, sinon 404) : graphe LangGraph pour les demandes composées ; blocs, trace, validation |
+
+Erreurs structurées (`{erreur, message, details}`), pour que l'assistant sache quoi redemander :
+
+| Code HTTP | `erreur` | Quand |
+|---|---|---|
+| 404 | `filiere_inconnue` | code absent du guide 2026 |
+| 409 | `non_ouverte_a_la_section` | la filière n'accepte pas ce bac (`details.types_bac_acceptes`) |
+| 409 | `formule_a_verifier` | formule illisible dans le PDF officiel (code 10377) : pas de calcul approximatif |
+| 422 | `notes_manquantes` | `details.manquantes` liste les matières à demander à l'élève |
+
+## Structure
+
+```
+src/tawjih/moteur/   formules.py (lecteur sûr des formules T), score.py (FG, T, bonus, position),
+                     donnees.py (catalogue : PostgreSQL ou fichiers, règle du bonus), matieres.py (codes et alias),
+                     libelles.py (diplôme, durée, libellés FR des domaines et universités)
+src/tawjih/api/      app.py (routes), routes_chat.py (chat, profil, recommandations, agent), schemas.py (contrat)
+src/tawjih/chat/     service.py (un tour), faits.py (journal de faits, clés fermées), memoire.py (PostgreSQL ou RAM,
+                     rétention), blocs.py (contrat des blocs), gabarits.py (réponses déterministes)
+src/tawjih/nlu/      cascade.py, comprendre.py (règles), llm.py (étage LLM), politique.py, modeles/ (classifieur),
+                     v5.py + contexte.py + ecoles.json (NLU contextuel P3)
+src/tawjih/reco/     moteur.py (P4 : filtre dur, faisabilité, alignement, raisons), scores.py
+src/tawjih/rag/      chercher_documents (P5 : réécriture, filtre d'année, dense pgvector, reclasseur conditionnel)
+src/tawjih/agent/    graphe.py (P6 : LangGraph), outils.py (8 outils typés), redaction.py (P7 : LLM + validateur + repli)
+src/tawjih/llm.py    passerelle LiteLLM, indépendante du fournisseur ; masque noms, téléphones, e-mails
+src/tawjih/securite.py  masquage des données personnelles (P7)
+scripts/             entrainer_nlu.py
+tests/               moteur, catalogue, API, NLU, cascade, P2, P4, P5, P6, P7
+```
+
+## Drapeaux
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `TAWJIH_LLM_DANS_API` | `0` | l'API servie peut appeler le LLM (NLU v5 voie LLM, rédaction P7). À laisser à 0 tant que le fournisseur n'est pas validé pour de vrais élèves |
+| `TAWJIH_AGENT` | `0` | active `POST /api/agent` |
+| `TAWJIH_MEMOIRE` | `pg` | `ram` force la mémoire vive (sinon PostgreSQL, et la RAM si la base ne répond pas) |
+| `TAWJIH_RETENTION_JOURS` | `30` | les conversations expirent ; purge au plus une fois par heure, déclenchée par `/api/chat` |
+| `TAWJIH_TESTS_RAG` | — | `1` lance les tests P5 qui demandent pgvector et les modèles BGE |
+
+Extras : `uv sync --extra postgres --extra cascade --extra llm --extra rag --extra agent`.
+
+## Fournisseurs LLM et bascule
+
+Tout appel passe par `tawjih.llm.structure` (noms, téléphones et e-mails masqués avant l'envoi). Les modèles sont
+essayés dans l'ordre de la chaîne `TAWJIH_LLM_MODELE` puis `TAWJIH_LLM_SECOURS` :
+
+```
+TAWJIH_LLM_MODELE=gemini/gemini-3.1-flash-lite
+TAWJIH_LLM_SECOURS=gemini/gemini-3.5-flash-lite,zai/glm-4.5-flash
+GEMINI_API_KEY=…   ZAI_API_KEY=…   (dans .env, jamais commité)
+```
+
+- On passe au modèle suivant sur une erreur du fournisseur (réseau, quota 429, refus). Une réponse hors schéma n'est
+  pas réessayée ailleurs : elle rend `None` et le code répond sans LLM.
+- Un modèle au quota épuisé est sauté pendant 15 min (`TAWJIH_LLM_PAUSE_QUOTA`), ou 1 h si le fournisseur parle du
+  quota du jour : les 500 requêtes par jour de l'offre gratuite Gemini ne coûtent plus un essai raté par message.
+- GLM (Z.ai, `glm-4.5-flash` gratuit) est appelé sans son mode « réflexion » : environ 1 à 2 s au lieu de 4 à 7 s,
+  et une sortie JSON valide. `TAWJIH_LLM_REFLEXION=1` le réactive.
+- Qualité mesurée sur le dev v2 (`tawjih-eval/README.md`, P3) : GLM-4.5-flash fait moins bien que la voie rapide
+  sans LLM sur la question à poser (69 % contre 77 %), avec 14 réponses hors schéma sur 143 et 11 s au p95.
+- Un secours sans clé est sauté. `disponible()` est vrai dès qu'un modèle de la chaîne a sa clé.
+- Les mesures (`llm.MESURES`) comptent les réponses par modèle (`par_modele`) et les modèles sautés (`sautes`) ; les
+  résultats d'évaluation les reprennent (`reponses_par_modele`), pour qu'une passe qui mêle deux modèles se voie.
+
+Avant de vrais élèves : ni l'offre gratuite Gemini ni celle de Z.ai ne sont validées pour la confidentialité.
+`TAWJIH_LLM_DANS_API` reste à 0.
+
+## Limites connues
+
+- Bonus géographique : Tawjih applique la règle « même gouvernorat » et la liste des filières exclues (p. 68). Il ne
+  calcule pas encore la règle de l'établissement le plus proche : il répond alors « indécidable » (`null`).
+  4 établissements n'ont pas encore de gouvernorat vérifié.
+- Noms des filières en arabe uniquement ; les noms français viendront des sites universitaires.
+
+## Compréhension des messages (NLU)
+
+`POST /api/comprendre` `{message, historique?, profil?}` → intention, section, notes, sujets, codes, ville,
+intérêts, nombre (FG ou score) et son sens, hors guide, filières candidates, et **la première question à poser**.
+La réponse ajoute `details` : pour chaque sujet, son libellé, `hors_guide` et ses filières (le premier filtré
+par la ville), pour que le front n'ait besoin que d'un appel. Le front (`tawjih/src/services/assistant.ts`)
+construit sa réponse sur cette compréhension et retombe sur sa compréhension locale si l'API ne répond pas.
+
+- `tawjih/nlu/comprendre.py` : règles et lexiques (darja en écriture arabe, arabizi, français, anglais), sans réseau.
+- `tawjih/nlu/politique.py` : que demander en premier (sens du nombre > section > filière > notes du FG ;
+  section > intérêts). Du code, pas du modèle : le jeu d'évaluation (`tawjih-eval`) applique la même fonction.
+- `tawjih/nlu/sujets.json` : sujets reliés au catalogue par un motif sur l'intitulé arabe (source unique).
+- `tawjih/nlu/cascade.py` : **la cascade** servie par `/api/comprendre`. Chaque étage rend une intention et une
+  confiance ; on ne passe au suivant qu'en cas de doute :
+
+  | étage | quand il tranche | coût |
+  |---|---|---|
+  | 1. règles (`comprendre.py`) | leur précision mesurée pour l'intention prédite ≥ 0,85 | 0, sans réseau |
+  | 2. classifieur (TF-IDF caractères 2–5 + mots 1–2 + intention des règles, régression logistique) | probabilité ≥ 0,75 | < 1 ms |
+  | 3. LLM externe (`nlu/llm.py`) | les deux doutent, ou le filet détresse s'allume | un appel |
+  | sans LLM configuré | le classifieur (repli choisi sur la validation) | 0 |
+
+  Quel que soit l'étage, l'extraction (section, notes, codes, ville) et la question à poser viennent du code.
+  La réponse dit `source` (`regles`, `classifieur`, `llm`) et `confiance`.
+  **Filet détresse** : si p(détresse) ≥ 0,07 sans que l'intention soit détresse, `alerte_detresse` est levée ; le
+  front garde sa réponse et y ajoute la carte de soutien. L'intention n'est pas forcée (trop de fausses alertes sur les
+  messages courts).
+- `tawjih/llm.py` : **passerelle LLM unique, indépendante du fournisseur** (LiteLLM : Mistral, Gemini, OpenAI, Groq,
+  Anthropic…). Sortie JSON validée par un schéma Pydantic, modèles de secours, délai, et des compteurs par tâche
+  (appels, échecs, secondes, jetons, coût) sans jamais journaliser le contenu des messages. Réglages dans `.env`
+  (copier `.env.example`, ignoré par git) : `TAWJIH_LLM_MODELE`, `TAWJIH_LLM_SECOURS`, `TAWJIH_LLM_DELAI` et la clé
+  du fournisseur. Sans eux, Tawjih marche sans LLM.
+- `tawjih/nlu/llm.py` : l'étage LLM. **Le LLM ne voit aucun nombre de l'élève** : notes et scores deviennent des
+  renvois ⟦n1⟧, ⟦n2⟧ ; le LLM dit à quoi sert chaque renvoi et le code remet la valeur. Il ne peut ni inventer ni
+  modifier une note. Sujets et villes sont des listes fermées, les codes doivent figurer dans le message ;
+  hors schéma ou en erreur, il rend `None` et la cascade continue sans lui.
+- `scripts/entrainer_nlu.py` : entraîne le classifieur et calibre les seuils sur une part de **validation** (20 %,
+  graine 2026) des 1 957 messages annotés de `tawjih-data` ; ni le dev ni le test de `tawjih-eval` n'y servent.
+  Écrit `nlu/modeles/intention.joblib` et `cascade.json` (seuils, précision des règles par intention, mesures, courbe
+  seuil → part envoyée au LLM). `--sans-regles` fait l'ablation.
+
+```bash
+uv sync --extra cascade --extra llm
+uv run scripts/entrainer_nlu.py
+cp .env.example .env    # puis remplir le modèle et la clé à la main (facultatif)
+```
+
+Mesures. Sur la validation (392 messages) : règles 48 %, classifieur 74 % (F1 macro 0,74), cascade sans LLM 74 %
+(70 % sur la part réécrite depuis Reddit). En gardant 90 % d'exactitude sur ce que la cascade tranche seule, 46 % des
+messages iraient au LLM. Le seuil du classifieur règle ce compromis :
+
+| seuil classifieur | 0,3 | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 |
+|---|---|---|---|---|---|---|
+| part envoyée au LLM | 10 % | 20 % | 31 % | 40 % | 52 % | 67 % |
+| exactitude sur le reste | 75 % | 79 % | 85 % | 89 % | 93 % | 96 % |
+
+Sur le test de `tawjih-eval` (149 vraies questions Reddit 2026, mesuré une fois), sans LLM : intention 40 → **62 %**,
+question 71 → 80 %, cas exacts 24 → **32 %** par rapport aux règles seules. La détresse reste le point faible (2 sur 5,
+alerte comprise). Avec l'étage LLM (`gemini-3.1-flash-lite`, qui ne tranche que l'intention) : intention **78 %**, question
+87 %, cas exacts **40 %**, détresse 4 sur 5 ; 56 % des messages du test passent par le LLM, 2 s par appel (détail
+dans `tawjih-eval/README.md`). `TAWJIH_LLM_PAR_MINUTE` espace les appels pour les quotas des offres gratuites ;
+les tests retirent le LLM configuré (`tests/conftest.py`) et ne touchent jamais au réseau.
+**L'API servie n'appelle pas le LLM par défaut** : il faut `TAWJIH_LLM_DANS_API=1`, à laisser à 0 tant que le
+fournisseur n'est pas validé pour de vrais élèves. L'évaluation (`tawjih-eval predire --llm`) n'en dépend pas.
+
+Goûts et refus déclarés : « n7eb informatique », « j'aime le droit » donnent `preferences` (sujet, polarité) et
+les catégories d'intérêt du sujet (`sujets.json`, champ `interets`, choix éditorial) ; « ma n7ebch el medecine »
+donne une préférence négative, et un sujet refusé n'est jamais visé. `candidates` et le détail du premier sujet
+visé sortent d'une seule fonction (`politique.filieres_du_sujet`) et ne peuvent plus diverger.
