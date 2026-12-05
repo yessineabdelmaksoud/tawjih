@@ -54,6 +54,8 @@ class Etat(TypedDict, total=False):
     validation: dict
     trace: list[str]
     t0: float
+    imposes: dict  # ce que l'élève a choisi dans une carte (filière…) pour reprendre une demande en attente
+    notes_refusees: list[dict]
 
 
 def _trace(e: Etat, x: str) -> list[str]:
@@ -67,7 +69,7 @@ def lire(e: Etat) -> Etat:
     from tawjih.nlu import Tour, v5
 
     hist = [t if isinstance(t, Tour) else Tour(**t) for t in e.get("historique", [])]
-    c = v5.comprendre(e["message"], hist, e["profil"].connu(), avec_llm=llm.dans_api())
+    c = e.get("c") or v5.comprendre(e["message"], hist, e["profil"].connu(), avec_llm=llm.dans_api())
     return {"c": c, "historique": hist, "trace": _trace(e, f"lire:{c.intention}:{'+'.join(c.intentions)}")}
 
 
@@ -80,16 +82,37 @@ def maj_etat(e: Etat) -> Etat:
     refuses = {x.sujet for x in c.preferences if x.polarite == "negative"} | set(p.sujets_refuses)
     sujets = [s for s in c.sujets if s not in refuses] or [r.valeur for r in c.references if r.type == "sujet"] or [
         s for s in et.get("sujets_vises") or [] if s not in refuses]
+    imposes = e.get("imposes") or {}
+    if imposes.get("codes"):
+        codes = list(imposes["codes"])
+    section = imposes.get("section") or c.section or et.get("section") or p.section
+    notes, refusees = _notes_valides({**p.notes, **(et.get("notes") or {}), **c.notes}, section)
     entrees = {
-        "section": c.section or et.get("section") or p.section,
-        "notes": {**p.notes, **(et.get("notes") or {}), **c.notes},
+        "section": section,
+        "notes": notes,
         "codes": codes, "codes_ecoles": ecoles, "sujets": sujets, "refuses": sorted(refuses),
         "ville": c.ville or et.get("ville") or (e.get("contexte") or {}).get("ville"),
         "interets": list(dict.fromkeys([*p.interets, *c.interets])),
         "aimes": list(dict.fromkeys([*p.sujets_aimes, *(x.sujet for x in c.preferences if x.polarite == "positive")])),
         "etat_rag": {"sujets_vises": sujets, "codes": codes, "ville": c.ville or et.get("ville")},
     }
-    return {"entrees": entrees, "trace": _trace(e, "maj_etat")}
+    return {"entrees": entrees, "notes_refusees": refusees,
+            "trace": _trace(e, "maj_etat" + (f":notes_refusees={len(refusees)}" if refusees else ""))}
+
+
+def _notes_valides(notes: dict, section: str | None) -> tuple[dict[str, float], list[dict]]:
+    """Les notes utilisables pour cette section ; les autres sont écartées et rendues (pour le dire à l'élève)."""
+    from tawjih.moteur.matieres import NotesInvalides, valider_notes
+
+    gardees, refusees = {}, []
+    for m, n in notes.items():
+        if n is None:
+            continue
+        try:
+            gardees.update(valider_notes({m: n}, section))
+        except NotesInvalides as x:
+            refusees += x.erreurs
+    return gardees, refusees
 
 
 def _besoin_documents(message: str) -> bool:
@@ -110,9 +133,13 @@ def question_documents(message: str) -> str:
 
 def router(e: Etat) -> str:
     c = e["c"]
-    if c.intention in ("detresse", "salutation", "hors_sujet", "inconnue", "decouverte"):
+    if c.intention == "detresse" or c.alerte_detresse:
         return "simple"
-    if len(set(c.intentions)) >= 2 or _besoin_documents(e["message"]):
+    if c.intention in ("hors_sujet", "inconnue") and _besoin_documents(e["message"]):
+        return "planifier"  # « kifech nsajel fil bonus » : le classifieur se trompe, le guide a peut-être la réponse
+    if c.intention in ("salutation", "hors_sujet", "inconnue", "decouverte"):
+        return "simple"
+    if len(set(c.intentions)) >= 2 or _besoin_documents(e["message"]) or e.get("imposes"):
         return "planifier"
     return "simple"
 
@@ -121,7 +148,14 @@ def simple(e: Etat) -> Etat:
     """Voie simple : un seul calcul déterministe (gabarits de P2), sans planificateur."""
     from tawjih.chat.service import repondre
 
-    r = repondre(e["c"], e["profil"], e.get("contexte") or {})
+    c, x = e["c"], e["entrees"]
+    if c.intention in ("calcul_score", "question_admission", "info_filiere") and not c.codes and not c.sujets:
+        # « w najem nodkhel ? » : la filière vient de l'état du dialogue (références, tours précédents)
+        if x["codes"]:
+            c = c.model_copy(update={"codes": list(x["codes"])[:1]})
+        elif x["sujets"]:
+            c = c.model_copy(update={"sujets": list(x["sujets"])})
+    r = repondre(c, e["profil"], e.get("contexte") or {})
     return {"mode": "simple", "reponse": r, "plan": [], "resultats": [], "trace": _trace(e, "simple:gabarit")}
 
 
@@ -129,7 +163,8 @@ def planifier(e: Etat) -> Etat:
     c, x = e["c"], e["entrees"]
     its = list(dict.fromkeys(c.intentions or [c.intention]))
     plan: list[dict] = []
-    if "comparaison" in its:  # comparer calcule déjà le T et les seuils de chaque filière comparée
+    if "comparaison" in its and (len(x["codes"]) >= 2 or len(x["sujets"]) >= 2):
+        # comparer calcule déjà le T et les seuils de chaque filière comparée
         its = [i for i in its if i not in ("calcul_score", "question_admission")] or its
     besoin_codes = any(i in its for i in ("calcul_score", "question_admission", "info_filiere")) or (
         "comparaison" in its and len(x["sujets"]) < 2)
@@ -205,6 +240,17 @@ def executer(e: Etat) -> Etat:
         s = O.appeler(etape["outil"], entree)
         res[etape["id"]] = s
         sorties.append({"outil": etape["outil"], "id": etape["id"], "entree": entree, "sortie": s.model_dump()})
+        if etape["outil"] == "comparer" and not s.ok:  # repli : le score des filières reconnues, s'il était demandé
+            from tawjih.moteur import catalogue
+
+            its = set(e["c"].intentions or [e["c"].intention])
+            connus = [k for k in entree["codes"] if k in catalogue().filieres]
+            if its & {"calcul_score", "question_admission"} and e["entrees"]["section"]:
+                for k in connus[:2]:
+                    sc = O.appeler("calculer_score", {"section": e["entrees"]["section"], "notes": e["entrees"]["notes"],
+                                                      "code": k})
+                    sorties.append({"outil": "calculer_score", "id": f"score-{k}", "entree": {"code": k},
+                                    "sortie": sc.model_dump()})
     return {"resultats": sorties, "questions": questions,
             "trace": _trace(e, "executer:" + ",".join(f"{s['outil']}={'ok' if s['sortie']['ok'] else s['sortie']['erreur']}"
                                                       for s in sorties))}
@@ -242,7 +288,9 @@ def valider(e: Etat) -> Etat:
 
         STATS[f"filet:{v['motif']}"] += 1
         r = e["reponse"]
+        textes = [b for b in r.blocs if isinstance(b, Texte)]
         blocs = [Texte(texte="Voici ce que j'ai calculé (détails et sources dans les cartes ci-dessous)."),
+                 *textes[1:],  # les explications de couverture (déterministes) restent
                  *[b for b in r.blocs if not isinstance(b, Texte)]]
         return {"validation": {**v, "texte_remplace": True}, "reponse": r.model_copy(update={"blocs": blocs}),
                 "trace": _trace(e, "valider:ko:texte_remplace")}
@@ -275,13 +323,18 @@ _GRAPHE = None
 
 
 def executer_agent(message: str, profil: F.Profil | None = None, historique: list | None = None,
-                   contexte: dict | None = None, eleve_id: str | None = None) -> Etat:
+                   contexte: dict | None = None, eleve_id: str | None = None, c: Any = None,
+                   imposes: dict | None = None) -> Etat:
+    """`c` : compréhension déjà faite (le service de chat la calcule d'abord pour savoir si le message répond à une
+    carte en attente) ; `imposes` : un choix fait dans une carte, pour reprendre une demande composée."""
     global _GRAPHE
     if _GRAPHE is None:
         _GRAPHE = construire_graphe()
     t0 = time.perf_counter()
-    e = _GRAPHE.invoke({"message": message, "profil": profil or F.Profil(), "historique": historique or [],
-                        "contexte": contexte or {}, "eleve_id": eleve_id, "trace": [], "t0": t0},
-                       {"recursion_limit": 20})
+    depart = {"message": message, "profil": profil or F.Profil(), "historique": historique or [],
+              "contexte": contexte or {}, "eleve_id": eleve_id, "trace": [], "t0": t0, "imposes": imposes or {}}
+    if c is not None:
+        depart["c"] = c
+    e = _GRAPHE.invoke(depart, {"recursion_limit": 20})
     e["ms"] = round(1000 * (time.perf_counter() - t0), 1)
     return e

@@ -90,7 +90,13 @@ def libelle(cle: str, valeur: Any) -> str:
 
 def _ecrire(mem: Memoire, eleve: str, cle: str, valeur: Any, statut: str, source: str, tour_id: int | None,
             existants: dict[str, Fait]) -> Confirmation | None:
-    """Ajoute un fait. Contredit un fait confirmé → `a_confirmer` et une demande de confirmation."""
+    """Ajoute un fait. Contredit un fait confirmé → `a_confirmer` et une demande de confirmation.
+    Une clé invalide n'est jamais écrite (la NLU ne produit que des listes fermées : c'est un garde-fou)."""
+    if not cle_valide(cle, valeur):
+        import logging
+
+        logging.getLogger(__name__).warning("fait refusé : clé ou valeur invalide (%s)", cle.split(":")[0])
+        return None
     ancien = existants.get(cle)
     if ancien is not None and ancien.valeur == valeur:
         if ancien.statut == "deduit" and statut == "confirme":
@@ -133,8 +139,29 @@ def enregistrer(mem: Memoire, eleve: str, c: Comprehension, tour_id: int | None)
     return demandes
 
 
+class FaitInvalide(ValueError):
+    pass
+
+
+def hors_section(section: str | None, cle: str, valeur: Any) -> list[dict]:
+    """Erreurs si `cle` est une note qui ne va pas avec la section (vide sinon). Une section qui change ne
+    supprime pas les anciennes notes : elles restent visibles et corrigeables sur la page profil."""
+    if not cle.startswith("note:") or valeur is None:
+        return []
+    from tawjih.moteur.matieres import NotesInvalides, valider_notes
+
+    try:
+        valider_notes({cle.split(":", 1)[1]: valeur}, section)
+    except NotesInvalides as x:
+        return x.erreurs
+    return []
+
+
 def choisir(mem: Memoire, eleve: str, cle: str, valeur: Any, source: str = "choix") -> None:
-    """L'élève choisit ou corrige lui-même (carte de clarification, page profil) : confirmé, remplace l'ancien."""
+    """L'élève choisit ou corrige lui-même (carte de clarification, page profil) : confirmé, remplace l'ancien.
+    Une clé ou une valeur invalide (matière inconnue, note hors 0–20…) est refusée : FaitInvalide."""
+    if not cle_valide(cle, valeur):
+        raise FaitInvalide(f"clé ou valeur invalide : {cle}")
     existants = actifs(mem.faits(eleve))
     ancien = existants.get(cle)
     if ancien is not None and ancien.valeur == valeur:

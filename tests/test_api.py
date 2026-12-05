@@ -107,7 +107,10 @@ def test_score_notes_manquantes():
 def test_score_section_non_ouverte():
     ouvertes = client.get("/api/filieres/10101").json()["types_bac"]
     fermee = next(s for s in ["sport", "sciences_techniques", "mathematiques"] if s not in ouvertes)
-    r = client.post("/api/score", json={"code": "10101", "section": fermee, "notes": LETTRES})
+    from tawjih.nlu import politique
+
+    notes = {m: 12 for m in politique.coefficients_fg()[fermee]}
+    r = client.post("/api/score", json={"code": "10101", "section": fermee, "notes": notes})
     assert r.status_code == 409
     assert r.json()["details"]["types_bac_acceptes"] == ouvertes
 
@@ -157,7 +160,9 @@ def test_scores_en_lot():
 def test_scores_codes_choisis_et_erreurs_par_filiere():
     ouvertes = client.get("/api/filieres/10101").json()["types_bac"]
     fermee = next(s for s in ["sport", "sciences_techniques"] if s not in ouvertes)
-    notes = {"MG": 12, "TE": 12, "M": 12, "SP": 12, "F": 12, "Ang": 12, "SB": 12, "SpSport": 12, "EP": 12, "PH": 12}
+    from tawjih.moteur.matieres import matieres_de_section
+
+    notes = {m: 12 for m in ["MG", "TE", "M", "SP", "F", "Ang", "SB", "SpSport", "EP", "PH"] if m in matieres_de_section(fermee)}
     d = client.post("/api/scores", json={"section": fermee, "notes": notes, "codes": ["10101", "99999"]}).json()
     assert [x["erreur"] for x in d["resultats"]] == ["non_ouverte_a_la_section", "filiere_inconnue"]
 
@@ -172,3 +177,11 @@ def test_comparer_score_indique():
     assert d["position"] == "certaines-annees"
     assert d["ecarts"]["2023"] == pytest.approx(2.3883)
     assert client.post("/api/comparer", json={"code": "10101", "section": "lettres", "t": 999}).status_code == 422
+
+
+def test_notes_d_une_autre_section_refusees():
+    """Une matière qui n'existe pas dans la section est refusée, jamais ignorée en silence."""
+    r = client.post("/api/score", json={"code": "10101", "section": "mathematiques", "notes": {**LETTRES, "Ec": 12}})
+    assert r.status_code == 422 and "Économie" in r.text
+    r = client.post("/api/fg", json={"section": "lettres", "notes": {"Math": 12}})
+    assert r.status_code == 422 and "matière inconnue" in r.text

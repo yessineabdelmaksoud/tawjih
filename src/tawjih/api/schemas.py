@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from tawjih.moteur.matieres import canonique
 
@@ -55,6 +55,20 @@ class Notes(BaseModel):
                 raise ValueError(f"note hors de 0–20 pour {code} : {note}")
             propres[c] = note
         return propres
+
+    @model_validator(mode="after")
+    def matieres_de_la_section(self):
+        """Une note d'une matière qui n'existe pas dans la section (SVT en économie-gestion) est refusée : ignorée,
+        elle donnerait un score faux sans que l'élève le voie."""
+        section = getattr(self, "section", None)
+        if section:
+            from tawjih.moteur.matieres import NotesInvalides, valider_notes
+
+            try:
+                valider_notes(self.notes, section)
+            except NotesInvalides as x:
+                raise ValueError(str(x)) from None
+        return self
 
 
 class FgRequete(Notes):

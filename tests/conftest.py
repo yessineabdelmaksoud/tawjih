@@ -9,3 +9,4 @@ def _sans_llm_reel(monkeypatch):
     monkeypatch.delenv("TAWJIH_LLM_SECOURS", raising=False)
     monkeypatch.delenv("TAWJIH_LLM_PAR_MINUTE", raising=False)
     monkeypatch.delenv("TAWJIH_LLM_DANS_API", raising=False)
+    monkeypatch.delenv("TAWJIH_LLM_SECOURS_EXPERIMENTAL", raising=False)

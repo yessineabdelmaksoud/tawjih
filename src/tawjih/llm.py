@@ -6,7 +6,8 @@ requête et rédaction. Le fournisseur se choisit par configuration, sans touche
     TAWJIH_LLM_MODELE   modèle principal au format LiteLLM : « mistral/mistral-large-latest »,
                         « gemini/gemini-2.5-flash », « openai/gpt-4.1-mini », « groq/llama-3.3-70b-versatile »…
     TAWJIH_LLM_SECOURS  modèles de secours, séparés par des virgules, essayés dans l'ordre si le précédent échoue
-                        (réseau, quota, refus). Ex. « gemini/gemini-3.5-flash-lite,zai/glm-4.5-flash ».
+                        (réseau, quota, refus). Ex. « gemini/gemini-3.5-flash-lite ». GLM (zai/…) y est ignoré
+                        sauf TAWJIH_LLM_SECOURS_EXPERIMENTAL=1 (qualité insuffisante mesurée sur le dev v2).
     TAWJIH_LLM_PAUSE_QUOTA  secondes pendant lesquelles un modèle qui a épuisé son quota est sauté (défaut 900 ;
                         3600 si le fournisseur dit que c'est le quota du jour)
     TAWJIH_LLM_REFLEXION  1 pour laisser les modèles GLM « réfléchir » avant de répondre (défaut 0 : ~1 s au lieu de 6)
@@ -72,10 +73,20 @@ def secours() -> list[str]:
     return [m.strip() for m in os.environ.get("TAWJIH_LLM_SECOURS", "").split(",") if m.strip()]
 
 
+# Modèles écartés de la bascule automatique tant que leur qualité ne la justifie pas (mesure : tawjih-eval README,
+# P3, GLM-4.5-flash sur le dev v2 : question à poser 69 % contre 77 % sans LLM, p95 11 s). Ils restent utilisables
+# comme modèle principal choisi exprès, ou en secours avec TAWJIH_LLM_SECOURS_EXPERIMENTAL=1.
+SECOURS_EXCLUS = ("zai/",)
+
+
 def chaine() -> list[str]:
-    """Le modèle principal puis ses secours, sans doublon."""
+    """Le modèle principal puis ses secours, sans doublon (secours expérimentaux exclus par défaut)."""
     m = modele()
-    return list(dict.fromkeys([m, *secours()])) if m else []
+    if not m:
+        return []
+    autorises = os.environ.get("TAWJIH_LLM_SECOURS_EXPERIMENTAL", "0") == "1"
+    sec = [x for x in secours() if autorises or not x.startswith(SECOURS_EXCLUS)]
+    return list(dict.fromkeys([m, *sec]))
 
 
 # LiteLLM ne sait pas dire qu'il manque la clé de certains fournisseurs (Z.ai) : on la vérifie nous-mêmes.

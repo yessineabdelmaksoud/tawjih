@@ -30,31 +30,6 @@ def chat(req: RequeteChat) -> ReponseChat:
     return tour(req)
 
 
-class RequeteAgent(BaseModel):
-    message: str
-    eleve_id: str | None = None
-    historique: list[dict] = []
-
-
-@routeur.post("/agent")
-def agent(req: RequeteAgent):
-    """Expérimental (P6/P7), désactivé par défaut (TAWJIH_AGENT=1) : graphe LangGraph pour les demandes composées.
-
-    Lit le profil de l'élève (sans l'écrire) ; rend les blocs, la trace du graphe et la validation du texte."""
-    import os
-
-    if os.environ.get("TAWJIH_AGENT", "0") != "1":
-        return JSONResponse(status_code=404, content={"erreur": "agent_desactive", "message": "TAWJIH_AGENT=1 pour l'activer.",
-                                                      "details": None})
-    from tawjih.agent import executer_agent
-
-    mem = memoire()
-    profil = F.profil(mem.faits(req.eleve_id)) if req.eleve_id and mem.eleve_existe(req.eleve_id) else F.Profil()
-    e = executer_agent(req.message, profil, req.historique[-8:])
-    return {"reponse": e["reponse"].model_dump(), "mode": e["mode"], "trace": e["trace"], "validation": e.get("validation"),
-            "ms": e["ms"]}
-
-
 class ProfilComplet(BaseModel):
     eleve_id: str
     profil: EtatProfil
@@ -98,6 +73,10 @@ def corriger(eleve_id: str, corr: Correction):
     if not F.cle_valide(corr.cle, corr.valeur):
         return JSONResponse(status_code=422, content={"erreur": "fait_invalide", "message": f"Clé ou valeur invalide : {corr.cle}",
                                                       "details": None})
+    hors = F.hors_section(F.profil(mem.faits(eleve_id)).section, corr.cle, corr.valeur)
+    if hors:
+        return JSONResponse(status_code=422, content={"erreur": "notes_invalides", "message": hors[0]["message"],
+                                                      "details": hors})
     if corr.valeur is None:
         F.oublier(mem, eleve_id, corr.cle)
     else:

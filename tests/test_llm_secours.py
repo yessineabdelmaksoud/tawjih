@@ -28,6 +28,7 @@ def chaine(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test")
     monkeypatch.setenv("ZAI_API_KEY", "test")
     monkeypatch.setenv("TAWJIH_LLM_PAR_MINUTE", "0")
+    monkeypatch.setenv("TAWJIH_LLM_SECOURS_EXPERIMENTAL", "1")
     monkeypatch.setattr(llm, "_pause", {})
     appels = []
     return appels
@@ -86,3 +87,10 @@ def test_disponible_si_un_modele_de_la_chaine_a_sa_cle(monkeypatch, chaine):
     assert llm.disponible()  # GLM a sa clé
     monkeypatch.delenv("ZAI_API_KEY")
     assert not llm.disponible()
+
+
+def test_glm_hors_de_la_bascule_par_defaut(monkeypatch, chaine):
+    monkeypatch.delenv("TAWJIH_LLM_SECOURS_EXPERIMENTAL")
+    assert llm.chaine() == ["gemini/principal", "gemini/second"]
+    monkeypatch.setenv("TAWJIH_LLM_MODELE", "zai/glm-4.5-flash")  # choisi exprès comme principal : permis
+    assert llm.chaine()[0] == "zai/glm-4.5-flash"

@@ -44,14 +44,17 @@ def chercher_filieres(e: EntreeFilieres) -> Sortie:
 
     cat = catalogue().filieres
     codes = [c for c in e.codes if c in cat] or list(politique.candidates(e.sujets, [], e.ville))
+    hors_section = False
     if e.section:
-        codes = [c for c in codes if e.section in cat[c].offres] or codes
+        ouvertes = [c for c in codes if e.section in cat[c].offres]
+        hors_section = bool(codes) and not ouvertes  # rien d'ouvert à sa section : on montre quand même, en le disant
+        codes = ouvertes or codes
     codes = codes[: e.limite]
     items = [{"code": c, "intitule": intitule(cat[c].nom), "etablissement": cat[c].etablissement,
               "gouvernorat": cat[c].gouvernorat} for c in codes]
     return Sortie(ok=bool(items), erreur=None if items else "aucune_filiere",
                   faits=[f"filière {i['code']} : {i['intitule']} ({i['etablissement']})" for i in items],
-                  donnees={"codes": codes, "items": items})
+                  donnees={"codes": codes, "items": items, "aucune_ouverte_a_la_section": hors_section})
 
 
 # ─── 2. calculer_score ───────────────────────────────────────────────────────
@@ -72,7 +75,11 @@ def calculer_score(e: EntreeScore) -> Sortie:
         return Sortie(ok=False, erreur="notes_manquantes", donnees={"manquantes": manque})
     r = resultat(e.code, e.section, e.notes)
     if r.t is None:
-        return Sortie(ok=False, erreur=r.erreur, donnees={"code": e.code})
+        d: dict[str, Any] = {"code": e.code}
+        if r.erreur == "notes_manquantes":  # dire lesquelles : matières de la formule T de cette filière
+            o = catalogue().filieres[e.code].offres.get(e.section)
+            d["manquantes"] = sorted(m for m in (o.formule.matieres if o and o.formule else ()) if m not in e.notes)
+        return Sortie(ok=False, erreur=r.erreur, donnees=d)
     g = fg(e.section, e.notes)
     return Sortie(faits=[f"FG = {f2(g)}", f"T({e.code}) = {f2(r.t)}"],
                   donnees={"code": e.code, "fg": g, "t": r.t, "position": r.position})
@@ -165,12 +172,15 @@ def recommander(e: EntreeReco) -> Sortie:
         return Sortie(ok=False, erreur="section_manquante")
     items = evaluer(ProfilReco(section=e.section, notes=e.notes, interets=e.interets, sujets_aimes=e.sujets_aimes,
                                sujets_refuses=e.sujets_refuses))
+    aucune_locale = False
     if e.ville:
         locaux = [i for i in items if i.gouvernorat == e.ville]
+        aucune_locale = bool(items) and not locaux
         items = locaux or items
     top = items[: e.limite]
-    return Sortie(ok=bool(top), faits=[f"recommandée {i.code} ({i.categorie})" for i in top],
-                  donnees={"items": [i.dict() for i in top]})
+    return Sortie(ok=bool(top), erreur=None if top else "aucune_recommandation",
+                  faits=[f"recommandée {i.code} ({i.categorie})" for i in top],
+                  donnees={"items": [i.dict() for i in top], "aucune_locale": aucune_locale, "ville": e.ville})
 
 
 # ─── 7. comparer ─────────────────────────────────────────────────────────────
@@ -184,9 +194,10 @@ class EntreeComparer(BaseModel):
 
 def comparer(e: EntreeComparer) -> Sortie:
     cat = catalogue().filieres
-    lignes, faits = [], []
+    lignes, faits, inconnus = [], [], []
     for c in e.codes[:4]:
         if c not in cat:
+            inconnus.append(c)
             continue
         f = cat[c]
         ligne: dict[str, Any] = {"code": c, "intitule": intitule(f.nom), "etablissement": f.etablissement,
@@ -196,11 +207,14 @@ def comparer(e: EntreeComparer) -> Sortie:
             if s and s.ok:
                 ligne["t"] = s.donnees["t"]
                 faits.append(f"T({c}) = {f2(s.donnees['t'])}")
+            elif s is not None:
+                ligne["t_erreur"] = s.erreur
             h = seuils_historiques(EntreeSeuils(code=c, section=e.section, t=ligne.get("t")))
             ligne["seuils"] = h.donnees.get("seuils", {})
             faits += [x for x in h.faits if x.startswith("seuil 2025") or x.startswith("position")]
         lignes.append(ligne)
-    return Sortie(ok=len(lignes) >= 2, faits=faits, donnees={"lignes": lignes})
+    return Sortie(ok=len(lignes) >= 2, erreur=None if len(lignes) >= 2 else "moins_de_deux_filieres", faits=faits,
+                  donnees={"lignes": lignes, "codes_inconnus": inconnus})
 
 
 # ─── 8. mettre_a_jour_profil ─────────────────────────────────────────────────
@@ -241,8 +255,15 @@ OUTILS: dict[str, tuple[type[BaseModel], Callable[[Any], Sortie]]] = {
 
 def appeler(nom: str, entree: dict) -> Sortie:
     """Appel validé : une entrée invalide est une erreur rendue, jamais une exception qui casse le graphe."""
+    from tawjih.moteur.matieres import NotesInvalides, valider_notes
+
     modele, fn = OUTILS[nom]
     try:
-        return fn(modele.model_validate(entree))
+        m = modele.model_validate(entree)
+        if getattr(m, "notes", None):
+            m = m.model_copy(update={"notes": valider_notes(m.notes, getattr(m, "section", None))})
+        return fn(m)
+    except NotesInvalides as x:  # une note mal rangée donnerait un score faux : on refuse et on dit pourquoi
+        return Sortie(ok=False, erreur="notes_invalides", donnees={"erreurs": x.erreurs})
     except Exception as x:  # noqa: BLE001
         return Sortie(ok=False, erreur=f"entree_invalide:{type(x).__name__}:{str(x)[:120]}")

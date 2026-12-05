@@ -2689,13 +2689,11 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "langgraph" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.optional-dependencies]
-agent = [
-    { name = "langgraph" },
-]
 cascade = [
     { name = "scikit-learn" },
 ]
@@ -2723,7 +2721,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165.1" },
-    { name = "langgraph", marker = "extra == 'agent'", specifier = ">=0.6" },
+    { name = "langgraph", specifier = ">=0.6" },
     { name = "litellm", marker = "extra == 'llm'", specifier = ">=1.112.2" },
     { name = "numpy", marker = "extra == 'rag'", specifier = ">=2.0" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2" },

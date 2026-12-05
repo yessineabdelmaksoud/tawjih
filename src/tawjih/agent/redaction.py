@@ -74,11 +74,102 @@ def blocs_des_resultats(e: dict) -> tuple[list, list[RefSource]]:
                      if s["outil"] == "chercher_filieres" and s["sortie"]["ok"]), [])
     suite = next((i for i in (e["c"].intentions or [e["c"].intention]) if i in ("calcul_score", "question_admission")),
                  e["c"].intention)
+    from tawjih.nlu import politique
+
+    fg = set(politique.coefficients_fg().get(x["section"] or "", {}))
+    notes_manquantes = any(s["sortie"]["erreur"] == "notes_manquantes" and (
+        not s["sortie"]["donnees"].get("manquantes") or set(s["sortie"]["donnees"]["manquantes"]) & fg)
+        for s in e.get("resultats", []))
+    from tawjih.chat.gabarits import _id
+
     if "filiere" in questions and filieres:
-        blocs.append(Clarif(id="agent-filiere", mode="filiere", suite=suite, codes=filieres[:12]))
-    elif not x["section"] and any(q in questions for q in ("calculer_score", "seuils_historiques", "verifier_eligibilite")):
-        blocs.append(Clarif(id="agent-section", mode="section", suite=suite))
+        blocs.append(Clarif(id=_id(), mode="filiere", suite=suite, codes=filieres[:12]))
+    elif not x["section"] and any(q in questions for q in ("calculer_score", "seuils_historiques", "verifier_eligibilite",
+                                                           "recommander")) or (
+            not x["section"] and any(s["sortie"]["erreur"] == "section_manquante" for s in e.get("resultats", []))):
+        blocs.append(Clarif(id=_id(), mode="section", suite=suite))
+    elif notes_manquantes:
+        blocs.append(Clarif(id=_id(), mode="notes", suite=suite))
     return blocs, sources
+
+
+# ─── Couverture : chaque sous-demande a une réponse ou une explication ───────
+
+_POURQUOI = {
+    "notes_manquantes": "il me manque des notes du bac pour calculer ton score",
+    "notes_invalides": "certaines notes ne correspondent pas à ta section, je ne peux pas calculer un score juste",
+    "non_ouverte_a_la_section": "cette filière n'est pas ouverte à ta section",
+    "code_inconnu": "je ne trouve pas cette filière dans le guide 2026",
+    "aucune_filiere": "je n'ai trouvé aucune filière qui corresponde dans le guide 2026",
+    "section_manquante": "il me manque ta section du bac",
+    "preuve_insuffisante": "le guide 2026 ne donne pas de réponse fiable à cette question ; vérifie sur orientation.tn",
+    "moins_de_deux_filieres": "il me faut au moins deux filières reconnues pour comparer",
+    "aucune_recommandation": "aucune filière ouverte à ta section ne correspond à ces critères",
+    "formule_a_verifier": "la formule officielle de cette filière est à vérifier, je préfère ne pas calculer",
+}
+_SANS_ENTREE = {  # étape non lancée : ce qu'il manquait
+    "calculer_score": "calculer ton score : il me faut ta section, tes notes et une filière précise",
+    "seuils_historiques": "donner les derniers orientés : il me faut ta section et une filière précise",
+    "verifier_eligibilite": "vérifier l'accès : il me faut ta section et une filière précise",
+    "comparer": "comparer : il me faut au moins deux filières reconnues",
+    "chercher_documents": "chercher dans le guide",
+}
+_NOM = {"calculer_score": "le calcul du score", "seuils_historiques": "les derniers orientés",
+        "verifier_eligibilite": "l'accès à la filière", "comparer": "la comparaison", "recommander": "les recommandations",
+        "chercher_filieres": "la recherche de filières", "chercher_documents": "la recherche dans le guide"}
+
+
+def couverture(e: dict) -> list[str]:
+    """Une phrase par sous-demande non satisfaite (sans aucun chiffre) : rien n'est abandonné en silence."""
+    out: list[str] = []
+    lancees = {s["outil"] for s in e.get("resultats", [])}
+    for s in e.get("resultats", []):
+        o, d, ok, err = s["outil"], s["sortie"]["donnees"], s["sortie"]["ok"], s["sortie"]["erreur"]
+        if o == "chercher_documents" and not ok:
+            continue  # déjà dit par le gabarit, et toujours dit
+        if not ok and err in ("notes_manquantes", "notes_invalides") and (d.get("manquantes") or d.get("erreurs")):
+            from tawjih.moteur.matieres import LIBELLES
+
+            if d.get("manquantes"):
+                noms = ", ".join(f"{LIBELLES.get(m, m)} ({m})" for m in d["manquantes"])
+                out.append(f"Pour {_NOM.get(o, o)} : il me manque ta note de {noms}. Ajoute-la dans ton profil "
+                           "ou écris-la ici.")
+            else:
+                motifs = {"matiere_inconnue": "matière inconnue", "hors_section": "pas une matière de ta section",
+                          "hors_bornes": "note hors de l'échelle sur vingt", "note_invalide": "note illisible"}
+                out.append(f"Pour {_NOM.get(o, o)} : " + " ; ".join(f"{x['matiere']} ({motifs.get(x['motif'], x['motif'])})"
+                                                                  for x in d["erreurs"]) + ".")
+            continue
+        if not ok:
+            raison = _POURQUOI.get((err or "").split(":")[0]) or (
+                "la recherche documentaire est indisponible pour le moment" if (err or "").startswith("recherche_indisponible")
+                else "une erreur interne m'en a empêché")
+            out.append(f"Pour {_NOM.get(o, o)} : {raison}.")
+        elif o == "recommander" and d.get("aucune_locale"):
+            out.append(f"Aucune filière recommandée n'est à {d.get('ville')} : je te montre les meilleures ailleurs.")
+        elif o == "chercher_filieres" and d.get("aucune_ouverte_a_la_section"):
+            out.append("Aucune de ces filières n'est ouverte à ta section : je te les montre quand même, pour information.")
+        elif o == "comparer" and d.get("codes_inconnus"):
+            out.append("Une des filières citées n'existe pas dans le guide 2026 : je compare les autres.")
+    for q in e.get("questions") or []:
+        if q in _SANS_ENTREE and q not in lancees:
+            out.append(f"Je n'ai pas pu {_SANS_ENTREE[q]}.")
+    # Une demande comprise mais servie par aucun outil (ni résultat, ni explication ci-dessus) : on le dit.
+    servent = {"calcul_score": {"calculer_score", "comparer"}, "question_admission": {"seuils_historiques", "comparer"},
+               "comparaison": {"comparer"}, "info_filiere": {"verifier_eligibilite"}, "recommandations": {"recommander"},
+               "explorer": {"chercher_filieres"}}
+    libelles = {"calcul_score": "le calcul de ton score", "question_admission": "tes chances d'admission",
+                "comparaison": "la comparaison", "info_filiere": "les informations sur la filière",
+                "recommandations": "des recommandations", "explorer": "la liste des filières"}
+    touches = lancees | set(e.get("questions") or [])
+    for i in dict.fromkeys(e["c"].intentions or [e["c"].intention]):
+        if i in servent and not (servent[i] & touches):
+            out.append(f"Je n'ai pas pu traiter {libelles[i]} dans ce message : reformule cette partie, je m'en occupe.")
+    refusees = e.get("notes_refusees") or []
+    if refusees:
+        noms = ", ".join(sorted({r["matiere"] for r in refusees}))
+        out.append(f"Je n'ai pas utilisé ces notes, qui ne correspondent pas à ta section : {noms}.")
+    return list(dict.fromkeys(out))
 
 
 # ─── Texte ───────────────────────────────────────────────────────────────────
@@ -117,14 +208,9 @@ def gabarit(e: dict, faits: list[str]) -> str:
         elif o == "chercher_documents":
             morceaux.append("D'après le guide officiel (sources ci-dessous)." if ok else
                             "Je n'ai pas trouvé de réponse fiable dans le guide 2026 : vérifie sur orientation.tn.")
-    qs = e.get("questions") or []
-    if "filiere" in qs:
+    if "filiere" in (e.get("questions") or []):
         morceaux.append("Il y a plusieurs filières possibles : laquelle veux-tu ?")
-    elif qs and not e["entrees"]["section"]:
-        morceaux.append("Il me manque ta section du bac pour aller plus loin.")
-    elif "calculer_score" in qs:
-        morceaux.append("Donne-moi tes notes du bac pour que je calcule ton score.")
-    return " ".join(morceaux) or "Voilà ce que j'ai trouvé."
+    return " ".join(morceaux) or "Voilà ce que j'ai pu faire."  # ce qui manque est dit par couverture()
 
 
 class Brouillon(BaseModel):
@@ -194,7 +280,9 @@ def rediger(e: dict) -> Reponse:
     else:
         STATS["llm"] += 1
     c = e["c"]
-    return Reponse(etapes=[f"outil : {s['outil']}" for s in e.get("resultats", [])], blocs=[Texte(texte=texte), *blocs],
+    manques = couverture(e)
+    textes = [Texte(texte=texte)] + ([Texte(texte=" ".join(manques))] if manques else [])
+    return Reponse(etapes=[f"outil : {s['outil']}" for s in e.get("resultats", [])], blocs=[*textes, *blocs],
                    sources=sources,
                    debug=Debug(intention=c.intention, source=source, regles=[*e.get("trace", [])]))
 

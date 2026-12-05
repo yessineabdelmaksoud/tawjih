@@ -143,13 +143,12 @@ def test_purge_retention_horaire():
     assert M.purger_si_du(mem, plus_tard + timedelta(minutes=5)) == 0  # au plus une purge par heure
 
 
-def test_route_agent_desactivee_par_defaut(monkeypatch):
+def test_plus_de_route_agent_separee(monkeypatch):
     from fastapi.testclient import TestClient
 
     from tawjih.api.app import app
 
-    monkeypatch.delenv("TAWJIH_AGENT", raising=False)
-    assert TestClient(app).post("/api/agent", json={"message": "aslema"}).status_code == 404
+    assert TestClient(app).post("/api/agent", json={"message": "aslema"}).status_code in (404, 405)  # /api/chat seul
 
 
 def test_filet_final_remplace_un_texte_non_justifie(monkeypatch):
