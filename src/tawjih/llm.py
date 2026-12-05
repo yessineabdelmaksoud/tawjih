@@ -198,7 +198,6 @@ def structure(systeme: str, contenu: str, schema: type[T], *, tache: str, temper
     contenu = masquer_pii(contenu)
     c = MESURES.par_tache[tache]
     c.appels += 1
-    c.attente += _cadence()
     debut = time.perf_counter()
     try:
         r = m = None
@@ -208,6 +207,7 @@ def structure(systeme: str, contenu: str, schema: type[T], *, tache: str, temper
                 continue
             if m != modeles[0] and not _cle_presente(m):
                 continue
+            c.attente += _cadence()  # seulement avant un vrai appel (un modèle sauté ne coûte pas d'attente)
             try:
                 r = _completion(
                     model=m,

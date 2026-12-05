@@ -82,16 +82,15 @@ def test_candidates_et_details_concordent(message):
 
 
 def test_api_sans_llm_par_defaut(monkeypatch):
-    """L'API servie n'envoie rien au LLM sans TAWJIH_LLM_DANS_API=1, même avec un modèle configuré."""
+    """L'API servie n'envoie rien au LLM sans TAWJIH_LLM_DANS_API=1, même avec un modèle configuré (NLU v5)."""
+    from tawjih import llm
+
     appels = []
     monkeypatch.setenv("TAWJIH_LLM_MODELE", "faux/modele")
-    monkeypatch.setattr(cascade, "_classifieur", lambda: (None, {
-        "seuils": {"regles": 1.1, "classifieur": 1.1, "detresse": 0.9}, "precision_regles": {},
-        "repli_sans_llm": "classifieur"}))
-    monkeypatch.setattr(cascade, "probabilites", lambda m: {"info_filiere": 0.5, "detresse": 0.0})
-    monkeypatch.setattr(cascade.etage_llm, "comprendre", lambda *a, **k: appels.append(1))
-    assert client.post("/api/comprendre", json={"message": "chnowa behya informatique ?"}).status_code == 200
+    monkeypatch.setattr(llm, "disponible", lambda: True)
+    monkeypatch.setattr(llm, "_completion", lambda **k: appels.append(1))
+    assert client.post("/api/comprendre", json={"message": "chnowa behya informatique w kifech nsajel ?"}).status_code == 200
     assert appels == []
     monkeypatch.setenv("TAWJIH_LLM_DANS_API", "1")
-    client.post("/api/comprendre", json={"message": "chnowa behya informatique ?"})
-    assert appels == [1]
+    client.post("/api/comprendre", json={"message": "chnowa behya informatique w kifech nsajel ?"})
+    assert appels  # avec l'autorisation, la voie LLM de la v5 est essayée

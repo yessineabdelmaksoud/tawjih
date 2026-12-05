@@ -53,3 +53,12 @@ def test_citations_valides_dans_la_base():
 def test_abstention_question_hors_guide():
     r = rag.chercher_documents("quelle est la meilleure pizzeria de Sousse ?")
     assert not r.suffisant and not r.citations
+
+
+def test_glossaire_du_guide_dans_la_reecriture():
+    """« bonus géographique » (français, arabizi) retrouve le terme du guide en arabe ; sans terme connu, rien."""
+    from tawjih.rag import glossaire, reecrire
+
+    assert "التنفيل الجغرافي" in glossaire("chnowa el bonus geographique ?")
+    assert "التنفيل الجغرافي" in reecrire("kifech yet7seb el bonus 7% ?", None)
+    assert glossaire("chnowa pharmacie ?") == "chnowa pharmacie ?"

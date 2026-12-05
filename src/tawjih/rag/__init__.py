@@ -2,8 +2,9 @@
 
     chercher_documents(question, etat?) → Recherche{requete, passages, suffisant, raison, citations, reclasse, ms}
 
-1. Réécriture selon le contexte : la question est complétée par l'état du dialogue (sujets visés, ville, filières
-   citées ou désignées par une référence) — « w fi Sousse ? » devient une question complète. Déterministe.
+1. Réécriture : glossaire du guide (« bonus géographique » → « التنفيل الجغرافي ») puis état du dialogue (sujets
+   visés, ville, filières citées ou désignées par une référence) — « w fi Sousse ? » devient une question complète.
+   Déterministe.
 2. Filtre d'année : le corpus est celui de l'orientation 2026 (année universitaire 2026-2027) et des seuils
    2023-2025. Une question sur une autre année n'a pas de réponse dans le corpus : abstention, sans recherche.
 3. Recherche dense BGE-M3 (pgvector, cosinus) : la meilleure voie mesurée en P1 sur le RAG v2.
@@ -116,8 +117,32 @@ def reclasser(question: str, textes: list[str], quantifie: bool = False) -> list
 # ─── Étapes ──────────────────────────────────────────────────────────────────
 
 
+# Glossaire du guide : le guide 2026 est en arabe, les élèves écrivent souvent en français ou en arabizi. Sans ce
+# pont, « bonus géographique » ne retrouve pas « التنفيل الجغرافي » (diagnostic P5 : bonne page classée première,
+# mais score dense sous le seuil d'abstention). Vocabulaire du domaine, pas réglé sur le test.
+GLOSSAIRE: list[tuple[str, str]] = [
+    (r"bonus\s*(?:g[ée]o\w*|jogr\w*|7\s*%)|ta9rib|tanfil|التقريب", "التنفيل الجغرافي"),
+    (r"r[ée]orientation|reorient\w*", "إعادة التوجيه"),
+    (r"r[ée]affectation|r[ée]assignation", "إعادة التعيين"),
+    (r"inscription universitaire|nsaj+el|tasjil|inscri\w*", "التسجيل الجامعي"),
+    (r"fiche de choix|choix en ligne|liste des choix|ikhtiyarat", "بطاقة الاختيارات"),
+    (r"tour principal|dawra (?:loula|ra2isiya)", "الدورة الرئيسية"),
+    (r"capacit[ée] d'accueil|places disponibles", "طاقة الاستيعاب"),
+    (r"formule globale|\bfg\b", "الصيغة الإجمالية"),
+    (r"score\s*t\b|mjmou3 (?:el )?ni9at|majmou3", "مجموع النقاط"),
+    (r"test d'aptitude|concours d'entr[ée]e|ikhtibar", "اختبارات"),
+]
+
+
+def glossaire(question: str) -> str:
+    """Termes du guide (en arabe) ajoutés à la requête quand la question les dit autrement."""
+    ajouts = [ar for motif, ar in GLOSSAIRE if re.search(motif, question, re.I) and ar not in question]
+    return question if not ajouts else f"{question} ({' ؛ '.join(dict.fromkeys(ajouts))})"
+
+
 def reecrire(question: str, etat: dict | None) -> str:
-    """Question complétée par le contexte du dialogue (rien n'est ajouté sans état)."""
+    """Question complétée par le glossaire du guide, puis par le contexte du dialogue (rien sans état)."""
+    question = glossaire(question)
     if not etat:
         return question
     from tawjih.moteur import catalogue

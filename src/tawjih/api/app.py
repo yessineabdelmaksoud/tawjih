@@ -355,14 +355,17 @@ class ReponseComprendre(nlu.Comprehension):
 
 @app.post("/api/comprendre", response_model=ReponseComprendre)
 def comprendre_message(req: RequeteComprendre) -> ReponseComprendre:
-    """Intention, informations extraites et première question à poser (cascade règles → classifieur → LLM).
+    """Intention, informations extraites et première question à poser : la NLU v5 contextuelle, la même que
+    `/api/chat` (une seule compréhension servie). Outil de diagnostic : le front passe par `/api/chat`.
 
-    `source` dit quel étage a conclu et `confiance` sa confiance ; le LLM n'est appelé que si les deux premiers
-    doutent, que si TAWJIH_LLM_DANS_API=1, et ne reçoit aucun nombre de l'élève.
+    `source` dit quel étage a conclu et `confiance` sa confiance ; le LLM n'est appelé que si
+    TAWJIH_LLM_DANS_API=1, et ne reçoit aucun nombre de l'élève.
 
     Le profil sert seulement à décider la question : section, notes et intérêts déjà confirmés.
     `details` donne au client le libellé et les filières de chaque sujet, pour qu'un seul appel suffise."""
-    c = cascade.comprendre(req.message, req.historique, req.profil, avec_llm=llm.dans_api())
+    from tawjih.nlu import v5
+
+    c = v5.comprendre(req.message, req.historique, req.profil, avec_llm=llm.dans_api())
     tous = nlu.sujets()
     refuses = {p.sujet for p in c.preferences if p.polarite == "negative"}
     vise = next((cle for cle in c.sujets if cle not in refuses), None)  # même choix que `candidates`
