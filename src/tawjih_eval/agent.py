@@ -191,21 +191,18 @@ def par_agent(t: dict) -> dict:
 
 
 def par_passe_unique(t: dict) -> dict:
-    """Ablation : la voie déterministe de P2 (une intention, un gabarit), sur les mêmes tâches."""
-    from tawjih.chat import faits as F
-    from tawjih.chat.memoire import MemoireRAM
-    from tawjih.chat.service import RequeteChat, tour
+    """Ablation : la voie déterministe de P2 (cascade v4, une intention, un gabarit), sur les mêmes tâches.
 
-    mem = MemoireRAM()
-    e = mem.creer_eleve()
-    conv = mem.creer_conversation(e)
-    F.choisir(mem, e, "section", t["profil"]["section"])
-    for m, n in t["profil"]["notes"].items():
-        F.choisir(mem, e, f"note:{m}", float(n))
-    for h in t["historique"]:
-        mem.ajouter_tour(conv.id, h["role"], h["texte"], None)
+    Depuis l'intégration, /api/chat passe par le graphe : l'ablation appelle donc directement l'ancienne voie
+    (cascade.comprendre + service.repondre), sans graphe ni outils."""
+    from tawjih.chat.service import repondre
+    from tawjih.nlu import Tour, cascade
+
+    profil = _profil_faits(t["profil"])
+    hist = [Tour(**h) for h in t["historique"]]
     t0 = time.perf_counter()
-    r = tour(RequeteChat(message=t["message"], eleve_id=e, conversation_id=conv.id), mem)
+    c = cascade.comprendre(t["message"], hist, profil.connu(), avec_llm=False)
+    r = repondre(c, profil, {})
     return {"blocs": [b.model_dump() for b in r.blocs], "mode": "passe_unique", "etapes": 1,
             "ms": round(1000 * (time.perf_counter() - t0), 1)}
 
@@ -261,7 +258,7 @@ def mesurer(jeu: str = "test") -> int:
     return 0
 
 
-def redaction(jeu: str = "test") -> int:
+def redaction(jeu: str = "test", nlu_llm: bool = False) -> int:
     """P7 : la rédaction LLM sur les tâches de l'agent (TAWJIH_LLM_DANS_API=1 pour cette mesure seulement).
 
     Mesure : taux de repli (et motifs), nombres non justifiés dans les textes servis (doit être 0), latence de bout
@@ -276,8 +273,14 @@ def redaction(jeu: str = "test") -> int:
     taches = [json.loads(l) for l in (DOSSIER / f"taches-{jeu}.jsonl").read_text("utf-8").splitlines() if l.strip()]
     R.STATS.clear()
     lignes, ms = [], []
+    from tawjih.nlu import Tour, v5
+
     for t in taches:
-        e = executer_agent(t["message"], _profil_faits(t["profil"]), t["historique"])
+        profil = _profil_faits(t["profil"])
+        # Par défaut la compréhension reste sans LLM : on mesure la rédaction seule, pas l'effet de la NLU.
+        c = None if nlu_llm else v5.comprendre(t["message"], [Tour(**h) for h in t["historique"]], profil.connu(),
+                                               avec_llm=False)
+        e = executer_agent(t["message"], profil, t["historique"], c=c)
         v = R.valider(e["reponse"], dossier(e), e) if e["mode"] == "planifie" else {"ok": True, "nombres_hors_dossier": []}
         ms.append(e["ms"])
         lignes.append({"id": t["id"], "mode": e["mode"], "source": e["reponse"].debug.source if e["reponse"].debug else None,
@@ -287,7 +290,7 @@ def redaction(jeu: str = "test") -> int:
     planifiees = [l for l in lignes if l["mode"] == "planifie"]
     ms.sort()
     resume = {
-        "jeu": jeu, "modele": llm.modele(), "n": len(lignes), "planifiees": len(planifiees),
+        "jeu": jeu, "modele": llm.modele(), "nlu_avec_llm": nlu_llm, "n": len(lignes), "planifiees": len(planifiees),
         "redaction_llm_servie": sum(l["source"] == "llm" for l in planifiees),
         "taux_repli": round(1 - sum(l["source"] == "llm" for l in planifiees) / max(len(planifiees), 1), 3),
         "motifs_repli": dict(R.STATS),
@@ -297,9 +300,10 @@ def redaction(jeu: str = "test") -> int:
         "appels_llm": llm.MESURES.resume(),
     }
     SORTIE.parent.joinpath("p7").mkdir(parents=True, exist_ok=True)
-    (SORTIE.parent / "p7" / f"redaction-{jeu}.jsonl").write_text(
+    nom = f"redaction-{jeu}-{(llm.modele() or 'sans-llm').split('/')[-1]}"
+    (SORTIE.parent / "p7" / f"{nom}.jsonl").write_text(
         "".join(json.dumps(l, ensure_ascii=False) + "\n" for l in lignes), "utf-8")
-    (SORTIE.parent / "p7" / f"redaction-{jeu}.json").write_text(json.dumps(resume, indent=1, ensure_ascii=False), "utf-8")
+    (SORTIE.parent / "p7" / f"{nom}.json").write_text(json.dumps(resume, indent=1, ensure_ascii=False), "utf-8")
     print(json.dumps(resume, indent=1, ensure_ascii=False))
     return 0
 
@@ -316,8 +320,14 @@ def fiche() -> int:
                if l["source"] == "llm"} if src.exists() else {}
     taches = [json.loads(l) for l in (DOSSIER / "taches-test.jsonl").read_text("utf-8").splitlines() if l.strip()]
     lignes = []
+    from tawjih.nlu import Tour, v5
+
     for t in taches:
-        e = executer_agent(t["message"], _profil_faits(t["profil"]), t["historique"])  # sans LLM : gabarit
+        profil = _profil_faits(t["profil"])
+        # Par défaut la compréhension reste sans LLM : on mesure la rédaction seule, pas l'effet de la NLU.
+        c = None if nlu_llm else v5.comprendre(t["message"], [Tour(**h) for h in t["historique"]], profil.connu(),
+                                               avec_llm=False)
+        e = executer_agent(t["message"], profil, t["historique"], c=c)  # sans LLM : gabarit
         cartes = " | ".join(b.type for b in e["reponse"].blocs[1:])
         lignes.append({"tache": t["id"], "source": "gabarit", "message": t["message"], "section": t["profil"]["section"],
                        "reponse": e["reponse"].blocs[0].texte, "cartes": cartes})
@@ -341,6 +351,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="tawjih-eval agent")
     ap.add_argument("commande", choices=["taches", "mesurer", "redaction", "fiche"])
     ap.add_argument("--jeu", choices=["dev", "test"], default="test")
+    ap.add_argument("--nlu-llm", action="store_true", help="redaction : la NLU passe aussi par le LLM.")
     a = ap.parse_args(argv)
     if a.commande == "taches":
         DOSSIER.mkdir(parents=True, exist_ok=True)
@@ -351,4 +362,4 @@ def main(argv: list[str]) -> int:
         return 0
     if a.commande == "fiche":
         return fiche()
-    return redaction(a.jeu) if a.commande == "redaction" else mesurer(a.jeu)
+    return redaction(a.jeu, a.nlu_llm) if a.commande == "redaction" else mesurer(a.jeu)

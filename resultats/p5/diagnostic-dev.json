@@ -1,0 +1,36 @@
+{
+ "split": "dev",
+ "n": 101,
+ "rappel5_servi": 0.7920792079207921,
+ "causes": {
+  "classement_dense_6_20": 11,
+  "ok": 80,
+  "classement_dense_21_300": 6,
+  "introuvable_dense_et_plein_texte": 3,
+  "filtre_annee": 1
+ },
+ "causes_par_type": {
+  "code": {
+   "classement_dense_6_20": 6,
+   "ok": 46,
+   "classement_dense_21_300": 2
+  },
+  "page": {
+   "classement_dense_21_300": 4,
+   "ok": 34,
+   "classement_dense_6_20": 5,
+   "introuvable_dense_et_plein_texte": 3,
+   "filtre_annee": 1
+  }
+ },
+ "rappel_dense": {
+  "5": 0.8217821782178217,
+  "10": 0.900990099009901,
+  "20": 0.900990099009901,
+  "50": 0.9108910891089109,
+  "100": 0.9405940594059405,
+  "300": 0.9603960396039604
+ },
+ "fiches_dans_le_top5_des_questions_page": 61,
+ "questions_page": 47
+}

@@ -57,9 +57,9 @@
  "simples_sans_planificateur": "129/129",
  "etapes_max_observees": 2,
  "borne_etapes": 6,
- "validation_ok": 38,
+ "validation_ok": 40,
  "latence_agent_ms": {
-  "p50": 6.0,
-  "p95": 106.3
+  "p50": 6.7,
+  "p95": 176.9
  }
 }

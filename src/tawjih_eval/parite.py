@@ -53,7 +53,7 @@ def rejouer(c, comprendre) -> dict:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="tawjih-eval parite")
     ap.add_argument("--split", choices=["dev", "dev2"], default="dev2")
-    ap.add_argument("--mode", default="cascade", choices=["regles", "cascade", "cascade_llm", "llm_seul"])
+    ap.add_argument("--mode", default="v5", choices=["regles", "cascade", "cascade_llm", "llm_seul", "v5", "v5_llm"])
     a = ap.parse_args(argv)
     comprendre = systeme(a.mode)
     if comprendre is None:

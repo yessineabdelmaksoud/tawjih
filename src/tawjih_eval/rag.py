@@ -4,6 +4,7 @@
   uv run tawjih-eval rag regler                 # seuils de preuve suffisante + reclassement conditionnel (dev)
   uv run tawjih-eval rag latence                # 5 / 10 / 20 candidats, reclasseur quantifié int8, sur 20 questions
   uv run tawjih-eval rag mesurer --split test   # aux jalons seulement : l'outil tel que réglé
+  uv run tawjih-eval rag diagnostic             # où se perd la bonne source, étape par étape (dev seulement)
 
 Critères (feuille de route) : rappel@5 ≥ 90 % ; 100 % des citations pointent vers une page qui contient
 l'extrait cité ; abstention correcte ≥ 80 % ; p95 ≤ 1,5 s sans reclasseur, reclasseur sur ≤ 30 % des questions.
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import re
 import statistics
 import time
 from pathlib import Path
@@ -191,8 +193,87 @@ def mesurer(split: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="tawjih-eval rag")
-    ap.add_argument("commande", choices=["cache", "regler", "latence", "mesurer"])
+    ap.add_argument("commande", choices=["cache", "regler", "latence", "mesurer", "diagnostic"])
     ap.add_argument("--split", default="dev", choices=["dev", "test"])
     a = ap.parse_args(argv)
-    {"cache": lambda: cache(a.split), "regler": regler, "latence": latence, "mesurer": lambda: mesurer(a.split)}[a.commande]()
+    {"cache": lambda: cache(a.split), "regler": regler, "latence": latence, "mesurer": lambda: mesurer(a.split),
+     "diagnostic": lambda: diagnostic("dev")}[a.commande]()  # dev seulement, quel que soit --split
     return 0
+
+
+def diagnostic(split: str = "dev") -> dict:
+    """Où se perd la bonne source, étape par étape (jamais sur le test : on ne lit pas ses erreurs une à une).
+
+    Pour chaque question répondable :
+    1. analyse / découpage : la bonne source existe-t-elle dans l'index (passage avec ce code, ou cette page) ?
+    2. métadonnées : pour une question sur une filière, un passage porte-t-il ce code dans sa colonne `code` ?
+    3. réécriture / filtre d'année : la requête servie est-elle filtrée vers d'autres documents ?
+    4. recherche : rang de la première bonne source en dense (top 300) et en plein texte (top 300) ;
+    5. sélection servie : est-elle dans les 5 passages rendus (seuils et reclassement conditionnel) ?
+    """
+    import collections
+
+    import psycopg
+
+    from tawjih import rag
+
+    qs = [q for q in questions(split) if q["repondable"]]
+    lignes = []
+    with psycopg.connect(rag.url_pg()) as conn:
+        for q in qs:
+            if q.get("code"):
+                ids = {i for (i,) in conn.execute("SELECT id FROM passages WHERE code = %s OR texte LIKE %s",
+                                                  (q["code"], f"%{q['code']}%")).fetchall()}
+                meta = bool(conn.execute("SELECT 1 FROM passages WHERE code = %s LIMIT 1", (q["code"],)).fetchone())
+            else:
+                ids = {i for (i,) in conn.execute(
+                    "SELECT p.id FROM passages p JOIN documents d ON d.id = p.document_id WHERE d.nom = %s AND p.page = ANY(%s)",
+                    (q.get("document"), q.get("pages") or [])).fetchall()}
+                meta = None
+            annee = rag.annee_demandee(q["question"])
+            filtre = annee in rag.ANNEES_SEUILS
+            dense = [p.id for p in rag._dense(q["question"], 300, annee)]
+            mots = [m for m in re.findall(r"\w+", q["question"].lower()) if len(m) > 2]
+            pt = [i for (i,) in conn.execute(
+                "SELECT id FROM passages WHERE tsv @@ to_tsquery('simple', %(q)s) "
+                "ORDER BY ts_rank(tsv, to_tsquery('simple', %(q)s)) DESC LIMIT 300",
+                {"q": " | ".join(mots) or "_"}).fetchall()] if mots else []
+            r = rag.chercher_documents(q["question"])
+            rang = lambda liste: next((k + 1 for k, i in enumerate(liste) if i in ids), None)  # noqa: E731
+            servi = any(p.id in ids for p in r.passages)
+            genres = [g for (g,) in conn.execute(
+                "SELECT genre FROM passages WHERE id = ANY(%s)", ([p.id for p in r.passages],)).fetchall()]
+            rd = rang(dense)
+            if not ids:
+                cause = "absente_de_l_index"
+            elif servi:
+                cause = "ok"
+            elif filtre and rd is None:
+                cause = "filtre_annee"
+            elif rd is not None and rd <= 20:
+                cause = "classement_dense_6_20"
+            elif rd is not None:
+                cause = "classement_dense_21_300"
+            elif rang(pt) is not None:
+                cause = "vue_seulement_en_plein_texte"
+            else:
+                cause = "introuvable_dense_et_plein_texte"
+            lignes.append({"id": q["id"], "type": "code" if q.get("code") else "page", "cause": cause,
+                           "n_bonnes": len(ids), "meta_code": meta, "rang_dense": rd, "rang_plein_texte": rang(pt),
+                           "servi": servi, "reclasse": r.reclasse, "suffisant": r.suffisant,
+                           "genres_servis": dict(collections.Counter(genres))})
+    par = collections.Counter(l["cause"] for l in lignes)
+    par_type = {t: dict(collections.Counter(l["cause"] for l in lignes if l["type"] == t)) for t in ("code", "page")}
+    rangs = [l["rang_dense"] for l in lignes if l["rang_dense"]]
+    out = {"split": split, "n": len(lignes), "rappel5_servi": sum(l["servi"] for l in lignes) / max(len(lignes), 1),
+           "causes": dict(par), "causes_par_type": par_type,
+           "rappel_dense": {k: sum(1 for x in rangs if x <= k) / len(lignes) for k in (5, 10, 20, 50, 100, 300)},
+           "fiches_dans_le_top5_des_questions_page": sum(l["genres_servis"].get("fiche_filiere", 0)
+                                                        for l in lignes if l["type"] == "page"),
+           "questions_page": sum(l["type"] == "page" for l in lignes)}
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    (SORTIE / f"diagnostic-{split}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    (SORTIE / f"diagnostic-{split}.jsonl").write_text("".join(json.dumps(l, ensure_ascii=False) + "\n" for l in lignes),
+                                                      encoding="utf-8")
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return out

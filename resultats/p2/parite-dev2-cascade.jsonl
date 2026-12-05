@@ -1,149 +1,149 @@
-{"id": "arabizi-065", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 83.5}
-{"id": "arabizi-066", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 151.1}
-{"id": "arabizi-067", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 13.9}
-{"id": "arabizi-068", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 15.5}
-{"id": "arabizi-069", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 11.8}
-{"id": "arabizi-070", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 11.5}
-{"id": "arabizi-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.6}
-{"id": "arabizi-072", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.5}
-{"id": "arabizi-073", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 11.5}
-{"id": "arabizi-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 16.5}
-{"id": "arabizi-075", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 9.4}
-{"id": "arabizi-076", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 23.9}
-{"id": "arabizi-077", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 13.4}
-{"id": "arabizi-078", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 11.2}
-{"id": "arabizi-079", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 7.5}
-{"id": "arabizi-080", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif", "soutien"], "ms": 8.2}
-{"id": "arabizi-081", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.0}
-{"id": "arabizi-082", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.7}
-{"id": "arabizi-083", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif", "soutien"], "ms": 7.1}
-{"id": "arabizi-084", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 8.9}
-{"id": "arabizi-085", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.9}
-{"id": "arabizi-086", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 18.5}
-{"id": "arabizi-087", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 21.3}
-{"id": "arabizi-088", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 14.4}
-{"id": "arabizi-089", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 11.8}
-{"id": "arabizi-090", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 23.9}
-{"id": "arabizi-091", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 24.3}
-{"id": "arabizi-092", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 18.3}
-{"id": "arabizi-093", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 8.8}
-{"id": "arabizi-094", "intention": "inconnue", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 14.4}
-{"id": "arabizi-095", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 6.9}
-{"id": "arabizi-096", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.8}
-{"id": "arabizi-097", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 11.1}
-{"id": "arabizi-098", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 14.7}
-{"id": "arabizi-099", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 12.9}
-{"id": "arabizi-100", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.0}
-{"id": "arabizi-101", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 6.4}
-{"id": "arabizi-102", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 7.9}
-{"id": "arabizi-103", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 9.4}
-{"id": "arabizi-104", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.0}
-{"id": "arabizi-105", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.3}
-{"id": "arabizi-106", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 11.5}
-{"id": "arabizi-107", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.2}
-{"id": "arabizi-108", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.3}
-{"id": "darja-049", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.6}
-{"id": "darja-050", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "action"], "ms": 18.0}
-{"id": "darja-051", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.7}
-{"id": "darja-052", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 8.2}
-{"id": "darja-053", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 9.6}
-{"id": "darja-054", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 11.2}
-{"id": "darja-055", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 7.6}
-{"id": "darja-056", "intention": "calcul_score", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.5}
-{"id": "darja-057", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 7.9}
-{"id": "darja-058", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.9}
-{"id": "darja-059", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 6.9}
-{"id": "en-059", "intention": "question_admission", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 3.7}
-{"id": "en-060", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 8.6}
-{"id": "en-061", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.1}
-{"id": "en-062", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 13.0}
-{"id": "en-063", "intention": "detresse", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 5.5}
+{"id": "arabizi-065", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 1028.4}
+{"id": "arabizi-066", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.9}
+{"id": "arabizi-067", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.5}
+{"id": "arabizi-068", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.1}
+{"id": "arabizi-069", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.6}
+{"id": "arabizi-070", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 4.9}
+{"id": "arabizi-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.0}
+{"id": "arabizi-072", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.5}
+{"id": "arabizi-073", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 7.2}
+{"id": "arabizi-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.5}
+{"id": "arabizi-075", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 6.4}
+{"id": "arabizi-076", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 44.4}
+{"id": "arabizi-077", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.9}
+{"id": "arabizi-078", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.0}
+{"id": "arabizi-079", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.0}
+{"id": "arabizi-080", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif", "soutien"], "ms": 5.8}
+{"id": "arabizi-081", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.1}
+{"id": "arabizi-082", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 5.6}
+{"id": "arabizi-083", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif", "soutien"], "ms": 5.0}
+{"id": "arabizi-084", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.3}
+{"id": "arabizi-085", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.0}
+{"id": "arabizi-086", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.3}
+{"id": "arabizi-087", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.9}
+{"id": "arabizi-088", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 4.9}
+{"id": "arabizi-089", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 4.4}
+{"id": "arabizi-090", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 6.8}
+{"id": "arabizi-091", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 5.1}
+{"id": "arabizi-092", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.6}
+{"id": "arabizi-093", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 4.9}
+{"id": "arabizi-094", "intention": "inconnue", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 8.3}
+{"id": "arabizi-095", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.6}
+{"id": "arabizi-096", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 5.2}
+{"id": "arabizi-097", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.9}
+{"id": "arabizi-098", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.5}
+{"id": "arabizi-099", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.2}
+{"id": "arabizi-100", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.4}
+{"id": "arabizi-101", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 5.7}
+{"id": "arabizi-102", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 7.0}
+{"id": "arabizi-103", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 7.4}
+{"id": "arabizi-104", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.1}
+{"id": "arabizi-105", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.5}
+{"id": "arabizi-106", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 7.1}
+{"id": "arabizi-107", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 4.3}
+{"id": "arabizi-108", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.4}
+{"id": "darja-049", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.3}
+{"id": "darja-050", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "action"], "ms": 11.2}
+{"id": "darja-051", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 6.2}
+{"id": "darja-052", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 7.2}
+{"id": "darja-053", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 8.3}
+{"id": "darja-054", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 27.7}
+{"id": "darja-055", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison", "soutien"], "ms": 7.3}
+{"id": "darja-056", "intention": "calcul_score", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.0}
+{"id": "darja-057", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.7}
+{"id": "darja-058", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.1}
+{"id": "darja-059", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 6.0}
+{"id": "en-059", "intention": "question_admission", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 3.9}
+{"id": "en-060", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 7.5}
+{"id": "en-061", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.3}
+{"id": "en-062", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 8.3}
+{"id": "en-063", "intention": "detresse", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 4.6}
 {"id": "en-064", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 4.2}
-{"id": "en-065", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 10.4}
-{"id": "en-066", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.7}
-{"id": "en-067", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 13.4}
-{"id": "en-068", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 22.9}
-{"id": "en-069", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.8}
-{"id": "en-070", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 6.5}
-{"id": "en-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 19.4}
-{"id": "en-072", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.3}
-{"id": "en-073", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.4}
-{"id": "en-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 15.9}
-{"id": "en-075", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 17.0}
-{"id": "en-076", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 19.0}
-{"id": "en-077", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 11.7}
-{"id": "en-078", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 11.6}
-{"id": "en-079", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 11.8}
-{"id": "en-080", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 7.4}
-{"id": "en-081", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 18.2}
-{"id": "en-082", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 8.0}
-{"id": "en-083", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 18.7}
-{"id": "en-084", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 16.9}
-{"id": "en-085", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 12.1}
-{"id": "en-086", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 17.3}
-{"id": "en-087", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 25.8}
-{"id": "en-088", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 11.1}
-{"id": "en-089", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 16.3}
-{"id": "en-090", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 13.6}
-{"id": "en-091", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 13.9}
-{"id": "en-092", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 18.0}
-{"id": "en-093", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 16.1}
-{"id": "en-094", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.5}
-{"id": "en-095", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 13.2}
-{"id": "en-096", "intention": "calcul_score", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 10.9}
-{"id": "en-097", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.3}
-{"id": "en-098", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 19.7}
-{"id": "en-099", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 30.8}
-{"id": "en-100", "intention": "question_admission", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 20.3}
-{"id": "en-101", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.1}
-{"id": "fr-052", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action", "soutien"], "ms": 13.3}
-{"id": "fr-053", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 11.7}
-{"id": "fr-054", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.7}
-{"id": "fr-055", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.3}
-{"id": "fr-056", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 13.7}
-{"id": "fr-057", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 15.5}
-{"id": "fr-058", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 9.2}
-{"id": "fr-059", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 13.2}
-{"id": "fr-060", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 15.6}
-{"id": "fr-061", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 12.0}
-{"id": "fr-062", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.1}
-{"id": "fr-063", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 10.0}
-{"id": "fr-064", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 15.2}
-{"id": "fr-065", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 16.8}
-{"id": "fr-066", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 24.0}
-{"id": "fr-067", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 14.3}
-{"id": "mixte-042", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 8.2}
-{"id": "mixte-043", "intention": "salutation", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 10.1}
-{"id": "mixte-044", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 9.9}
-{"id": "mixte-045", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.7}
-{"id": "mixte-046", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 16.7}
-{"id": "mixte-047", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 18.6}
-{"id": "mixte-048", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 14.6}
-{"id": "mixte-049", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 13.5}
-{"id": "mixte-050", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.4}
-{"id": "mixte-051", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 6.6}
-{"id": "mixte-052", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 9.0}
-{"id": "mixte-053", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 15.9}
-{"id": "mixte-054", "intention": "detresse", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 9.2}
-{"id": "mixte-055", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 11.7}
-{"id": "mixte-056", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.6}
-{"id": "mixte-057", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 16.1}
+{"id": "en-065", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.6}
+{"id": "en-066", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.1}
+{"id": "en-067", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 8.2}
+{"id": "en-068", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.3}
+{"id": "en-069", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 4.4}
+{"id": "en-070", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.0}
+{"id": "en-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 13.6}
+{"id": "en-072", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.6}
+{"id": "en-073", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.4}
+{"id": "en-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.6}
+{"id": "en-075", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.5}
+{"id": "en-076", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.1}
+{"id": "en-077", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.5}
+{"id": "en-078", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 7.6}
+{"id": "en-079", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.0}
+{"id": "en-080", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 22.8}
+{"id": "en-081", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 79.4}
+{"id": "en-082", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.0}
+{"id": "en-083", "intention": "recommandations", "question_posee": null, "question_politique": null, "blocs": ["texte", "recommandations", "action"], "ms": 25.1}
+{"id": "en-084", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 11.1}
+{"id": "en-085", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.4}
+{"id": "en-086", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.4}
+{"id": "en-087", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 14.9}
+{"id": "en-088", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.9}
+{"id": "en-089", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 10.8}
+{"id": "en-090", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 8.3}
+{"id": "en-091", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.2}
+{"id": "en-092", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 7.7}
+{"id": "en-093", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.4}
+{"id": "en-094", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.6}
+{"id": "en-095", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 6.0}
+{"id": "en-096", "intention": "calcul_score", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 7.5}
+{"id": "en-097", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.0}
+{"id": "en-098", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 9.2}
+{"id": "en-099", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.5}
+{"id": "en-100", "intention": "question_admission", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.3}
+{"id": "en-101", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 3.8}
+{"id": "fr-052", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action", "soutien"], "ms": 7.8}
+{"id": "fr-053", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.5}
+{"id": "fr-054", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 5.1}
+{"id": "fr-055", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 4.8}
+{"id": "fr-056", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 9.1}
+{"id": "fr-057", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 9.3}
+{"id": "fr-058", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 6.8}
+{"id": "fr-059", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 5.7}
+{"id": "fr-060", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.4}
+{"id": "fr-061", "intention": "recommandations", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.1}
+{"id": "fr-062", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.5}
+{"id": "fr-063", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 6.0}
+{"id": "fr-064", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.1}
+{"id": "fr-065", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.0}
+{"id": "fr-066", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.4}
+{"id": "fr-067", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.2}
+{"id": "mixte-042", "intention": "explorer", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 6.1}
+{"id": "mixte-043", "intention": "salutation", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 5.8}
+{"id": "mixte-044", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "action"], "ms": 7.1}
+{"id": "mixte-045", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 5.5}
+{"id": "mixte-046", "intention": "question_admission", "question_posee": "filiere", "question_politique": "filiere", "blocs": ["texte", "clarif"], "ms": 6.7}
+{"id": "mixte-047", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.7}
+{"id": "mixte-048", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.3}
+{"id": "mixte-049", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.2}
+{"id": "mixte-050", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.9}
+{"id": "mixte-051", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 6.2}
+{"id": "mixte-052", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 8.0}
+{"id": "mixte-053", "intention": "question_admission", "question_posee": "notes", "question_politique": "notes", "blocs": ["texte", "clarif"], "ms": 11.5}
+{"id": "mixte-054", "intention": "detresse", "question_posee": null, "question_politique": null, "blocs": ["texte", "soutien"], "ms": 7.7}
+{"id": "mixte-055", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.7}
+{"id": "mixte-056", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.6}
+{"id": "mixte-057", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte"], "ms": 12.4}
 {"id": "mixte-058", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 5.3}
-{"id": "mixte-059", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 18.5}
-{"id": "mixte-060", "intention": "question_admission", "question_posee": null, "question_politique": null, "blocs": ["texte", "score"], "ms": 12.6}
-{"id": "mixte-061", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 12.3}
-{"id": "mixte-062", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 10.3}
-{"id": "mixte-063", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 12.4}
-{"id": "mixte-064", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "action"], "ms": 17.9}
-{"id": "mixte-065", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 12.0}
-{"id": "mixte-066", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 17.9}
-{"id": "mixte-067", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 11.7}
+{"id": "mixte-059", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 11.8}
+{"id": "mixte-060", "intention": "question_admission", "question_posee": null, "question_politique": null, "blocs": ["texte", "score"], "ms": 9.4}
+{"id": "mixte-061", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.4}
+{"id": "mixte-062", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 8.6}
+{"id": "mixte-063", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.4}
+{"id": "mixte-064", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "action"], "ms": 9.0}
+{"id": "mixte-065", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme"], "ms": 5.4}
+{"id": "mixte-066", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 9.7}
+{"id": "mixte-067", "intention": "recommandations", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 8.5}
 {"id": "mixte-068", "intention": "decouverte", "question_posee": "interets", "question_politique": "interets", "blocs": ["texte", "clarif"], "ms": 8.3}
-{"id": "mixte-069", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.9}
-{"id": "mixte-070", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.9}
-{"id": "mixte-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.0}
-{"id": "mixte-072", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 9.2}
-{"id": "mixte-073", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.7}
-{"id": "mixte-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 17.5}
-{"id": "mixte-075", "intention": "calcul_score", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 11.1}
-{"id": "mixte-076", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 8.9}
+{"id": "mixte-069", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.2}
+{"id": "mixte-070", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 7.1}
+{"id": "mixte-071", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 6.5}
+{"id": "mixte-072", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 6.7}
+{"id": "mixte-073", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 4.7}
+{"id": "mixte-074", "intention": "comparaison", "question_posee": null, "question_politique": null, "blocs": ["texte", "comparaison"], "ms": 9.2}
+{"id": "mixte-075", "intention": "calcul_score", "question_posee": "section", "question_politique": "section", "blocs": ["texte", "clarif"], "ms": 7.1}
+{"id": "mixte-076", "intention": "info_filiere", "question_posee": null, "question_politique": null, "blocs": ["texte", "programme", "programme", "programme", "action"], "ms": 7.3}
