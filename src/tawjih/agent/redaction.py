@@ -132,13 +132,20 @@ def couverture(e: dict) -> list[str]:
 
             if d.get("manquantes"):
                 noms = ", ".join(f"{LIBELLES.get(m, m)} ({m})" for m in d["manquantes"])
-                out.append(f"Pour {_NOM.get(o, o)} : il me manque ta note de {noms}. Ajoute-la dans ton profil "
-                           "ou écris-la ici.")
+                pluriel = len(d["manquantes"]) > 1
+                out.append(f"Pour {_NOM.get(o, o)} : il me manque ta note de {noms}. Ajoute-{'les' if pluriel else 'la'} "
+                           "dans ton profil ou écris-la ici." if not pluriel else
+                           f"Pour {_NOM.get(o, o)} : il me manque tes notes de {noms}. Ajoute-les dans ton profil "
+                           "ou dans la carte ci-dessous.")
             else:
                 motifs = {"matiere_inconnue": "matière inconnue", "hors_section": "pas une matière de ta section",
                           "hors_bornes": "note hors de l'échelle sur vingt", "note_invalide": "note illisible"}
                 out.append(f"Pour {_NOM.get(o, o)} : " + " ; ".join(f"{x['matiere']} ({motifs.get(x['motif'], x['motif'])})"
                                                                   for x in d["erreurs"]) + ".")
+            continue
+        if not ok and o == "comparer" and d.get("codes_inconnus"):
+            out.append("Pour la comparaison : une des filières citées n'existe pas dans le guide 2026, et il en faut "
+                       "au moins deux reconnues.")
             continue
         if not ok:
             raison = _POURQUOI.get((err or "").split(":")[0]) or (
@@ -149,11 +156,18 @@ def couverture(e: dict) -> list[str]:
             out.append(f"Aucune filière recommandée n'est à {d.get('ville')} : je te montre les meilleures ailleurs.")
         elif o == "chercher_filieres" and d.get("aucune_ouverte_a_la_section"):
             out.append("Aucune de ces filières n'est ouverte à ta section : je te les montre quand même, pour information.")
-        elif o == "comparer" and d.get("codes_inconnus"):
+        elif o == "comparer" and d.get("codes_inconnus") and ok:
             out.append("Une des filières citées n'existe pas dans le guide 2026 : je compare les autres.")
+    x = e.get("entrees") or {}
     for q in e.get("questions") or []:
         if q in _SANS_ENTREE and q not in lancees:
-            out.append(f"Je n'ai pas pu {_SANS_ENTREE[q]}.")
+            verbe = _SANS_ENTREE[q].split(" :")[0]
+            manque = ([] if x.get("section") else ["ta section"]) + (
+                ["au moins deux filières reconnues"] if q == "comparer" else
+                ["une filière précise (choisis-la ci-dessous)" if "filiere" in (e.get("questions") or [])
+                 else "une filière précise"] if q != "chercher_documents" else [])
+            out.append(f"Je n'ai pas pu {verbe} : il me faut {' et '.join(manque)}." if manque
+                       else f"Je n'ai pas pu {verbe}.")
     # Une demande comprise mais servie par aucun outil (ni résultat, ni explication ci-dessus) : on le dit.
     servent = {"calcul_score": {"calculer_score", "comparer"}, "question_admission": {"seuils_historiques", "comparer"},
                "comparaison": {"comparer"}, "info_filiere": {"verifier_eligibilite"}, "recommandations": {"recommander"},

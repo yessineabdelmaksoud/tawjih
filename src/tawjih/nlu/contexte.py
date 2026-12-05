@@ -261,6 +261,8 @@ def etat(c: Comprehension, historique: list[Tour], profil: ProfilConnu | None, r
         ville = x.ville or ville
         if x.codes:
             codes = list(x.codes)
+        elif nouveaux:  # un nouveau sujet remplace les filières d'avant (« w informatique fi Sousse ? »)
+            codes = []
     ref_codes = [r.valeur for r in refs if r.type == "filiere"]
     ref_sujets = [r.valeur for r in refs if r.type == "sujet"]
     if ref_codes:

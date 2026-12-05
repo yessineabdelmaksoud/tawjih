@@ -77,7 +77,8 @@ def maj_etat(e: Etat) -> Etat:
     c, p = e["c"], e["profil"]
     et = c.etat.model_dump() if c.etat else {}
     refs = [r.valeur for r in c.references if r.type == "filiere"]
-    codes = list(c.codes) or refs or list(et.get("codes") or [])
+    # Les filières d'avant ne valent que si ce message ne nomme pas un autre sujet.
+    codes = list(c.codes) or refs or ([] if c.sujets else list(et.get("codes") or []))
     ecoles = [k for x in c.ecoles for k in x.codes]
     refuses = {x.sujet for x in c.preferences if x.polarite == "negative"} | set(p.sujets_refuses)
     sujets = [s for s in c.sujets if s not in refuses] or [r.valeur for r in c.references if r.type == "sujet"] or [
@@ -195,7 +196,9 @@ def planifier(e: Etat) -> Etat:
 def _entree(etape: dict, x: dict, res: dict[str, O.Sortie], message: str) -> dict | None:
     """Entrée d'un outil, à partir de l'état et des résultats déjà obtenus (dépendances)."""
     codes = x["codes"] or (res["filieres"].donnees.get("codes", []) if "filieres" in res and res["filieres"].ok else [])
-    code = codes[0] if len(codes) == 1 or (codes and etape["outil"] != "calculer_score") else None
+    # Une seule filière, ou une filière citée par l'élève ; plusieurs candidates trouvées par la recherche : on attend
+    # son choix (carte), plutôt que de répondre pour une filière prise au hasard.
+    code = codes[0] if len(codes) == 1 or (x["codes"] and len(x["codes"]) == 1) else None
     o = etape["outil"]
     if o == "chercher_filieres":
         return {"sujets": x["sujets"], "ville": x["ville"], "section": x["section"], "codes": x["codes_ecoles"]}

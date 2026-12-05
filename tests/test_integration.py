@@ -96,7 +96,7 @@ def test_aucune_sous_demande_abandonnee_en_silence(mem):
     """Filière inconnue dans une demande composée : la comparaison est expliquée, le score reste calculé."""
     e, c = eleve_se()
     j = envoyer(message=f"a7sebli score fil 99999 w 9arenha m3a {PHARMA_MONASTIR}", eleve_id=e, conversation_id=c)
-    assert "deux filières reconnues" in textes(j)
+    assert "n’existe pas" in textes(j).replace("'", "’")
     assert any("calculer_score=ok" in r or "calculer_score" in r for r in j["debug"]["regles"])
 
 
@@ -220,3 +220,12 @@ def test_question_du_guide_avec_citations_verifiables(mem):
 def test_question_du_guide_meme_si_le_classifieur_dit_hors_sujet(mem):
     j = envoyer(message="kifech nsajel fil bonus géographique ?")
     assert any("chercher_documents" in r for r in j["debug"]["regles"])  # la recherche a été lancée
+
+
+def test_nouveau_sujet_ne_reprend_pas_la_filiere_d_avant(mem):
+    e, c = eleve_se()
+    envoyer(message=f"a7sebli score fil {PHARMA_MONASTIR}", eleve_id=e, conversation_id=c)
+    j = envoyer(message="a7sebli score fil informatique fi Sousse w najem nodkhel ?", eleve_id=e, conversation_id=c)
+    assert not any(b["type"] == "score" and b["code"] == PHARMA_MONASTIR for b in j["blocs"])
+    assert any(b["type"] == "clarif" and b["mode"] == "filiere" for b in j["blocs"]) or any(
+        b["type"] == "score" for b in j["blocs"])

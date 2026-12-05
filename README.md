@@ -31,14 +31,13 @@ Origines CORS autorisées : `TAWJIH_ORIGINES` (par défaut `http://localhost:517
 | GET | `/api/catalogue` | les 723 filières en un appel (≈ 80 ko compressé) : intitulé, diplôme et durée lus dans le guide, libellés français du domaine et de l'université, offres par bac |
 | POST | `/api/scores` | `{section, notes, codes?}` → FG une fois, puis T et position pour chaque filière (erreur par filière au lieu de tout bloquer) |
 | POST | `/api/comparer` | `{code, section, t}` → place un score T donné par l'élève face aux derniers orientés, sans le recalculer |
-| POST | `/api/chat` | **P2** · un tour : `{message?, eleve_id?, conversation_id?, clarification?, confirmation?}` → blocs typés à afficher, suggestions, sources, profil, état du dialogue |
+| POST | `/api/chat` | **le seul point d'entrée conversationnel** · un tour : `{message?, eleve_id?, conversation_id?, clarification?, confirmation?}` → blocs typés à afficher, suggestions, sources, profil, état du dialogue (voir « Un tour de /api/chat ») |
 | POST | `/api/eleves` | crée un élève (201) et rend son profil vide |
 | GET | `/api/eleves/{id}/profil?historique=` | profil dérivé + faits (confirmé / déduit / à confirmer, remplacé par…), rétention en jours |
-| PUT | `/api/eleves/{id}/faits` | `{cle, valeur}` : corriger un fait (`valeur: null` l'oublie) ; clé hors liste fermée → 422 |
+| PUT | `/api/eleves/{id}/faits` | `{cle, valeur}` : corriger un fait (`valeur: null` l'oublie) ; clé hors liste fermée → 422 `fait_invalide` ; note d'une matière hors de la section → 422 `notes_invalides` |
 | POST | `/api/eleves/{id}/faits/{fait_id}/confirmation?accepte=` | accepter ou refuser une contradiction avant remplacement |
 | DELETE | `/api/eleves/{id}` | effacement complet (élève, conversations, tours, faits) |
 | POST | `/api/recommandations` | **P4** · `{eleve_id | profil, categorie?, limite?}` → filières classées, chaque raison renvoie à un champ calculé |
-| POST | `/api/agent` | **P6, expérimental** (`TAWJIH_AGENT=1`, sinon 404) : graphe LangGraph pour les demandes composées ; blocs, trace, validation |
 
 Erreurs structurées (`{erreur, message, details}`), pour que l'assistant sache quoi redemander :
 
@@ -48,6 +47,32 @@ Erreurs structurées (`{erreur, message, details}`), pour que l'assistant sache 
 | 409 | `non_ouverte_a_la_section` | la filière n'accepte pas ce bac (`details.types_bac_acceptes`) |
 | 409 | `formule_a_verifier` | formule illisible dans le PDF officiel (code 10377) : pas de calcul approximatif |
 | 422 | `notes_manquantes` | `details.manquantes` liste les matières à demander à l'élève |
+| 422 | (validation) | matière inconnue (`Math`), matière d'une autre section (SVT en économie-gestion), note hors 0–20 : refusées, jamais ignorées |
+
+## Un tour de /api/chat
+
+```
+message ─► NLU v5 (voie rapide ; voie LLM seulement si TAWJIH_LLM_DANS_API=1)
+        ─► notes validées contre la section ─► faits enregistrés (contradiction → carte de confirmation)
+        ─► le message répond à la carte en attente ? ─► reprise de la demande en attente
+        ─► sinon graphe LangGraph : lire → maj_etat → router ─┬─ simple : gabarit déterministe (une demande)
+                                                             └─ planifier → outils → vérifier → rédiger → valider
+```
+
+- **Une seule source de vérité** : les faits (profil) et les tours stockés. L'état du dialogue (sujets, filières, ville
+  en cours) est recalculé à chaque tour par la NLU v5 ; `attente` ne garde que la carte posée et, pour une demande
+  composée, le message d'origine à reprendre.
+- **Isolation** : une conversation n'est reprise que pour son élève ; sinon une nouvelle est créée.
+- **Outils servis** : calcul du score (moteur déterministe), seuils historiques, accès à la filière, comparaison,
+  recommandation (P4), recherche documentaire avec citations (P5, pgvector + BGE, si l'extra `rag` est installé).
+- **Aucune sous-demande abandonnée** : chaque étape planifiée a un résultat ou une phrase qui dit pourquoi
+  (`agent/redaction.couverture`) ; une demande comprise mais servie par aucun outil est signalée.
+- **Pas de dégradation silencieuse** : outil en échec, filtre de ville ou de section vide, code inconnu, note
+  manquante (nommée) → dit à l'élève. Recherche indisponible → « recherche indisponible », pas de réponse inventée.
+- **Cartes** : section, notes, filière, type de nombre. Une carte posée par le graphe reprend la demande composée
+  entière quand l'élève répond (score et seuils, pas seulement la dernière intention).
+- **Rédaction** : gabarit déterministe par défaut. Avec `TAWJIH_LLM_DANS_API=1`, le LLM rédige à partir du dossier
+  de faits (nombres masqués), le validateur vérifie, gabarit sinon.
 
 ## Structure
 
@@ -55,7 +80,7 @@ Erreurs structurées (`{erreur, message, details}`), pour que l'assistant sache 
 src/tawjih/moteur/   formules.py (lecteur sûr des formules T), score.py (FG, T, bonus, position),
                      donnees.py (catalogue : PostgreSQL ou fichiers, règle du bonus), matieres.py (codes et alias),
                      libelles.py (diplôme, durée, libellés FR des domaines et universités)
-src/tawjih/api/      app.py (routes), routes_chat.py (chat, profil, recommandations, agent), schemas.py (contrat)
+src/tawjih/api/      app.py (routes), routes_chat.py (chat, profil, recommandations), schemas.py (contrat)
 src/tawjih/chat/     service.py (un tour), faits.py (journal de faits, clés fermées), memoire.py (PostgreSQL ou RAM,
                      rétention), blocs.py (contrat des blocs), gabarits.py (réponses déterministes)
 src/tawjih/nlu/      cascade.py, comprendre.py (règles), llm.py (étage LLM), politique.py, modeles/ (classifieur),
@@ -74,7 +99,6 @@ tests/               moteur, catalogue, API, NLU, cascade, P2, P4, P5, P6, P7
 | Variable | Défaut | Effet |
 |---|---|---|
 | `TAWJIH_LLM_DANS_API` | `0` | l'API servie peut appeler le LLM (NLU v5 voie LLM, rédaction P7). À laisser à 0 tant que le fournisseur n'est pas validé pour de vrais élèves |
-| `TAWJIH_AGENT` | `0` | active `POST /api/agent` |
 | `TAWJIH_MEMOIRE` | `pg` | `ram` force la mémoire vive (sinon PostgreSQL, et la RAM si la base ne répond pas) |
 | `TAWJIH_RETENTION_JOURS` | `30` | les conversations expirent ; purge au plus une fois par heure, déclenchée par `/api/chat` |
 | `TAWJIH_TESTS_RAG` | — | `1` lance les tests P5 qui demandent pgvector et les modèles BGE |
@@ -88,7 +112,7 @@ essayés dans l'ordre de la chaîne `TAWJIH_LLM_MODELE` puis `TAWJIH_LLM_SECOURS
 
 ```
 TAWJIH_LLM_MODELE=gemini/gemini-3.1-flash-lite
-TAWJIH_LLM_SECOURS=gemini/gemini-3.5-flash-lite,zai/glm-4.5-flash
+TAWJIH_LLM_SECOURS=gemini/gemini-3.5-flash-lite
 GEMINI_API_KEY=…   ZAI_API_KEY=…   (dans .env, jamais commité)
 ```
 
@@ -96,6 +120,8 @@ GEMINI_API_KEY=…   ZAI_API_KEY=…   (dans .env, jamais commité)
   pas réessayée ailleurs : elle rend `None` et le code répond sans LLM.
 - Un modèle au quota épuisé est sauté pendant 15 min (`TAWJIH_LLM_PAUSE_QUOTA`), ou 1 h si le fournisseur parle du
   quota du jour : les 500 requêtes par jour de l'offre gratuite Gemini ne coûtent plus un essai raté par message.
+- **GLM est exclu de la bascule automatique** (`llm.SECOURS_EXCLUS`) : listé dans `TAWJIH_LLM_SECOURS`, il est ignoré
+  sauf `TAWJIH_LLM_SECOURS_EXPERIMENTAL=1`. Il reste utilisable comme modèle principal choisi exprès (expériences).
 - GLM (Z.ai, `glm-4.5-flash` gratuit) est appelé sans son mode « réflexion » : environ 1 à 2 s au lieu de 4 à 7 s,
   et une sortie JSON valide. `TAWJIH_LLM_REFLEXION=1` le réactive.
 - Qualité mesurée sur le dev v2 (`tawjih-eval/README.md`, P3) : GLM-4.5-flash fait moins bien que la voie rapide
