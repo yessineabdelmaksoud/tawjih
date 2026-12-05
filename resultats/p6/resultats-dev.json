@@ -59,7 +59,7 @@
  "borne_etapes": 6,
  "validation_ok": 40,
  "latence_agent_ms": {
-  "p50": 6.7,
-  "p95": 176.9
+  "p50": 5.7,
+  "p95": 104.8
  }
 }

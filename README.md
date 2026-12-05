@@ -442,7 +442,7 @@ Latence (`rag latence`, 20 questions, CPU, `resultats/p5/latence.json`) :
 
 | Test (40 tâches) | réussite | IC 95 % |
 |---|---|---|
-| **agent (graphe)** | **100 %** (40/40) | [100 ; 100] |
+| **agent (graphe)** | **100 %** (40/40) sur des tâches synthétiques à gabarits partagés — **pas une précision généralisable** | [100 ; 100] |
 | passe unique déterministe (ablation, P2) | 30 % | [17,5 ; 45] |
 | écart | **+70 points** | [55 ; 82,5] |
 
@@ -459,7 +459,7 @@ Latence (`rag latence`, 20 questions, CPU, `resultats/p5/latence.json`) :
   - le NLU n'a pas changé depuis le jalon P3 ; le test final scellé n'a donc pas été repassé (même système, mêmes chiffres) ;
   - le split test du RAG a été passé une fois (voir P5).
 - Tests : `tawjih-api/tests/test_p6.py`.
-- Route expérimentale : `POST /api/agent` (`TAWJIH_AGENT=1`).
+- Le graphe est maintenant servi par `POST /api/chat` (voir « Intégration ») ; la route séparée `/api/agent` est supprimée.
 
 ## P7 : génération et validation
 
@@ -484,22 +484,158 @@ Mesures sur les 40 tâches de test (`tawjih-eval agent redaction`, `resultats/p7
 - **Avec LLM : en attente du quota Gemini.** La commande à lancer quand le quota est disponible (environ 80 appels : lire + rédiger) :
 
   ```bash
-  cd tawjih-api && TAWJIH_LLM_MODELE=gemini/gemini-3.5-flash-lite TAWJIH_LLM_SECOURS= \
-    uv run python -c "import sys; sys.path.insert(0,'../tawjih-eval/src'); from tawjih_eval.agent import main; main(['redaction','--jeu','test'])"
+  TAWJIH_LLM_MODELE=gemini/gemini-3.5-flash-lite TAWJIH_LLM_SECOURS= uv run tawjih-eval agent redaction --jeu test
   ```
 
   Puis relancer `agent fiche` pour joindre les textes LLM à la fiche humaine.
 - **Clarté (≥ 4/5) : demande des humains.** Le protocole est dans `humain/PROTOCOLE_clarte.md`. La fiche à l'aveugle est `humain/fiche-clarte.csv` (40 réponses gabarit pour l'instant) et sa clé `humain/cle-clarte.json`, à ne pas montrer aux évaluateurs. **Non passé.**
-- Tests : `tawjih-api/tests/test_p7.py` (masquage, appel LLM intercepté sans données personnelles, validateur, repli, filet final, rétention, route agent coupée par défaut).
+- Tests : `tawjih-api/tests/test_p7.py` (masquage, appel LLM intercepté sans données personnelles, validateur, repli, filet final, rétention, plus de route agent séparée).
+
+## Intégration : un seul produit, servi par /api/chat (5 décembre 2026, soir)
+
+Suite à la revue technique : P3 à P7 existaient à côté du chemin que le front utilise. Ils y sont maintenant.
+
+**Ce qui est fait**
+
+- `/api/chat` est le seul point d'entrée conversationnel : NLU v5 contextuelle, puis le graphe LangGraph (voie simple
+  déterministe pour une demande, outils pour une demande composée ou une question sur le guide). `/api/agent` est
+  supprimée ; `/api/comprendre` (diagnostic) sert la même NLU v5.
+- Une seule source de vérité : faits (profil) et tours stockés ; l'état du dialogue est recalculé par la v5 à chaque
+  tour. Une carte posée par le graphe reprend toute la demande composée quand l'élève répond.
+- Outils réellement servis : score (moteur déterministe), seuils, accès, comparaison, recommandation P4, recherche
+  documentaire P5 avec citations.
+- Chaque sous-demande a une réponse ou une explication (`redaction.couverture`) ; plus de dégradation silencieuse.
+- **Bug des clés de matières corrigé** : `moteur.matieres.valider_notes(notes, section)` est appliqué à l'API
+  (`/api/fg`, `/api/score`, `/api/scores`), au chat (cartes, messages), aux outils et aux corrections de profil. Une
+  matière inconnue ou d'une autre section est refusée et dite, jamais ignorée ; `faits.choisir` refuse toute clé
+  invalide.
+- GLM est exclu de la bascule automatique (voir P3).
+- Tests de bout en bout sur le vrai `/api/chat` (`tawjih-api/tests/test_integration.py`, mémoire vive et
+  PostgreSQL) : demande composée, calcul, citations RAG, recommandations, clarification et reprise, corrections de
+  profil, mémoire d'une conversation à l'autre, isolation des sessions, détresse, aucun appel LLM sans autorisation.
+- Démonstration dans le vrai front (navigateur, API + Vite) : voir « Démonstration » ci-dessous.
+
+**Mesures après intégration** (dev et dev2 seulement ; aucun test scellé repassé)
+
+| | avant | après |
+|---|---|---|
+| parité `/api/chat` (dev2, question posée) | 81 % [74–87] (cascade v4) | 79 % [72–86] (v5 + graphe) |
+| agent, tâches dev | 100 % | 100 % (passe unique 30 %) |
+| NLU v5 voie rapide, dev v2 | inchangée | intentions 54 %, références 58 %, F1 ambiguïté 0,44 |
+| tests tawjih-api | 182 | 209 (+ 6 qui demandent pgvector, passés avec `TAWJIH_TESTS_RAG=1`) |
+
+Écart de parité : 2 cas sur 149 ; par exemple une comparaison sans section, où l'API demande maintenant la section
+pour calculer les scores (l'annotation n'attendait aucune question).
+
+**Défauts trouvés par la démonstration et corrigés** : « ena sc exp » seul répondait « je n'ai pas compris » (accusé
+de profil maintenant) ; une question sur le guide classée hors sujet ne lançait pas la recherche ; un nouveau sujet
+reprenait la filière du tour précédent ; des seuils étaient donnés pour une filière prise au hasard pendant qu'on
+demandait laquelle ; une note manquante de la formule T n'était pas nommée.
+
+### Démonstration dans le front (5 décembre, 23 h)
+
+Parcours réels dans le navigateur (front Vite + API, mémoire PostgreSQL, sans LLM) :
+
+1. « ena sc exp » → accusé de profil ; « a7sebli score fil 34701 w najem nodkhel ? » → seuils servis, score expliqué
+   (notes manquantes) et carte de notes ; notes saisies → **la demande composée reprend** : T 166, seuils, position.
+2. « pharmacie wala dentaire fi Monastir ? a7sebli score fi zouz » → carte de comparaison (T et derniers orientés).
+3. « n7eb informatique, chnowa tnasa7ni ? » → 3 recommandations avec raisons.
+4. « chnowa el bonus geographique ? w kifech yet7seb ? » → citations du guide (p. 20 : règle des 7 %, p. 67).
+5. « a7sebli score fil 99999 w 9arenha m3a 34702 » → score de 34702 calculé, comparaison impossible expliquée.
+6. Page profil : SVT corrigée à 19 ; **nouvelle conversation** : T recalculé (FG 153, T 170) sans rien redemander.
+7. « w informatique fi Monastir, a7sebli score w najem nodkhel ? » → carte de choix de filière (rien n'est calculé
+   pour une filière prise au hasard) ; choix 34523 → seuils + « il me manque ta note de Informatique (Info) ».
+
+### RAG : où se perd le rappel (dev seulement, `tawjih-eval rag diagnostic`)
+
+Les erreurs du test ne sont pas lues une à une ; le diagnostic tourne sur les 101 questions répondables du dev.
+
+| étape | constat sur le dev |
+|---|---|
+| analyse / découpage | 0 question dont la bonne source manque dans l'index ; 3 introuvables en dense comme en plein texte |
+| métadonnées | les questions sur une filière ont toutes un passage avec ce code ; les fiches filières (723 passages) occupent 61 des 235 places du top 5 des questions sur le guide |
+| réécriture / filtre d'année | 1 question perdue par le filtre d'année |
+| recherche dense | rappel dense @5 82 %, @10 90 %, @50 91 %, @300 96 % ; 11 bonnes sources classées 6 à 20, 6 classées 21 à 300 |
+| sélection servie | rappel@5 servi 79 % |
+
+**La question du bonus géographique** : la bonne page (guide p. 20) est **classée première** ; l'échec venait du seuil
+de preuve suffisante. En darja ou en arabizi, « bonus géographique » ne ressemble pas assez au terme du guide,
+« التنفيل الجغرافي » (score dense 0,44 sous le seuil 0,46 ; même le reclasseur la note −7). Correctif au niveau de la
+réécriture, sans nouvelle infrastructure : un glossaire déterministe français/arabizi → termes du guide (10 entrées,
+vocabulaire du domaine). Sur le dev : rappel@5 servi **79,2 % → 81,2 %**, abstention correcte 86 % inchangée, citations
+273/273. Baisser seulement le seuil ne changeait rien sur le dev et ne suffisait pas (le reclasseur refusait encore).
+Le split test du RAG n'a pas été repassé : prochaine mesure au prochain jalon.
+
+Pistes suivantes, à mesurer une par une sur le dev : orienter les questions de procédure vers les pages du guide
+plutôt que vers les fiches (métadonnée `genre`), et une recherche hybride dense + plein texte pour les 17 bonnes
+sources classées entre 6 et 300.
+
+### Rédaction LLM réelle (P7), sur les tâches synthétiques de dev
+
+La NLU reste sans LLM pour mesurer la rédaction seule (`agent redaction --jeu dev`, `resultats/p7/`).
+
+| | Gemini 3.5 flash-lite | GLM-4.5-flash (choisi exprès pour l'expérience) |
+|---|---|---|
+| rédactions LLM servies | 0 / 37 : quota du jour épuisé | **22 / 37** |
+| refusées par le validateur | — | 4 (nombre hors dossier) → gabarit |
+| inexploitables (renvoi manquant) | — | 11 → gabarit |
+| nombres non justifiés servis | 0 | **0** |
+| réussite des tâches | — | 100 % |
+| latence de bout en bout p50 / p95 | — | 2,1 s / 8,2 s |
+
+Les textes GLM sont justes sur les chiffres (le validateur y veille) mais de qualité inégale : mélange de langues,
+clé brute (« sciences_expérimentales »), une phrase ambiguë sur les seuils 2026. **À juger par des humains** avant
+toute conclusion ; la mesure Gemini reste à faire quand le quota revient. Le LLM reste coupé pour de vrais élèves.
+
+### NLU : bancs complets avant le choix de configuration
+
+Les résultats complets (règles, TF-IDF, cascade, BGE-M3 gelé et affiné, LLM seul, cascade v4) sont dans
+`resultats/p1/benchmark.md`. Sur dev2 (149 vraies questions Reddit, le jeu le plus honnête) :
+
+| système | intention | exact | p95 | part LLM |
+|---|---|---|---|---|
+| règles | 40 % | 25 % | 3 ms | 0 |
+| TF-IDF / cascade sans LLM | 62 % | 33 % | 6–9 ms | 0 |
+| BGE-M3 gelé | 65 % | 36 % | 69 ms | 0 |
+| BGE-M3 affiné (transformer) | 68 % | 36 % | 426 ms | 0 |
+| LLM seul | **83 %** | **47 %** | 3,1 s | 100 % |
+| cascade v4 (LLM si doute) | 78 % | 41 % | 2,7 s | 37 % |
+
+Puis la v5 (dev v2) : voie rapide 54 % d'intentions exactes, voie LLM 76 %.
+
+**Configuration servie retenue : NLU v5, voie rapide** (cascade sans LLM + contexte). La voie LLM est meilleure sur
+tous les jeux, mais elle envoie les messages à un fournisseur externe : coupée tant que la confidentialité n'est pas
+validée. Le transformer affiné ne vaut pas la cascade (68 % contre 62 % pour 50 fois la latence) : non retenu.
+
+**Consolidation** : le service n'a plus qu'une compréhension (v5) ; règles et cascade en restent les briques. Les
+lignes de base expérimentales (cascade avec étage LLM v4, LLM seul, BGE) ne sont appelées que par `tawjih-eval`.
+
+**Pas encore renforcé dans cette passe** (cibles du dev v2 non atteintes) : références résolues 58 % (cible 80 %),
+F1 ambiguïté 0,44 voie rapide / 0,59 voie LLM (cible 0,7), intentions multiples 37 % en voie rapide. Le filet de
+détresse reste volontairement sensible (31 à 36 fausses alertes sur 160 cas du dev v2), ce qui ajoute parfois une
+carte de soutien à une question d'admission.
+
+### Ce qu'on ne peut pas affirmer
+
+- Que l'agent atteint 100 % en général : le 100 % vaut pour des tâches synthétiques aux phrases partagées entre dev
+  et test.
+- Que les recommandations battent nettement la référence : +0,043, IC [−0,005 ; +0,096], **non significatif**, et
+  jugé avec l'aide d'un LLM.
+- Que les données assistées par LLM (dev v2, jugements P4, test final `double_llm_assistee`) valent une annotation
+  humaine : relecture humaine à faire.
+- **Test final vraiment intact** : le test scellé a servi une fois (P3, voie rapide) ; la passe P3 voie LLM reste
+  disponible. Pour une évaluation finale indépendante, il faudra un nouveau jeu annoté par des humains, jamais vu par
+  l'équipe ni par les réglages.
 
 ## Ce qui reste à faire, par ordre
 
-1. **Quota LLM** : passer le jalon P3 voie LLM, puis la rédaction P7 avec LLM (commandes ci-dessus).
-2. **Relecture humaine** : les désaccords du test final (`double_llm_assistee`), un échantillon du dev v2 et des 2 824 jugements P4, tous assistés par LLM.
-3. **Passation humaine de clarté** (P7).
+1. **Quota LLM** : passer le jalon P3 voie LLM, puis la rédaction P7 avec Gemini (commandes ci-dessus).
+2. **Relecture humaine** : annotations NLU (désaccords du test final `double_llm_assistee`, échantillon du dev v2),
+   pertinence des recommandations (2 824 jugements P4) et réponses générées (protocole de clarté P7).
+3. **Nouveau jeu final** annoté par des humains, gardé intact jusqu'à l'évaluation finale.
 4. Cibles manquées, à retravailler sur le dev uniquement :
-   - références résolues (58 %) ;
-   - F1 ambiguïté (0,59) ;
+   - références résolues (58 %) et F1 ambiguïté (0,44 rapide / 0,59 LLM) ;
    - p95 de la voie LLM (3,9 s) ;
-   - rappel RAG (66 % au test) ;
+   - rappel RAG (pistes : pages du guide contre fiches, recherche hybride ; 81 % au dev) ;
    - signification statistique de P4 (élargir les profils jugés).
+5. Fournisseur LLM sans entraînement sur les données avant d'ouvrir la voie LLM à de vrais élèves.
