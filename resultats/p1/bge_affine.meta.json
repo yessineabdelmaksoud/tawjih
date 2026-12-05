@@ -1,0 +1,17 @@
+{
+  "systeme": "BGE-M3 affiné (4 dernières couches) + tête linéaire",
+  "max_len": 96,
+  "epoque_retenue": 4,
+  "epoques": 4,
+  "lr": {
+    "couches": 3e-05,
+    "tete": 0.001
+  },
+  "validation": {
+    "exactitude": 0.801,
+    "f1_macro": 0.832
+  },
+  "seuil_alerte_detresse": 0.5,
+  "ms_par_message_cpu": 422.8,
+  "duree_s": 1294
+}

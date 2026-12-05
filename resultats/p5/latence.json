@@ -1,0 +1,28 @@
+{
+ "dense seul": {
+  "p50_ms": 1299,
+  "p95_ms": 1674
+ },
+ "reclasseur 5": {
+  "p50_ms": 1958,
+  "p95_ms": 3062
+ },
+ "reclasseur 10": {
+  "p50_ms": 3646,
+  "p95_ms": 6363
+ },
+ "reclasseur 20": {
+  "p50_ms": 8996,
+  "p95_ms": 13326
+ },
+ "reclasseur 5 int8": {
+  "p50_ms": 1377,
+  "p95_ms": 2400,
+  "meme_premier_que_fp32": "16/20"
+ },
+ "reclasseur 10 int8": {
+  "p50_ms": 2894,
+  "p95_ms": 4830,
+  "meme_premier_que_fp32": "16/20"
+ }
+}

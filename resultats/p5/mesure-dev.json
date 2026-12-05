@@ -1,0 +1,16 @@
+{
+ "split": "dev",
+ "n": 115,
+ "rappel5": 0.7920792079207921,
+ "abstention_correcte": 0.8571428571428571,
+ "citations_valides": "264/264",
+ "part_reclassee": 0.22608695652173913,
+ "p50_ms": 1108.5,
+ "p95_ms": 4243.0,
+ "seuils": {
+  "dense_haut": 0.54,
+  "dense_bas": 0.46,
+  "reclasseur": -4.0,
+  "n_reclasser": 5
+ }
+}

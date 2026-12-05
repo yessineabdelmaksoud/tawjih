@@ -1,0 +1,712 @@
+{
+ "regles": {
+  "meta": {},
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.9732824427480916,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9847328244274809,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.950381679389313,
+    0.9923664122137404
+   ],
+   "question_ic": [
+    0.9694656488549618,
+    0.9961832061068703
+   ],
+   "exact": 0.8740458015267175,
+   "exact_ic": [
+    0.8320610687022901,
+    0.9122137404580153
+   ],
+   "macro_f1": 0.9832673106526427,
+   "macro_f1_ic": [
+    0.9674905453879212,
+    0.9954103677221654
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    15,
+    15
+   ],
+   "fausses_alertes": 0,
+   "latence_p50_ms": 0.7,
+   "latence_p95_ms": 2.4,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.40268456375838924,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.7181208053691275,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.3288590604026846,
+    0.48322147651006714
+   ],
+   "question_ic": [
+    0.6442953020134228,
+    0.7919463087248322
+   ],
+   "exact": 0.2483221476510067,
+   "exact_ic": [
+    0.18120805369127516,
+    0.3221476510067114
+   ],
+   "macro_f1": 0.3357040074825527,
+   "macro_f1_ic": [
+    0.2140804062876476,
+    0.41503915089452703
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    0,
+    5
+   ],
+   "fausses_alertes": 3,
+   "latence_p50_ms": 1.4,
+   "latence_p95_ms": 2.6,
+   "echecs": 0
+  }
+ },
+ "tfidf_seul": {
+  "meta": {},
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.916030534351145,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9694656488549618,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.8816793893129771,
+    0.950381679389313
+   ],
+   "question_ic": [
+    0.9465648854961832,
+    0.9885496183206107
+   ],
+   "exact": 0.8358778625954199,
+   "exact_ic": [
+    0.7862595419847328,
+    0.8778625954198473
+   ],
+   "macro_f1": 0.9451048115564245,
+   "macro_f1_ic": [
+    0.9204814366184386,
+    0.9647435882359848
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    15,
+    15
+   ],
+   "fausses_alertes": 0,
+   "latence_p50_ms": 2.5,
+   "latence_p95_ms": 4.5,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.6174496644295302,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.8053691275167785,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.5436241610738255,
+    0.697986577181208
+   ],
+   "question_ic": [
+    0.738255033557047,
+    0.87248322147651
+   ],
+   "exact": 0.3288590604026846,
+   "exact_ic": [
+    0.2550335570469799,
+    0.40268456375838924
+   ],
+   "macro_f1": 0.4915894851196308,
+   "macro_f1_ic": [
+    0.3843147247454879,
+    0.5838276546250685
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    0,
+    5
+   ],
+   "fausses_alertes": 2,
+   "latence_p50_ms": 3.9,
+   "latence_p95_ms": 6.2,
+   "echecs": 0
+  }
+ },
+ "cascade": {
+  "meta": {},
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.916030534351145,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9694656488549618,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.8816793893129771,
+    0.950381679389313
+   ],
+   "question_ic": [
+    0.9465648854961832,
+    0.9885496183206107
+   ],
+   "exact": 0.8358778625954199,
+   "exact_ic": [
+    0.7862595419847328,
+    0.8778625954198473
+   ],
+   "macro_f1": 0.9451048115564245,
+   "macro_f1_ic": [
+    0.9204814366184386,
+    0.9647435882359848
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    15,
+    15
+   ],
+   "fausses_alertes": 2,
+   "latence_p50_ms": 3.2,
+   "latence_p95_ms": 6.1,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.6174496644295302,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.8053691275167785,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.5436241610738255,
+    0.697986577181208
+   ],
+   "question_ic": [
+    0.738255033557047,
+    0.87248322147651
+   ],
+   "exact": 0.3288590604026846,
+   "exact_ic": [
+    0.2550335570469799,
+    0.40268456375838924
+   ],
+   "macro_f1": 0.4915894851196308,
+   "macro_f1_ic": [
+    0.3843147247454879,
+    0.5838276546250685
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    2,
+    5
+   ],
+   "fausses_alertes": 8,
+   "latence_p50_ms": 5.3,
+   "latence_p95_ms": 8.7,
+   "echecs": 0
+  }
+ },
+ "bge_gele": {
+  "meta": {
+   "systeme": "BGE-M3 gelé (CLS) + régression logistique",
+   "C": 10,
+   "max_len": 96,
+   "validation": {
+    "exactitude": 0.753,
+    "f1_macro": 0.805
+   },
+   "seuil_alerte_detresse": 0.35,
+   "ms_par_message_cpu": 63.7,
+   "duree_s": 406
+  },
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.7824427480916031,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9007633587786259,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.732824427480916,
+    0.8320610687022901
+   ],
+   "question_ic": [
+    0.8625954198473282,
+    0.9351145038167938
+   ],
+   "exact": 0.7022900763358778,
+   "exact_ic": [
+    0.648854961832061,
+    0.7557251908396947
+   ],
+   "macro_f1": 0.8070035355614941,
+   "macro_f1_ic": [
+    0.7352438220099798,
+    0.852932250070349
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    14,
+    15
+   ],
+   "fausses_alertes": 7,
+   "latence_p50_ms": 65.1,
+   "latence_p95_ms": 69.4,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.6510067114093959,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.8187919463087249,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.5704697986577181,
+    0.7248322147651006
+   ],
+   "question_ic": [
+    0.7516778523489933,
+    0.8791946308724832
+   ],
+   "exact": 0.3624161073825503,
+   "exact_ic": [
+    0.28187919463087246,
+    0.4429530201342282
+   ],
+   "macro_f1": 0.6159011317082548,
+   "macro_f1_ic": [
+    0.4399795606692158,
+    0.7205027661342094
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    2,
+    5
+   ],
+   "fausses_alertes": 0,
+   "latence_p50_ms": 66.2,
+   "latence_p95_ms": 69.2,
+   "echecs": 0
+  }
+ },
+ "bge_affine": {
+  "meta": {
+   "systeme": "BGE-M3 affiné (4 dernières couches) + tête linéaire",
+   "max_len": 96,
+   "epoque_retenue": 4,
+   "epoques": 4,
+   "lr": {
+    "couches": 3e-05,
+    "tete": 0.001
+   },
+   "validation": {
+    "exactitude": 0.801,
+    "f1_macro": 0.832
+   },
+   "seuil_alerte_detresse": 0.5,
+   "ms_par_message_cpu": 422.8,
+   "duree_s": 1294
+  },
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.816793893129771,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9198473282442748,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.767175572519084,
+    0.8625954198473282
+   ],
+   "question_ic": [
+    0.8854961832061069,
+    0.950381679389313
+   ],
+   "exact": 0.732824427480916,
+   "exact_ic": [
+    0.6793893129770993,
+    0.7824427480916031
+   ],
+   "macro_f1": 0.8266522660951573,
+   "macro_f1_ic": [
+    0.7438800895670966,
+    0.8751093257418842
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    13,
+    15
+   ],
+   "fausses_alertes": 4,
+   "latence_p50_ms": 423.6,
+   "latence_p95_ms": 425.2,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.6845637583892618,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.8389261744966443,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.610738255033557,
+    0.7583892617449665
+   ],
+   "question_ic": [
+    0.7785234899328859,
+    0.8993288590604027
+   ],
+   "exact": 0.3624161073825503,
+   "exact_ic": [
+    0.28187919463087246,
+    0.4429530201342282
+   ],
+   "macro_f1": 0.6393688147792115,
+   "macro_f1_ic": [
+    0.461624940673944,
+    0.7422434358358728
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    2,
+    5
+   ],
+   "fausses_alertes": 0,
+   "latence_p50_ms": 424.2,
+   "latence_p95_ms": 425.5,
+   "echecs": 0
+  }
+ },
+ "llm_seul": {
+  "meta": {
+   "modele": "gemini/gemini-3.1-flash-lite",
+   "secours": [
+    "gemini/gemini-3.5-flash-lite"
+   ],
+   "appels": 411,
+   "echecs": 0,
+   "secondes": 747.9479322879924,
+   "jetons": 346682,
+   "cout_usd": 0.15674370000000015,
+   "part_llm": 1.0
+  },
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.8969465648854962,
+   "section": 0.9847328244274809,
+   "notes": 0.9618320610687023,
+   "sujets": 0.9007633587786259,
+   "codes": 1.0,
+   "ville": 0.9656488549618321,
+   "nombre": 0.9198473282442748,
+   "sens_nombre": 0.8931297709923665,
+   "question": 0.9083969465648855,
+   "hors_guide": 0.9961832061068703,
+   "intention_ic": [
+    0.8625954198473282,
+    0.9312977099236641
+   ],
+   "question_ic": [
+    0.8740458015267175,
+    0.9389312977099237
+   ],
+   "exact": 0.6946564885496184,
+   "exact_ic": [
+    0.6412213740458015,
+    0.7519083969465649
+   ],
+   "macro_f1": 0.8788819784849241,
+   "macro_f1_ic": [
+    0.7972830856216476,
+    0.9332736795535326
+   ],
+   "f1_slots": 0.9006499535747446,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    15,
+    15
+   ],
+   "fausses_alertes": 1,
+   "latence_p50_ms": 1384.8,
+   "latence_p95_ms": 4260.1,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.825503355704698,
+   "section": 0.9865771812080537,
+   "notes": 0.8523489932885906,
+   "sujets": 0.7181208053691275,
+   "codes": 1.0,
+   "ville": 0.9798657718120806,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8993288590604027,
+   "question": 0.9060402684563759,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.7651006711409396,
+    0.8859060402684564
+   ],
+   "question_ic": [
+    0.8523489932885906,
+    0.9530201342281879
+   ],
+   "exact": 0.4697986577181208,
+   "exact_ic": [
+    0.38926174496644295,
+    0.5503355704697986
+   ],
+   "macro_f1": 0.6964029589946058,
+   "macro_f1_ic": [
+    0.5645525722484115,
+    0.7987810676109909
+   ],
+   "f1_slots": 0.886337543053961,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    5,
+    5
+   ],
+   "fausses_alertes": 4,
+   "latence_p50_ms": 1584.3,
+   "latence_p95_ms": 3078.2,
+   "echecs": 0
+  }
+ },
+ "cascade_v4": {
+  "meta": {
+   "modele": "gemini/gemini-3.1-flash-lite",
+   "part_llm": 0.37,
+   "appels": 152,
+   "rejoue_depuis": "llm_seul",
+   "jetons": 128213,
+   "cout_usd": 0.05796847299270078
+  },
+  "dev": {
+   "n": 262,
+   "manquants": 0,
+   "intention": 0.9618320610687023,
+   "section": 0.9923664122137404,
+   "notes": 0.9427480916030534,
+   "sujets": 0.9656488549618321,
+   "codes": 1.0,
+   "ville": 0.9885496183206107,
+   "nombre": 0.9885496183206107,
+   "sens_nombre": 0.9885496183206107,
+   "question": 0.9656488549618321,
+   "hors_guide": 1.0,
+   "intention_ic": [
+    0.9351145038167938,
+    0.9847328244274809
+   ],
+   "question_ic": [
+    0.9427480916030534,
+    0.9847328244274809
+   ],
+   "exact": 0.8664122137404581,
+   "exact_ic": [
+    0.8244274809160306,
+    0.9083969465648855
+   ],
+   "macro_f1": 0.9729614666359027,
+   "macro_f1_ic": [
+    0.950601004679351,
+    0.9877572315741614
+   ],
+   "f1_slots": 0.9529529529529529,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    15,
+    15
+   ],
+   "fausses_alertes": 2,
+   "latence_p50_ms": 12.0,
+   "latence_p95_ms": 1866.5,
+   "echecs": 0
+  },
+  "dev2": {
+   "n": 149,
+   "manquants": 0,
+   "intention": 0.7785234899328859,
+   "section": 0.9865771812080537,
+   "notes": 0.8657718120805369,
+   "sujets": 0.6912751677852349,
+   "codes": 1.0,
+   "ville": 0.9865771812080537,
+   "nombre": 0.8859060402684564,
+   "sens_nombre": 0.8859060402684564,
+   "question": 0.87248322147651,
+   "hors_guide": 0.9932885906040269,
+   "intention_ic": [
+    0.7181208053691275,
+    0.8456375838926175
+   ],
+   "question_ic": [
+    0.8120805369127517,
+    0.9261744966442953
+   ],
+   "exact": 0.40939597315436244,
+   "exact_ic": [
+    0.3288590604026846,
+    0.4899328859060403
+   ],
+   "macro_f1": 0.6005799755799756,
+   "macro_f1_ic": [
+    0.512856534540234,
+    0.7097764997498069
+   ],
+   "f1_slots": 0.8814814814814815,
+   "n_v2": 0,
+   "intentions": null,
+   "preferences": null,
+   "references": null,
+   "ambigu": null,
+   "detresse_rappel": [
+    4,
+    5
+   ],
+   "fausses_alertes": 8,
+   "latence_p50_ms": 1106.2,
+   "latence_p95_ms": 2677.4,
+   "echecs": 0
+  }
+ }
+}

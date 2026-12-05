@@ -1,0 +1,12 @@
+{
+  "systeme": "BGE-M3 gelé (CLS) + régression logistique",
+  "C": 10,
+  "max_len": 96,
+  "validation": {
+    "exactitude": 0.753,
+    "f1_macro": 0.805
+  },
+  "seuil_alerte_detresse": 0.35,
+  "ms_par_message_cpu": 63.7,
+  "duree_s": 406
+}

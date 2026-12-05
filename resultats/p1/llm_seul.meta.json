@@ -1,0 +1,12 @@
+{
+  "modele": "gemini/gemini-3.1-flash-lite",
+  "secours": [
+    "gemini/gemini-3.5-flash-lite"
+  ],
+  "appels": 411,
+  "echecs": 0,
+  "secondes": 747.9479322879924,
+  "jetons": 346682,
+  "cout_usd": 0.15674370000000015,
+  "part_llm": 1.0
+}
