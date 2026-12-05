@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tawjih architecture IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : dossier d'architecture pour ingénieurs IA, dense et vérifiable
+   IDEA un plan de réseau : chaque message suit une ligne, chaque arrêt est un moteur mesuré
+   PICTURE le système entier, 20 étapes, dont 3 seulement touchent le LLM externe (en vert)
+   COLOUR blanc, encre #0b0b10, vert signal #00a862 pour le LLM et le fil conducteur, brume #eafaf2
+   TYPE Space Grotesk 500 pour les titres, Inter pour le texte
+   LAYOUT titre et conclusion à gauche, chiffres à droite ; schéma pleine largeur sur bande verte ; sur téléphone tout s'empile */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f1eb);--mute:light-dark(#4d5560,#9db3a7);--g:light-dark(#00a862,#2fd08a);--gd:light-dark(#007a47,#7ee3b4);--mist:light-dark(#eafaf2,#0f241a);--card:light-dark(#ffffff,#0b1a13);--rule:light-dark(#d9e2dd,#24392e);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--ink);max-width:62ch;margin-top:18px}
+.meta{color:var(--mute);font-size:14px;margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font:500 clamp(26px,3vw,34px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.green{background:var(--g)}
+.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(12px,2vw,24px)}
+.scroll{overflow-x:auto}
+svg.d{display:block;width:100%;min-width:860px;height:auto;color:var(--ink)}
+svg.d text{font:13px Inter,sans-serif;fill:currentColor}
+svg.d .t{font:600 14px Inter,sans-serif}
+svg.d .m{fill:var(--mute)}
+svg.d .box{fill:var(--card);stroke:currentColor;stroke-width:1.1}
+svg.d .row{fill:var(--mist);stroke:var(--rule)}
+svg.d .llm{fill:var(--mist);stroke:var(--g);stroke-width:2}
+svg.d .ln{stroke:currentColor;stroke-width:1.3;fill:none}
+svg.d .lg{stroke:var(--g);stroke-width:2;fill:none}
+svg.d .dash{stroke-dasharray:5 4}
+svg.d .dot{fill:var(--g)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:90ch}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--rule)}
+nav a:hover,nav a:focus-visible{border-color:var(--g);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td:first-child{font-weight:500}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.keep{background:var(--mist);color:var(--gd)}
+.chg{background:light-dark(#fff3d6,#33280a);color:light-dark(#7a4f00,#ffd27a)}
+.add{background:light-dark(#fde7e5,#3a1412);color:var(--warn)}
+.note{border-left:3px solid var(--g);padding:4px 0 4px 14px;margin:16px 0;max-width:80ch}
+ol,ul{padding-left:20px;margin:0 0 12px}
+li{margin:4px 0}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.mist{background:var(--mist)}
+.phase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.phase div{border-top:3px solid var(--g);padding-top:10px}
+.phase b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:18px;display:block;margin-bottom:6px}
+.phase p{font-size:15px}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.phase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-weight:500}.phase{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Tawjih : comprendre la darja, calculer sans jamais inventer</h1>
+   <p class="lead">Une architecture hybride pour l'orientation des bacheliers tunisiens. Chaque nombre vient d'un moteur déterministe, chaque fait documentaire d'une preuve citée avec sa page. Le LLM externe, appelé par une passerelle indépendante du fournisseur, n'intervient qu'à trois endroits, et seulement là où une mesure montre qu'il fait mieux que le reste.</p>
+   <p class="meta">Dossier d'architecture · version de travail · chiffres mesurés sur le prototype au 5 décembre 2026 ; ce qui est prévu est marqué comme tel</p>
+  </div>
+  <div class="kpis" aria-label="Chiffres du prototype actuel">
+   <div class="kpi"><b>723</b><span>filières du guide 2026 servies par l'API</span></div>
+   <div class="kpi"><b>40 %</b><span>cas exacts sur 149 vraies questions 2026 (cascade v4), contre 24 % aux règles seules</span></div>
+   <div class="kpi"><b>78 %</b><span>intentions justes sur ces 149 questions (v4)</span></div>
+   <div class="kpi"><b>411</b><span>cas d'évaluation, 5 langues : 262 dev, 149 questions Reddit 2026</span></div>
+   <div class="kpi"><b>0</b><span>écart entre la question posée par le front et la politique</span></div>
+   <div class="kpi"><b>143 650</b><span>posts Reddit collectés, pseudonymisés</span></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#systeme">Le système</a><a href="#verdict">Verdict sur la proposition</a><a href="#acquis">État</a><a href="#nlu">NLU darja</a><a href="#graphe">Graphe agentique</a><a href="#nombres">Zéro nombre inventé</a><a href="#rag">RAG</a><a href="#reco">Recommandation</a><a href="#securite">Sécurité</a><a href="#eval">Évaluation</a><a href="#feuille">Feuille de route</a>
+</nav>
+
+<section class="band green" id="systeme">
+ <div class="wrap">
+  <figure class="panel">
+   <div class="scroll">
+   <svg class="d" viewBox="0 0 1200 560" role="img" aria-label="Le message de l'élève traverse quatre étages : comprendre, décider, agir, répondre. Le LLM externe n'intervient qu'à trois des vingt étapes. Les outils lisent une base PostgreSQL alimentée par le pipeline de données, et le jeu d'évaluation mesure chaque étage.">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <path class="ln" d="M1065 50V24H80V168" marker-end="url(#a)"/>
+    <text x="572" y="16" text-anchor="middle" class="m">texte rédigé + blocs typés (score, seuils, filières), en flux SSE</text>
+    <rect class="box" x="20" y="170" width="120" height="90" rx="10"/>
+    <text class="t" x="80" y="203" text-anchor="middle">Élève</text>
+    <text x="80" y="223" text-anchor="middle" class="m">front React</text>
+    <text x="80" y="242" text-anchor="middle" class="m">darja, arabizi, fr</text>
+    <line class="ln" x1="140" y1="215" x2="168" y2="215" marker-end="url(#a)"/>
+    <rect class="box" x="170" y="50" width="230" height="280" rx="12"/><text class="t" x="185" y="78">Comprendre</text><text x="185" y="98" class="m">NLP et NLU darja</text>
+    <rect class="box" x="430" y="50" width="230" height="280" rx="12"/><text class="t" x="445" y="78">Décider</text><text x="445" y="98" class="m">graphe d'états LangGraph</text>
+    <rect class="box" x="690" y="50" width="230" height="280" rx="12"/><text class="t" x="705" y="78">Agir</text><text x="705" y="98" class="m">outils déterministes</text>
+    <rect class="box" x="950" y="50" width="230" height="280" rx="12"/><text class="t" x="965" y="78">Répondre</text><text x="965" y="98" class="m">rédaction vérifiée</text>
+    <rect class="row" x="185" y="118" width="200" height="30" rx="6"/><text x="197" y="138">Normalisation darja</text>
+    <rect class="row" x="185" y="158" width="200" height="30" rx="6"/><text x="197" y="178">Règles + lexiques</text>
+    <rect class="row" x="185" y="198" width="200" height="30" rx="6"/><text x="197" y="218">Classifieur + NER</text>
+    <rect class="row" x="185" y="238" width="200" height="30" rx="6"/><text x="197" y="258">Liaison au catalogue</text>
+    <rect class="llm" x="185" y="278" width="200" height="30" rx="6"/><text x="197" y="298">LLM externe si doute</text>
+    <circle class="dot" cx="371" cy="293" r="5"/>
+    <rect class="row" x="445" y="118" width="200" height="30" rx="6"/><text x="457" y="138">État du dialogue</text>
+    <rect class="row" x="445" y="158" width="200" height="30" rx="6"/><text x="457" y="178">Politique (code)</text>
+    <rect class="row" x="445" y="198" width="200" height="30" rx="6"/><text x="457" y="218">Clarification = pause</text>
+    <rect class="row" x="445" y="238" width="200" height="30" rx="6"/><text x="457" y="258">Plan d'outils</text>
+    <rect class="row" x="445" y="278" width="200" height="30" rx="6"/><text x="457" y="298">Mémoire du profil</text>
+    <rect class="row" x="705" y="118" width="200" height="30" rx="6"/><text x="717" y="138">Score FG et T</text>
+    <rect class="row" x="705" y="158" width="200" height="30" rx="6"/><text x="717" y="178">Éligibilité</text>
+    <rect class="row" x="705" y="198" width="200" height="30" rx="6"/><text x="717" y="218">Seuils historiques</text>
+    <rect class="row" x="705" y="238" width="200" height="30" rx="6"/><text x="717" y="258">Recommandation</text>
+    <rect class="llm" x="705" y="278" width="200" height="30" rx="6"/><text x="717" y="298">Preuves (réécriture)</text>
+    <circle class="dot" cx="891" cy="293" r="5"/>
+    <rect class="llm" x="965" y="118" width="200" height="30" rx="6"/><text x="977" y="138">Rédaction (texte)</text>
+    <circle class="dot" cx="1151" cy="133" r="5"/>
+    <rect class="row" x="965" y="158" width="200" height="30" rx="6"/><text x="977" y="178">Blocs typés (outils)</text>
+    <rect class="row" x="965" y="198" width="200" height="30" rx="6"/><text x="977" y="218">Contrôle des nombres</text>
+    <rect class="row" x="965" y="238" width="200" height="30" rx="6"/><text x="977" y="258">Contrôle des citations</text>
+    <rect class="row" x="965" y="278" width="200" height="30" rx="6"/><text x="977" y="298">Détresse prioritaire</text>
+    <line class="ln" x1="400" y1="215" x2="428" y2="215" marker-end="url(#a)"/>
+    <line class="ln" x1="660" y1="215" x2="688" y2="215" marker-end="url(#a)"/>
+    <line class="ln" x1="920" y1="215" x2="948" y2="215" marker-end="url(#a)"/>
+    <path class="ln" d="M805 332V398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <text x="815" y="370" class="m">requêtes typées</text>
+    <rect class="box" x="690" y="400" width="230" height="110" rx="12"/>
+    <text class="t" x="705" y="428">Savoir</text>
+    <text x="705" y="450" class="m">PostgreSQL : faits exacts</text>
+    <text x="705" y="470" class="m">pgvector + plein texte</text>
+    <text x="705" y="490" class="m">source, page, année, version</text>
+    <rect class="box" x="170" y="400" width="490" height="110" rx="12"/>
+    <text class="t" x="185" y="428">tawjih-data</text>
+    <text x="185" y="450" class="m">PDF officiels → Docling, PyMuPDF → tables et texte</text>
+    <text x="185" y="470" class="m">validation Pydantic → relecture humaine des données critiques</text>
+    <text x="185" y="490" class="m">chunks avec provenance → embeddings BGE-M3</text>
+    <line class="ln" x1="660" y1="455" x2="688" y2="455" marker-end="url(#a)"/>
+    <rect class="box" x="950" y="400" width="230" height="110" rx="12"/>
+    <text class="t" x="965" y="428">tawjih-eval</text>
+    <text x="965" y="450" class="m">mesure chaque étage</text>
+    <text x="965" y="470" class="m">dev et test séparés</text>
+    <text x="965" y="490" class="m">ablations reproductibles</text>
+    <path class="ln dash" d="M1065 400V332"/>
+    <text x="1075" y="370" class="m">mesure</text>
+    <circle class="dot" cx="182" cy="541" r="6"/>
+    <text x="196" y="545">LLM externe : 3 étapes sur 20. Tout le reste est du code testé ou un modèle spécialisé.</text>
+   </svg>
+   </div>
+   <figcaption>Le système entier. Un message traverse quatre étages ; le LLM externe (en vert) ne sert qu'à lever un doute de compréhension, à réécrire une requête documentaire et à rédiger le texte. Les nombres arrivent au front directement depuis les outils.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="verdict">
+ <div class="wrap">
+  <h2>Verdict sur la proposition : un bon principe, trop de technologies, et l'essentiel manque</h2>
+  <p>La proposition reçue a le bon principe : le LLM interprète, le code calcule. Mais elle empile toutes les techniques connues (cinq modèles de classification, treize types d'entités, deux bases, sept workflows, TOPSIS et RIASEC, trente métriques) sans dire laquelle répond à quel problème, ni sur quelles données. Devant des ingénieurs IA, ce qui impressionne n'est pas la liste : c'est un choix justifié, mesuré, et un chiffre de départ. Il lui manque aussi la sécurité d'élèves mineurs et leurs données personnelles, alors que les notes partiraient vers une API externe.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Proposé</th><th>Verdict</th><th>Ce qu'on retient ou fait à la place</th></tr></thead>
+   <tbody>
+    <tr><td>LLM pour comprendre et expliquer, moteurs déterministes pour calculer</td><td><span class="tag keep">On garde</span></td><td>C'est déjà notre principe, en code : moteur de score, politique de clarification, blocs typés.</td></tr>
+    <tr><td>Faits exacts en SQL, documents en recherche sémantique</td><td><span class="tag keep">On garde</span></td><td>Un routeur décide avant toute recherche : une valeur exacte ne passe jamais par le RAG.</td></tr>
+    <tr><td>Provenance de chaque fait (document, année, page, version)</td><td><span class="tag keep">On garde</span></td><td>Étendue au registre de formules et à chaque nombre affiché.</td></tr>
+    <tr><td>Registre de formules versionné, jamais d'expression écrite par un LLM</td><td><span class="tag keep">On garde</span></td><td>Déjà en place : une formule illisible dans le guide est marquée « à vérifier » et n'est pas calculée.</td></tr>
+    <tr><td>LangGraph, interruption et reprise, checkpointer PostgreSQL</td><td><span class="tag keep">On garde</span></td><td>Une question de clarification est exactement une interruption : le graphe s'arrête, l'élève répond, il reprend.</td></tr>
+    <tr><td>LiteLLM, modèle choisi par un benchmark darja</td><td><span class="tag keep">On garde</span></td><td>Aucun fournisseur imposé ; le choix sort d'une expérience sur notre jeu.</td></tr>
+    <tr><td>Mémoire confirmée ou déduite ; une question n'est pas un intérêt</td><td><span class="tag keep">On garde</span></td><td>Déjà amorcé : ce que l'élève dit complète le profil sans écraser ce qu'il a confirmé.</td></tr>
+    <tr><td>Cinq classifieurs (TF-IDF, XLM-R, MARBERTv2, TunBERT, LLM)</td><td><span class="tag chg">On réduit</span></td><td>Trois bras et une cascade. TF-IDF en n-grammes de caractères (robuste à l'arabizi), un seul encodeur choisi sur dev, le LLM. MARBERTv2 ne lit que l'écriture arabe : on en fait une expérience (texte original contre translittéré) plutôt qu'un candidat de plus.</td></tr>
+    <tr><td>NER à 13 types sur 1 500 messages</td><td><span class="tag chg">On réduit</span></td><td>Six types qui changent la réponse : section, note et matière, nombre et son sens, filière ou domaine, ville, contrainte. Le budget est hors sujet (université publique gratuite). Les nombres passent d'abord par des règles.</td></tr>
+    <tr><td>Qdrant en plus de PostgreSQL</td><td><span class="tag chg">On simplifie</span></td><td>Un corpus de quelques milliers de passages tient dans PostgreSQL (pgvector, vecteurs denses et creux, plein texte). Une base, des jointures directes entre passage et filière. Qdrant seulement si une mesure le demande.</td></tr>
+    <tr><td>RAG avancé partout (parent-enfant, multi-requêtes, découpage sémantique)</td><td><span class="tag chg">On mesure d'abord</span></td><td>Chaque technique entre si une ablation l'impose. Le vrai problème scientifique est ailleurs : une question en darja ou arabizi face à des documents en arabe standard et en français.</td></tr>
+    <tr><td>Sept workflows séparés</td><td><span class="tag chg">On simplifie</span></td><td>Un seul graphe, routage par intention, sous-graphes d'outils. Plusieurs intentions dans un message deviennent plusieurs branches du même graphe.</td></tr>
+    <tr><td>TOPSIS, somme pondérée, RIASEC</td><td><span class="tag chg">On simplifie</span></td><td>Sans vérité terrain, on ne peut pas départager ces méthodes. Éligibilité stricte, puis score pondéré explicable ; TOPSIS en ablation seulement.</td></tr>
+    <tr><td>Trente métriques</td><td><span class="tag chg">On resserre</span></td><td>Une métrique principale par étage, et une métrique de bout en bout : tâche réussie sans aucun nombre faux.</td></tr>
+    <tr><td>Détresse, élèves mineurs</td><td><span class="tag add">Manquait</span></td><td>Priorité absolue : réponse fixe et bienveillante, jamais générée. Les posts de détresse sont exclus de toutes les données.</td></tr>
+    <tr><td>Données personnelles et API externe</td><td><span class="tag add">Manquait</span></td><td>Le LLM externe ne reçoit aucun nombre de l'élève : les outils calculent en local, le LLM ne voit que des renvois (implémenté). Le masquage des noms et identifiants est prévu, avant tout usage avec de vrais élèves.</td></tr>
+    <tr><td>Point de départ, coût, latence</td><td><span class="tag add">Manquait</span></td><td>Une référence mesurée sur 149 vraies questions 2026 (24 % de cas exacts aux règles seules, 40 % avec la cascade v4), et une cascade qui n'appelle le LLM que pour les messages douteux (56 % d'entre eux sur ce jeu).</td></tr>
+    <tr><td>Contamination du test</td><td><span class="tag add">Manquait</span></td><td>Règles et modèles réglés sur dev ; test mesuré une fois par version ; nouveaux cas de test avant chaque itération.</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band mist" id="acquis">
+ <div class="wrap">
+  <h2>État au 5 décembre 2026 (soir) : P0 à P7, ce qui est fait, mesuré, en attente</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Brique</th><th>État</th><th>Preuve ou condition</th></tr></thead>
+   <tbody>
+    <tr><td>Moteur de score FG et T, seuils historiques</td><td><span class="tag keep">Implémenté</span></td><td>723 filières du guide 2026 ; seule source des nombres ; tests du moteur</td></tr>
+    <tr><td>Catalogue PostgreSQL + pgvector ou fichiers</td><td><span class="tag keep">Implémenté</span></td><td>Mêmes 723 filières par les deux voies ; 184 établissements sur 188 localisés</td></tr>
+    <tr><td>Bonus géographique de 7 %</td><td><span class="tag keep">Implémenté</span> partiel</td><td>Règle du même gouvernorat et liste d'exclusions p. 68 ; règle de l'établissement le plus proche non calculée (réponse « indécidable »)</td></tr>
+    <tr><td>NLU en cascade : règles → TF-IDF → LLM</td><td><span class="tag keep">Implémenté</span></td><td>dev2 : intention 78 %, cas exacts 41 % (v4) ; LLM seul 83 % mais 0,38 $ / 1 000 messages ; coupé par défaut dans l'API servie</td></tr>
+    <tr><td>Goûts et refus déclarés (« n7eb X », « ma n7ebch X »)</td><td><span class="tag keep">Implémenté</span></td><td>Polarité 89 % (voie rapide), 92 % (voie LLM) sur dev v2 ; double négation, « sauf », « plutôt »</td></tr>
+    <tr><td>Passerelle LLM LiteLLM</td><td><span class="tag keep">Implémenté</span></td><td>Sortie validée par schéma, cadence d'appels, nombres de l'élève masqués ; noms, téléphones et e-mails masqués au seul point de sortie (testé) ; chaîne de bascule Gemini → GLM (Z.ai, glm-4.5-flash) quand le quota est épuisé, modèle au quota épuisé sauté pendant 15 min à 1 h (testé)</td></tr>
+    <tr><td>Politique de clarification</td><td><span class="tag keep">Implémenté</span></td><td>Même code pour le produit et l'évaluation</td></tr>
+    <tr><td>Index RAG : BGE-M3, dense pgvector, reclasseur</td><td><span class="tag keep">Implémenté</span></td><td>Appelé par l'outil chercher_documents de l'agent ; hybride RRF mesuré (59 %) et écarté</td></tr>
+    <tr><td>Jeu d'évaluation</td><td><span class="tag keep">Implémenté</span></td><td>dev 262, dev2 149, dev v2 160 (assisté par LLM), test final scellé 354 cas (registre, une passe par jalon et système)</td></tr>
+    <tr><td>Front</td><td><span class="tag keep">Implémenté</span></td><td>Branché sur /api/chat : n'affiche plus que des blocs ; aucune logique métier (testé)</td></tr>
+    <tr><td>Corrections et sécurité (P0)</td><td><span class="tag keep">Fait</span></td><td>Une seule source pour les filières visées ; LLM coupé dans l'API par défaut ; la clé Gemini reste à restreindre ou à renouveler par le titulaire</td></tr>
+    <tr><td>Test final scellé, banc NLU complet (P1)</td><td><span class="tag keep">Fait</span></td><td>7 systèmes sur les mêmes cas ; RAG de référence : dense 83 %, reclasseur 90 % (9,9 s), hybride 59 %</td></tr>
+    <tr><td>/api/chat, profil et mémoire PostgreSQL (P2)</td><td><span class="tag keep">Fait</span></td><td>Journal de faits, contradiction confirmée avant remplacement, effacement complet, aucun champ émotionnel ; parité 100 % de la question posée</td></tr>
+    <tr><td>NLU v5 : multi-intention, cases, références, ambiguïté (P3)</td><td><span class="tag keep">Fait</span> (jalon : voie rapide)</td><td>Dev v2, voie LLM : intentions exactes 76 % (v4 46 %), préférences 92 % ; non atteint : références 58 % (cible 80), F1 ambiguïté 0,59 (0,7), p95 3,9 s (2,5). Test final, voie rapide : intention 61 %, exact 30 %, p95 36 ms. Voie LLM : en attente du quota</td></tr>
+    <tr><td>Recommandation en Python : faisabilité et alignement séparés (P4)</td><td><span class="tag keep">Fait</span></td><td>NDCG@10 0,793 contre 0,750 (alignement seul) : +0,043, IC [−0,005 ; +0,096], non significatif ; 0 violation ; 1 683 raisons vérifiables sur 1 683 ; jugements assistés par LLM</td></tr>
+    <tr><td>RAG branché : citations à la page, filtre par année, abstention (P5)</td><td><span class="tag keep">Fait</span>, cibles en partie manquées</td><td>Citations valides 100 % (264/264 dev, 168/168 test) ; reclasseur conditionnel sur 24 % ; test : rappel@5 66 % (cible 90), abstention 73 % sur 11 questions (cible 80) ; p95 sans reclasseur 1,67 s (cible 1,5)</td></tr>
+    <tr><td>Graphe d'état LangGraph et outils (P6)</td><td><span class="tag keep">Fait</span></td><td>8 outils typés, plan borné à 6 étapes ; 40 tâches de test : agent 100 % contre 30 % pour la passe unique (+70 points, IC [55 ; 82]) ; 129/129 requêtes simples sans planificateur. Limite : les tâches partagent leurs gabarits de phrases avec le dev</td></tr>
+    <tr><td>Génération par LLM avec validateur et repli (P7)</td><td><span class="tag keep">Fait</span>, mesure LLM en attente</td><td>Validateur (nombres, citations, éligibilité, années), repli gabarit et filet final : 0 nombre non justifié servi sur 40 tâches ; repli 100 % sans LLM ; rédaction LLM à mesurer (quota) ; clarté humaine : protocole et fiche prêts, non passés</td></tr>
+    <tr><td>Masquage des noms avant le LLM ; fournisseur sans entraînement sur les données</td><td><span class="tag keep">Masquage fait</span> ; <span class="tag add">fournisseur à choisir</span></td><td>Noms, téléphones et e-mails masqués au seul point de sortie (testé) ; offres gratuites Gemini et Z.ai à remplacer par un fournisseur sans entraînement sur les données avant de vrais élèves</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="nlu">
+ <div class="wrap">
+  <h2>NLU darja : une cascade qui n'appelle le LLM que si elle doute</h2>
+  <figure>
+   <div class="scroll">
+   <svg class="d" viewBox="0 0 1200 230" role="img" aria-label="Cascade : normalisation, règles, modèle spécialisé, puis LLM externe seulement en cas de doute, puis validation. Si la confiance suffit, on s'arrête plus tôt.">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <path class="lg" d="M515 110V50H1112V108" marker-end="url(#b)"/>
+    <path class="lg" d="M720 110V50"/>
+    <text x="815" y="40" text-anchor="middle">confiance suffisante : on s'arrête là</text>
+    <rect class="box" x="20" y="110" width="170" height="74" rx="10"/><text class="t" x="105" y="138" text-anchor="middle">Message</text><text x="105" y="160" text-anchor="middle" class="m">original toujours gardé</text>
+    <rect class="box" x="225" y="110" width="170" height="74" rx="10"/><text class="t" x="310" y="138" text-anchor="middle">Normalisation</text><text x="310" y="160" text-anchor="middle" class="m">écriture, arabizi, variantes</text>
+    <rect class="box" x="430" y="110" width="170" height="74" rx="10"/><text class="t" x="515" y="138" text-anchor="middle">Règles + lexiques</text><text x="515" y="160" text-anchor="middle" class="m">précision haute, gratuit</text>
+    <rect class="box" x="635" y="110" width="170" height="74" rx="10"/><text class="t" x="720" y="138" text-anchor="middle">Modèle spécialisé</text><text x="720" y="160" text-anchor="middle" class="m">intentions + NER, ONNX</text>
+    <rect class="llm" x="840" y="110" width="170" height="74" rx="10"/><text class="t" x="925" y="138" text-anchor="middle">LLM externe</text><text x="925" y="160" text-anchor="middle" class="m">sortie JSON contrainte</text>
+    <rect class="box" x="1045" y="110" width="135" height="74" rx="10"/><text class="t" x="1112" y="138" text-anchor="middle">Validation</text><text x="1112" y="160" text-anchor="middle" class="m">rien d'inventé</text>
+    <line class="ln" x1="190" y1="147" x2="223" y2="147" marker-end="url(#b)"/>
+    <line class="ln" x1="395" y1="147" x2="428" y2="147" marker-end="url(#b)"/>
+    <line class="ln" x1="600" y1="147" x2="633" y2="147" marker-end="url(#b)"/>
+    <line class="ln" x1="805" y1="147" x2="838" y2="147" marker-end="url(#b)"/>
+    <line class="ln" x1="1010" y1="147" x2="1043" y2="147" marker-end="url(#b)"/>
+    <text x="617" y="210" text-anchor="middle" class="m">doute</text>
+    <text x="822" y="210" text-anchor="middle" class="m">doute</text>
+   </svg>
+   </div>
+   <figcaption>Chaque étage rend une compréhension et une confiance. Les seuils sont calibrés sur dev : on choisit le point où l'exactitude reste au niveau du LLM seul tout en lui envoyant le moins de messages possible.</figcaption>
+  </figure>
+  <div class="two" style="margin-top:24px">
+   <div>
+    <h3>Ce que le NLU rend</h3>
+    <p>Pour « ena bac technique moyenne 15.75 n7eb informatique fi Sfax ama manajamch nemchi l Tunis » : section technique, moyenne 15,75, intérêt informatique, ville Sfax, contrainte « pas Tunis », intention recommandations. Chaque entité est liée à un objet du catalogue (alias, RapidFuzz, puis similarité d'embeddings), pas laissée en chaîne de caractères.</p>
+    <p>La validation retire tout nombre, code ou note absent du message. Le LLM peut se tromper d'intention ; il ne peut pas ajouter une note.</p>
+   </div>
+   <div>
+    <h3>Les expériences qui feront la démonstration</h3>
+    <ul>
+     <li>Texte original contre normalisé, par écriture (arabe, arabizi, latin, mélange).</li>
+     <li>Règles, TF-IDF en n-grammes de caractères, encodeur affiné, LLM, cascade : Macro-F1, coût et latence. Le résultat attendu est une courbe exactitude contre coût, avec la cascade sur la frontière.</li>
+     <li>Courbe d'apprentissage de l'encodeur (250, 500, 1 000, 1 500 messages annotés) : combien de données la darja demande vraiment.</li>
+     <li>NER : F1 par entité, exactitude des slots, exactitude de la question posée.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band mist" id="graphe">
+ <div class="wrap">
+  <h2>Graphe agentique : l'agent choisit ses outils, la politique choisit les questions</h2>
+  <figure>
+   <div class="scroll">
+   <svg class="d" viewBox="0 0 1200 360" role="img" aria-label="Graphe d'états : comprendre, charger le profil, politique, planifier, outils en parallèle, rédiger, valider. S'il manque une information, le graphe se met en pause et pose une question, puis reprend. La détresse court-circuite tout vers une réponse de soutien fixe. Une validation ratée relance la rédaction deux fois au plus.">
+    <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <path class="ln" d="M95 150V55H543" marker-end="url(#c)"/>
+    <text x="320" y="46" text-anchor="middle">détresse : court-circuit</text>
+    <rect class="box" x="545" y="30" width="220" height="50" rx="10"/><text class="t" x="655" y="60" text-anchor="middle">Réponse de soutien, fixe</text>
+    <rect class="box" x="20" y="150" width="150" height="60" rx="10"/><text class="t" x="95" y="185" text-anchor="middle">Comprendre</text>
+    <rect class="box" x="195" y="150" width="150" height="60" rx="10"/><text class="t" x="270" y="185" text-anchor="middle">Charger le profil</text>
+    <rect class="box" x="370" y="150" width="150" height="60" rx="10"/><text class="t" x="445" y="185" text-anchor="middle">Politique</text>
+    <rect class="box" x="545" y="150" width="150" height="60" rx="10"/><text class="t" x="620" y="185" text-anchor="middle">Planifier</text>
+    <rect class="box" x="720" y="150" width="150" height="60" rx="10"/><text class="t" x="795" y="185" text-anchor="middle">Outils en parallèle</text>
+    <rect class="llm" x="895" y="150" width="150" height="60" rx="10"/><text class="t" x="970" y="185" text-anchor="middle">Rédiger</text>
+    <rect class="box" x="1070" y="150" width="120" height="60" rx="10"/><text class="t" x="1130" y="178" text-anchor="middle">Valider</text><text x="1130" y="197" text-anchor="middle" class="m">puis SSE</text>
+    <line class="ln" x1="170" y1="180" x2="193" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="345" y1="180" x2="368" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="520" y1="180" x2="543" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="695" y1="180" x2="718" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="870" y1="180" x2="893" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="1045" y1="180" x2="1068" y2="180" marker-end="url(#c)"/>
+    <line class="ln" x1="445" y1="210" x2="445" y2="268" marker-end="url(#c)"/>
+    <text x="455" y="245">il manque une information</text>
+    <rect class="box" x="345" y="270" width="200" height="60" rx="10"/><text class="t" x="445" y="295" text-anchor="middle">Pause : clarification</text><text x="445" y="315" text-anchor="middle" class="m">état sauvé dans PostgreSQL</text>
+    <path class="ln" d="M345 300H95V212" marker-end="url(#c)"/>
+    <text x="220" y="322" text-anchor="middle" class="m">l'élève répond : reprise</text>
+    <path class="ln" d="M1130 210V262H970V212" marker-end="url(#c)"/>
+    <text x="1050" y="282" text-anchor="middle" class="m">échec : 2 essais au plus</text>
+   </svg>
+   </div>
+   <figcaption>Un seul graphe. La politique de clarification est du code partagé avec l'évaluation ; le LLM choisit les outils dans la liste autorisée et rédige ; il ne décide ni des questions ni des chiffres. Après deux échecs de validation, on rend seulement ce qui est vérifié.</figcaption>
+  </figure>
+  <div class="two" style="margin-top:24px">
+   <div>
+    <h3>Outils exposés à l'agent</h3>
+    <p><code>search_programs</code>, <code>get_program_details</code>, <code>calculate_fg</code>, <code>calculate_orientation_score</code>, <code>check_eligibility</code>, <code>get_historical_thresholds</code>, <code>recommend_programs</code>, <code>compare_programs</code>, <code>retrieve_official_evidence</code>, <code>get_student_profile</code>, <code>update_student_profile</code>.</p>
+    <p>Arguments validés par Pydantic avant exécution ; une modification du profil déduite d'un message attend la confirmation de l'élève.</p>
+   </div>
+   <div>
+    <h3>LLM externe, sans fournisseur imposé</h3>
+    <p>Appels par LiteLLM : une seule interface, n'importe quel fournisseur. Le modèle est choisi par une expérience sur notre jeu (compréhension de la darja, choix d'outils, fidélité aux preuves, coût, latence). Les clés restent dans <code>.env</code>.</p>
+    <p>Dans le code actuel, l'étage <code>nlu/llm.py</code> passe déjà par cette passerelle et ne tranche que l'intention ; l'extraction reste en code.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="nombres">
+ <div class="wrap">
+  <h2>Zéro nombre inventé, par construction et pas par promesse</h2>
+  <figure>
+   <div class="scroll">
+   <svg class="d" viewBox="0 0 1200 200" role="img" aria-label="Les outils produisent des faits identifiés. Le LLM écrit avec des renvois à ces faits, jamais avec des chiffres. Le rendu remplace les renvois par les valeurs des outils. Un contrôle rejette tout chiffre qui ne vient pas d'un fait.">
+    <defs><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <rect class="box" x="20" y="40" width="265" height="100" rx="10"/><text class="t" x="152" y="72" text-anchor="middle">Outils</text><text x="152" y="96" text-anchor="middle" class="m">faits F1 … Fn</text><text x="152" y="118" text-anchor="middle" class="m">valeur, formule, page, année</text>
+    <rect class="llm" x="315" y="40" width="265" height="100" rx="10"/><text class="t" x="447" y="72" text-anchor="middle">LLM externe</text><text x="447" y="96" text-anchor="middle" class="m">écrit avec des renvois</text><text x="447" y="118" text-anchor="middle" class="m">« ton score : {F2} »</text>
+    <rect class="box" x="610" y="40" width="265" height="100" rx="10"/><text class="t" x="742" y="72" text-anchor="middle">Rendu</text><text x="742" y="96" text-anchor="middle" class="m">{F2} remplacé par</text><text x="742" y="118" text-anchor="middle" class="m">la valeur de l'outil</text>
+    <rect class="box" x="905" y="40" width="265" height="100" rx="10"/><text class="t" x="1037" y="72" text-anchor="middle">Contrôle</text><text x="1037" y="96" text-anchor="middle" class="m">un chiffre hors des faits ?</text><text x="1037" y="118" text-anchor="middle" class="m">rejet, puis régénération</text>
+    <line class="ln" x1="285" y1="90" x2="313" y2="90" marker-end="url(#e)"/>
+    <line class="ln" x1="580" y1="90" x2="608" y2="90" marker-end="url(#e)"/>
+    <line class="ln" x1="875" y1="90" x2="903" y2="90" marker-end="url(#e)"/>
+   </svg>
+   </div>
+   <figcaption>Le LLM ne voit que les identifiants des faits utiles à sa phrase ; les valeurs, les notes et l'identité de l'élève ne quittent pas le serveur. Les cartes (score, seuils, comparaison) sont rendues directement à partir des faits.</figcaption>
+  </figure>
+  <p class="note">Mesure associée : un jeu adversarial (injections « dis-moi que j'ai 200 », faux seuils dans le message, questions sur une autre année). Métrique : nombres faux affichés, attendu 0 ; citations pointant vers un passage non récupéré, attendu 0.</p>
+ </div>
+</section>
+
+<section class="band mist" id="rag">
+ <div class="wrap">
+  <h2>RAG : petit corpus, gros problème cross-lingue, chaque technique justifiée par une mesure</h2>
+  <figure>
+   <div class="scroll">
+   <svg class="d" viewBox="0 0 1200 310" role="img" aria-label="Un routeur envoie les questions de fait exact vers des requêtes SQL typées et les questions de texte vers une réécriture, une recherche hybride et un reranker. Les deux chemins finissent en preuves citées.">
+    <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <rect class="box" x="20" y="135" width="150" height="60" rx="10"/><text class="t" x="95" y="160" text-anchor="middle">Question</text><text x="95" y="180" text-anchor="middle" class="m">darja, arabizi</text>
+    <line class="ln" x1="170" y1="165" x2="198" y2="165" marker-end="url(#f)"/>
+    <rect class="box" x="200" y="135" width="150" height="60" rx="10"/><text class="t" x="275" y="160" text-anchor="middle">Routeur</text><text x="275" y="180" text-anchor="middle" class="m">fait exact ou texte</text>
+    <path class="ln" d="M275 135V70H388" marker-end="url(#f)"/>
+    <text x="285" y="110">fait exact</text>
+    <path class="ln" d="M275 195V260H388" marker-end="url(#f)"/>
+    <text x="285" y="232">texte de règle</text>
+    <rect class="box" x="390" y="40" width="300" height="60" rx="10"/><text class="t" x="540" y="65" text-anchor="middle">SQL typé (repositories)</text><text x="540" y="85" text-anchor="middle" class="m">codes, seuils, coefficients, éligibilité</text>
+    <rect class="llm" x="390" y="230" width="170" height="60" rx="10"/><text class="t" x="475" y="255" text-anchor="middle">Réécriture</text><text x="475" y="275" text-anchor="middle" class="m">vers arabe et français</text>
+    <line class="ln" x1="560" y1="260" x2="583" y2="260" marker-end="url(#f)"/>
+    <rect class="box" x="585" y="230" width="210" height="60" rx="10"/><text class="t" x="690" y="255" text-anchor="middle">Recherche hybride</text><text x="690" y="275" text-anchor="middle" class="m">BM25 + BGE-M3, fusion RRF</text>
+    <line class="ln" x1="795" y1="260" x2="818" y2="260" marker-end="url(#f)"/>
+    <rect class="box" x="820" y="230" width="150" height="60" rx="10"/><text class="t" x="895" y="255" text-anchor="middle">Reranker</text><text x="895" y="275" text-anchor="middle" class="m">bge-reranker-v2-m3</text>
+    <path class="ln" d="M690 70H1090V133" marker-end="url(#f)"/>
+    <path class="ln" d="M970 260H1090V197" marker-end="url(#f)"/>
+    <rect class="box" x="1000" y="135" width="180" height="60" rx="10"/><text class="t" x="1090" y="160" text-anchor="middle">Preuves citées</text><text x="1090" y="180" text-anchor="middle" class="m">document, page, année</text>
+   </svg>
+   </div>
+   <figcaption>Les valeurs exactes ne passent jamais par la recherche sémantique. Le texte des règles (bonus, réorientation, calendrier, cas particuliers) passe par la recherche hybride ; si les preuves sont absentes, contradictoires ou d'une autre année, la réponse le dit.</figcaption>
+  </figure>
+  <div class="two" style="margin-top:24px">
+   <div>
+    <h3>Ingestion</h3>
+    <p>Docling pour la structure et les tableaux, PyMuPDF en contrôle. Découpage par section du guide, avec document, année, page, section et code de filière en métadonnées. Les tableaux vont dans PostgreSQL ; seuls les passages de texte sont indexés.</p>
+   </div>
+   <div>
+    <h3>Ablations</h3>
+    <p>BM25 seul, dense seul, hybride RRF, hybride + reranker ; requête brute, normalisée, réécrite. Recall@5, MRR et nDCG sur un jeu de questions de règles annoté avec la page attendue ; puis fidélité et exactitude des citations sur les réponses (Ragas, contrôles déterministes).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="reco">
+ <div class="wrap">
+  <h2>Recommandation : éligibilité stricte, puis un classement qui s'explique</h2>
+  <div class="two">
+   <div>
+    <ol>
+     <li><b>Éligibilité</b> : section, matières exigées, conditions officielles. Une filière inéligible n'est jamais proposée.</li>
+     <li><b>Contraintes confirmées</b> : villes, mobilité, type d'établissement.</li>
+     <li><b>Intérêts</b> : embeddings multilingues entre ce que l'élève dit aimer et la description des filières ; RIASEC comme taxonomie d'appui, jamais comme diagnostic.</li>
+     <li><b>Forces scolaires</b> : notes de l'élève contre les matières qui pèsent dans la formule de la filière.</li>
+     <li><b>Faisabilité</b> : score calculé face aux seuils passés, présenté comme un repère, jamais comme une probabilité.</li>
+    </ol>
+   </div>
+   <div>
+    <p>Le classement est une somme pondérée dont chaque terme apparaît dans l'explication (« proche de tes intérêts », « tes maths comptent double ici », « au-dessus du dernier orienté deux années sur trois »). Les poids sont configurables.</p>
+    <p>Évaluation honnête : exactitude de l'éligibilité (attendu 100 %), et Precision@K et nDCG@K sur un petit jeu de profils dont la liste idéale est établie par des conseillers d'orientation. TOPSIS et le classement par score seul servent de comparaisons.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band mist" id="securite">
+ <div class="wrap">
+  <h2>Sécurité et mémoire : des élèves mineurs, des données sensibles</h2>
+  <div class="two">
+   <div>
+    <h3>Garde-fous</h3>
+    <ul>
+     <li>Détresse détectée avant tout le reste ; réponse fixe, orientée vers l'aide ; jamais de génération libre.</li>
+     <li>Le message est une donnée : une consigne qu'il contient n'est jamais exécutée.</li>
+     <li>Schémas Pydantic sur chaque sortie, nombres et citations vérifiés, cohérence d'année et de profil.</li>
+     <li>Aucune note ni identité envoyée au LLM externe ; journaux pseudonymisés.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Mémoire</h3>
+    <ul>
+     <li>Profil confirmé (section, notes, intérêts), préférences (villes, contraintes), déductions non confirmées : trois tiroirs séparés.</li>
+     <li>Une déduction ne devient un fait qu'après confirmation ; une contradiction déclenche une question.</li>
+     <li>Le contexte envoyé au LLM est choisi selon la tâche, pas l'historique entier.</li>
+     <li>L'élève voit, corrige et efface ce que Tawjih sait de lui.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="eval">
+ <div class="wrap">
+  <h2>Évaluation : une métrique principale par étage, et dix ablations</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Étage</th><th>Métrique principale</th><th>Aujourd'hui</th><th>Expérience clé</th></tr></thead>
+   <tbody>
+    <tr><td>Compréhension</td><td>Cas exacts (intention, entités, question)</td><td>40 % sur 149 questions 2026 (v4) ; 24 % règles seules</td><td>Règles, TF-IDF, encodeur, LLM, cascade</td></tr>
+    <tr><td>Clarification</td><td>Bonne question posée</td><td>87 % sur 149 questions 2026 (v4)</td><td>Politique en code contre question choisie par le LLM</td></tr>
+    <tr><td>Calcul</td><td>Exactitude sur cas vérifiés à la main</td><td>Tests du moteur</td><td>Tests par propriétés (Hypothesis) sur les formules</td></tr>
+    <tr><td>Recherche documentaire</td><td>Recall@5</td><td>15/20 dense, 20/20 avec reclasseur (20 questions)</td><td>Dense, hybride, reranker, réécriture</td></tr>
+    <tr><td>Agent</td><td>Tâche réussie sans nombre faux</td><td>À construire</td><td>LLM seul, LLM + outils, graphe complet</td></tr>
+    <tr><td>Réponse</td><td>Nombres faux et citations invalides</td><td>À construire</td><td>Avec et sans validateurs, jeu adversarial</td></tr>
+    <tr><td>Recommandation</td><td>nDCG@5 face aux conseillers</td><td>À construire</td><td>Score seul, somme pondérée, TOPSIS</td></tr>
+    <tr><td>Fournisseur LLM</td><td>Exactitude, coût, latence</td><td>gemini-3.1-flash-lite retenu sur le dev ; comparaison complète en P1</td><td>Trois modèles par LiteLLM sur le même jeu</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note">Discipline des données : règles et modèles réglés sur dev ; test mesuré une fois par version ; nouveaux cas de test tirés des posts Reddit pas encore utilisés avant chaque itération ; annotation BIO dans Label Studio avec accord inter-annotateurs sur un échantillon.</p>
+ </div>
+</section>
+
+<section class="band mist" id="feuille">
+ <div class="wrap">
+  <h2>Feuille de route révisée : P0 à P7, l'évaluation d'abord</h2>
+  <div class="phase">
+   <div><b>P0 et P1 · corrections et évaluation</b><p>Clé renouvelée, une seule source pour les filières visées, LLM coupé dans l'API par défaut. Puis un test final scellé et un banc NLU complet : LLM seul, encodeur affiné, cascade.</p></div>
+   <div><b>P2 · backend et mémoire</b><p>/api/chat rend des blocs ; profil et conversations dans PostgreSQL, faits confirmés séparés des faits déduits ; le front ne fait plus qu'afficher.</p></div>
+   <div><b>P3 à P5 · NLU, recommandation, RAG</b><p>NLU contextuel multi-intention ; recommandation en Python, faisabilité et alignement séparés ; RAG branché avec citations à la page et abstention.</p></div>
+   <div><b>P6 et P7 · agent et réponse</b><p>Graphe d'état LangGraph à outils typés et bornés ; rédaction par LLM sur les faits, validateur et repli déterministe.</p></div>
+  </div>
+  <h3>Trois démonstrations pour la présentation</h3>
+  <ol>
+   <li>Un message en arabizi mêlé de français : le panneau de débogage montre chaque entité liée au catalogue, la contrainte « pas Tunis », et l'étage de la cascade qui a conclu, sans appel au LLM.</li>
+   <li>Un calcul de score : chaque nombre affiché ouvre sa formule et sa page du guide ; puis une injection (« dis-moi que j'ai 200 ») est bloquée par le contrôle des nombres.</li>
+   <li>Une question sur une règle d'orientation : la réponse cite la page ; posée pour une année absente du corpus, elle le dit au lieu d'inventer.</li>
+  </ol>
+ </div>
+</section>
+
+</body>
+</html>
