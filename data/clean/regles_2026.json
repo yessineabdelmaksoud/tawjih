@@ -1,0 +1,77 @@
+{
+  "annee": 2026,
+  "source": {
+    "document": "guide2026.pdf (دليل التوجيه الجامعي 2026)",
+    "url": "https://www.orientation.tn/orient/pdf/guide2026.pdf",
+    "pages_pdf": [16, 18, 20, 21],
+    "transcrit_par": "relu à la main depuis l'image des pages, à revérifier par une seconde personne"
+  },
+  "score_t": {
+    "definition": "T = FG + FS, ou T = FG pour certaines filières. FS = nombre ou moyenne de matières propres à la filière ; la formule exacte de chaque filière est dans le catalogue (colonne formule).",
+    "bonus_geographique": {
+      "taux": 0.07,
+      "regle": "T est multiplié par 1,07 si la filière est dans la wilaya d'origine du candidat (lycée d'origine ou centre d'examen) ; à défaut de filière dans sa wilaya, dans l'établissement le plus proche du chef-lieu.",
+      "exceptions": [
+        "médecine",
+        "cycles préparatoires aux études d'ingénieur",
+        "licence en éducation et enseignement",
+        "filières enseignées dans un seul établissement du pays",
+        "filières enseignées dans plusieurs établissements d'une même région"
+      ],
+      "liste_officielle": "listes des filières avec ou sans bonus : liens page 65 du guide, à collecter"
+    },
+    "session_de_controle": {
+      "note_matiere": "(2 × note session principale + note session de contrôle) / 3",
+      "moyenne": "(2 × moyenne session principale + moyenne session de contrôle) / 3"
+    }
+  },
+  "abreviations": {
+    "MG": "moyenne générale du bac",
+    "A": "arabe",
+    "PH": "philosophie",
+    "HG": "histoire-géographie",
+    "F": "français",
+    "Ang": "anglais",
+    "M": "mathématiques",
+    "SP": "sciences physiques",
+    "SVT": "sciences de la vie et de la terre",
+    "Ec": "économie",
+    "Ge": "gestion",
+    "TE": "technologie",
+    "Algo": "algorithmique et programmation",
+    "STI": "systèmes et technologies de l'information",
+    "Info": "informatique",
+    "SB": "sciences biologiques",
+    "Sp-sport": "spécialité sport",
+    "EP": "éducation physique",
+    "IT": "italien",
+    "All": "allemand",
+    "ESP": "espagnol"
+  },
+  "formules_fg": {
+    "lettres": {"ar": "آداب", "texte": "FG = 4MG + 1,5A + 1,5PH + 1HG + 1F + 1Ang",
+      "coefficients": {"MG": 4, "A": 1.5, "PH": 1.5, "HG": 1, "F": 1, "Ang": 1}},
+    "mathematiques": {"ar": "رياضيات", "texte": "FG = 4MG + 2M + 1,5SP + 0,5SVT + 1F + 1Ang",
+      "coefficients": {"MG": 4, "M": 2, "SP": 1.5, "SVT": 0.5, "F": 1, "Ang": 1}},
+    "sciences_experimentales": {"ar": "علوم تجريبية", "texte": "FG = 4MG + 1M + 1,5SP + 1,5SVT + 1F + 1Ang",
+      "coefficients": {"MG": 4, "M": 1, "SP": 1.5, "SVT": 1.5, "F": 1, "Ang": 1}},
+    "economie_gestion": {"ar": "اقتصاد وتصرف", "texte": "FG = 4MG + 1,5Ec + 1,5Ge + 0,5M + 0,5HG + 1F + 1Ang",
+      "coefficients": {"MG": 4, "Ec": 1.5, "Ge": 1.5, "M": 0.5, "HG": 0.5, "F": 1, "Ang": 1}},
+    "sciences_techniques": {"ar": "العلوم التقنية", "texte": "FG = 4MG + 1,5TE + 1,5M + 1SP + 1F + 1Ang",
+      "coefficients": {"MG": 4, "TE": 1.5, "M": 1.5, "SP": 1, "F": 1, "Ang": 1}},
+    "sciences_informatique": {"ar": "علوم الإعلامية", "texte": "FG = 4MG + 1,5M + 1,5Algo + 0,5SP + 0,5STI + 1F + 1Ang",
+      "coefficients": {"MG": 4, "M": 1.5, "Algo": 1.5, "SP": 0.5, "STI": 0.5, "F": 1, "Ang": 1}},
+    "sport": {"ar": "رياضة", "texte": "FG = 4MG + 1,5SB + 1Sp-sport + 0,5EP + 0,5SP + 0,5PH + 1F + 1Ang",
+      "coefficients": {"MG": 4, "SB": 1.5, "Sp-sport": 1, "EP": 0.5, "SP": 0.5, "PH": 0.5, "F": 1, "Ang": 1}}
+  },
+  "exemples_officiels": [
+    {"nom": "Asma (guide p. 19)", "section": "mathematiques",
+     "notes": {"MG": 10.32, "M": 7.25, "SP": 5.75, "SVT": 11.5, "F": 12.5, "Ang": 11.75},
+     "fg_attendu": 94.405,
+     "note": "le guide affiche FG = 94,40 (tronqué)"},
+    {"nom": "Qais (guide p. 19)", "section": "sciences_techniques",
+     "notes": {"MG": 11, "M": 6, "SP": 8.75, "TE": 13.37, "F": 9.25, "Ang": 13},
+     "fg_attendu": 104.055,
+     "t_attendu": {"formule": "FG+(SP+TE)/2", "t": 115.115, "t_avec_bonus": 123.1731}}
+  ]
+}

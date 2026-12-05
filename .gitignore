@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+# Les messages Reddit restent en local : ce sont des données personnelles.
+data/raw/reddit/
+data/interim/reddit/
+# Images de pages, régénérables depuis les PDF (construire_rag / rendu PyMuPDF)
+data/interim/rag/pages_png/
+# Test final scellé de tawjih-eval : hors du dépôt (et messages Reddit = données personnelles).
+data/interim/test-final/

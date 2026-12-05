@@ -1,0 +1,80 @@
+{
+  "Guide_Mission_TF_2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/Guide_Mission_TF_2026.pdf",
+    "octets": 4632189,
+    "sha256": "1aadea5525e718b89e4d56af3048cb9919ed71b38bf051be7d65f906ccebf7cd",
+    "collecte_le": "2026-12-04T21:36:40+00:00"
+  },
+  "Guide_TF_2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/Guide_TF_2026.pdf",
+    "octets": 667836,
+    "sha256": "e6127a6392166086e98e1c687c259d3be53d47359991c43510239afcba646941",
+    "collecte_le": "2026-12-04T21:36:41+00:00"
+  },
+  "SD_BM_2025.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/SD_BM_2025.pdf",
+    "octets": 119383,
+    "sha256": "9a9cc3d027375a1bb4eeaae2c0bdc58db5d61d665ef48cc8ea23b497b590a4ac",
+    "collecte_le": "2026-12-04T21:36:43+00:00"
+  },
+  "SD_BM_2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/SD_BM_2026.pdf",
+    "octets": 104165,
+    "sha256": "d111133fbfdf587c1757f8cea9ccbcbdcd940a2c889de4debc6352e962efa5e0",
+    "collecte_le": "2026-12-04T21:36:45+00:00"
+  },
+  "SD_TN_2025.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/SD_TN_2025.pdf",
+    "octets": 320360,
+    "sha256": "ece01a70bd26b29dc79dd6d681fcca4c09de9aa82f02cc751aa65b30170ecd9e",
+    "collecte_le": "2026-12-04T21:36:46+00:00"
+  },
+  "SD_TN_2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/SD_TN_2026.pdf",
+    "octets": 326601,
+    "sha256": "7c075d3445784ba864d5320595890626a310d6b152b29ac239c38e62f4c94576",
+    "collecte_le": "2026-12-04T21:36:48+00:00"
+  },
+  "guide2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/guide2026.pdf",
+    "octets": 6220891,
+    "sha256": "d1505410a52f3f8864a2038b3d5da31b3ee81c809227b5c084e5c041cc42d8a5",
+    "collecte_le": "2026-12-04T21:36:52+00:00"
+  },
+  "guideBE26.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/guideBE26.pdf",
+    "octets": 864443,
+    "sha256": "4f4539a4e915d8e8b6a31de0e33c076afa01687dc6212364d863df46f74fb431",
+    "collecte_le": "2026-12-04T21:36:53+00:00"
+  },
+  "guide_2026_tp.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/guide_2026_tp.pdf",
+    "octets": 2251165,
+    "sha256": "0918392b6c5e338e77c5bae232b35de1db4da7b770017b124980f74663c7fc89",
+    "collecte_le": "2026-12-04T21:36:56+00:00"
+  },
+  "guide_bm_tp_2026.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/guide_bm_tp_2026.pdf",
+    "octets": 4991346,
+    "sha256": "71a732d2630bb9c40585d3a95ee3b0ea0e4ae2246e4b58135afeca70d687598e",
+    "collecte_le": "2026-12-04T21:36:59+00:00"
+  },
+  "sd_par_dom_23_24_25.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/sd_par_dom_23_24_25.pdf",
+    "octets": 461817,
+    "sha256": "a00666f427f274f8b7ba4791064f8b9b4950dd2a2d28ac65b2cdb0786dc42f64",
+    "collecte_le": "2026-12-04T21:37:01+00:00"
+  },
+  "sd_par_typbac_23_24_25.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/sd_par_typbac_23_24_25.pdf",
+    "octets": 774633,
+    "sha256": "42a29b493975ba8adcb93222fd23166eceb8246d9cbac1b669d3d6392b17b8cd",
+    "collecte_le": "2026-12-04T21:37:03+00:00"
+  },
+  "sd_par_univ_23_24_25.pdf": {
+    "url": "https://www.orientation.tn/orient/pdf/sd_par_univ_23_24_25.pdf",
+    "octets": 520841,
+    "sha256": "ddbfae1e0420e180d1c5147acf5f0fd8307b2efc59e8948333dd44850f80b8f7",
+    "collecte_le": "2026-12-04T21:37:05+00:00"
+  }
+}
