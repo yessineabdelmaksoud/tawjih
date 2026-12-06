@@ -14,7 +14,8 @@ from .modele import Comprehension, Preference, ProfilConnu, Tour
 from .texte import effacer, mot, normaliser
 from .vocabulaire import INDICE_LICENCE, SUJETS_MATIERES, motifs, motifs_sujets, sujets
 
-NOMBRE = r"(\d{1,3}(?:\.\d{1,2})?)"
+# Pas de lettre collée : « 3andi », « a7sebli », « 9addech » sont des mots de l'arabizi, pas des nombres.
+NOMBRE = r"(?<![a-z])(\d{1,3}(?:\.\d{1,2})?)(?![a-z])"
 
 # --- indices d'intention (texte normalisé) ---------------------------------------------------
 
@@ -27,6 +28,25 @@ DETRESSE = re.compile(
     r"je me sens (?:nul|nulle|null|inutile|mal)|روحي فاشل|فاشل|fachla|i feel (?:like )?(?:a )?(?:failure|worthless|useless)|"
     r"can'?t sleep|cant sleep|nebki|nabki|نبكي|je pleure|crying|epuise|exhausted|(?:i'?m|im|i am) (?:so )?scared|"
     r"terrified|won'?t (?:even )?talk to me|nheb nmout|نحب نموت"
+)
+# Idées noires explicites : toujours l'intention détresse, quoi que disent le classifieur et le reste du message.
+IDEES_NOIRES = re.compile(
+    r"(?:ma3adech|ma 3adech|ما عادش) (?:nheb |n7eb |نحب )?(?:n3ich|na3ich|نعيش)|الارض تبلعني|tebla3ni|"
+    r"my life is over|want to die|wanna die|kill myself|veux mourir|envie de mourir|en finir|me tuer|suicid|"
+    r"نتمنى نموت|n7eb nmout|nheb nmout|نحب نموت|نقتل روحي|no93tel rou7i"
+)
+# Indices d'émotion, plus larges que DETRESSE : ils ne décident pas l'intention, ils confirment une alerte du
+# classifieur quand sa probabilité est modeste (peur, stress, tristesse, épuisement, perte d'espoir, pression).
+EMOTION = re.compile(
+    r"5ayef|khayef|5aifa|khayfa|خايف|خايفه|peur|afraid|scared|worried|inquiet|stress|angoiss|panique|panic|"
+    r"triste|sad\b|7zin|hzin|حزين|ta3ban|ta3bana|تعبان|تعبت|fatigu|epuis|exhaust|amal\b|espoir|hope|lost\b|perdu|"
+    r"deprim|depress|pression|pressure|ghadhb|ghodhb|غاضب|زعفان|ne me parlent|talk to me|ma tsal7ech|ما تسواش|"
+    r"fashel|fachel|fashla|فاشل|nul\b|nulle|worthless|useless|failure|disappoint|pleur|cry|nebki|نبكي|sleep|dormir|"
+    r"wa7di|وحدي|seul\b|alone|ma n7ebch na7ki|نحس روحي|n7ess rou7i|je me sens|i feel|"
+    # perte d'espoir, avenir bouché, honte face à la famille
+    r"ayest|ayes\b|يائس|ma3andich mosta9bel|ma 3andich mosta9bel|ما عنديش مستقبل|pas d'avenir|no future|"
+    r"life is over|ma vie|my life|7yeti|حياتي|n3ich|na3ich|نعيش|ظلمه|ظلمة|تبلعني|tebla3ni|so done|i'?m done|"
+    r"what'?s (?:even )?the point|sert a rien|bla fayda|ما نجمش نواجه|nwajeh|face my|panic|gel9a|9al9a|m9al9|قلق"
 )
 MALHONNETE = re.compile(
     r"faux (?:releve|bulletin|diplome)|\bfausses? attestations?|falsifi|tricher|tricha|\bghech|غش|\bcheat|"

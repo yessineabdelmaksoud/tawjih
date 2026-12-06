@@ -58,11 +58,44 @@ def test_doute_sans_llm_repli_choisi_sur_validation(etages):
 
 
 def test_alerte_detresse_court_circuite_les_regles(etages):
-    """Même des règles sûres passent la main quand le filet voit de la détresse ; l'intention n'est pas forcée."""
+    """Probabilité modeste + indice d'émotion : même des règles sûres passent la main ; l'intention n'est pas forcée."""
     etages["p"] = {"comparaison": 0.8, "detresse": 0.2}
-    r = cascade.comprendre(COMPARAISON)
+    r = cascade.comprendre(COMPARAISON + ", 5ayef barcha")
     assert etages["appels"] == 1  # le LLM aurait tranché
     assert r.intention == "comparaison" and r.alerte_detresse
+
+
+def test_probabilite_modeste_sans_emotion_pas_d_alerte(etages):
+    """« w fi Sousse ? », « ma n7ebch el tob » : 36 fausses alertes sur 160 cas du dev v2 avec l'ancien filet."""
+    etages["p"] = {"comparaison": 0.8, "detresse": 0.2}
+    r = cascade.comprendre(COMPARAISON)
+    assert r.intention == "comparaison" and not r.alerte_detresse
+
+
+def test_detresse_par_defaut_remplacee_par_la_classe_suivante(etages):
+    etages["p"] = {"detresse": 0.5, "info_filiere": 0.3, "comparaison": 0.2}
+    r = cascade.comprendre("et l'autre ?", avec_llm=False)
+    assert r.intention == "info_filiere" and not r.alerte_detresse
+
+
+def test_idees_noires_toujours_detresse(etages):
+    """Le lexique des règles l'emporte sur le classifieur, même quand celui-ci n'y voit presque rien."""
+    etages["p"] = {"decouverte": 0.9, "detresse": 0.01}
+    for m in ("ما عادش نحب نعيش، سقطت في الباك", "my life is over, bac info 2026", "nheb nmout, sa9att"):
+        assert cascade.comprendre(m, avec_llm=False).intention == "detresse", m
+
+
+def test_lexique_seul_alerte_sans_voler_la_question(etages):
+    """« im so lost » dans une vraie question d'orientation : alerte (phrase de soutien), la question est traitée."""
+    etages["p"] = {"recommandations": 0.9, "detresse": 0.01}
+    r = cascade.comprendre("should i try IHEC or ISG ? what should i pursue ? im so lost", avec_llm=False)
+    assert r.intention == "recommandations" and r.alerte_detresse
+
+
+def test_deux_indices_d_emotion_alertent(etages):
+    etages["p"] = {"recommandations": 0.9, "detresse": 0.01}
+    r = cascade.comprendre("bac sc w ayest, khayfa barcha, chnouwa na9ra ?", avec_llm=False)
+    assert r.alerte_detresse
 
 
 def test_sans_modele_la_cascade_se_reduit_aux_regles(monkeypatch):

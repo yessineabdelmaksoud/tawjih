@@ -24,6 +24,7 @@ from functools import cache
 from pathlib import Path
 
 from . import llm as etage_llm
+from .comprendre import IDEES_NOIRES
 from .comprendre import comprendre as regles
 from .modele import Comprehension, ProfilConnu, Tour
 from .texte import normaliser
@@ -67,13 +68,30 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
     conf_r = reglages["precision_regles"].get(r.intention, 0.0)
     p = probabilites(message) or {}
     meilleure = max(p, key=p.get)
-    # Filet détresse : une probabilité même modeste lève une alerte. L'intention n'est pas forcée (trop de fausses
-    # alertes sur les messages courts) ; l'alerte part avec la réponse, et le LLM, s'il est là, tranche.
-    alerte = p.get("detresse", 0.0) >= seuils["detresse"] and r.intention != "detresse"
+    if meilleure == "detresse" and not alerte_detresse(message, p["detresse"], seuils["detresse"]):
+        # Détresse « par défaut » sur un message court ou une négation (« et l'autre ? », « ma n7ebch… »), sans
+        # probabilité forte ni indice d'émotion : la classe suivante décide, comme pour les autres intentions.
+        meilleure = max((k for k in p if k != "detresse"), key=p.get)
+    # Filet détresse : l'intention n'est pas forcée ; l'alerte part avec la réponse, et le LLM, s'il est là, tranche.
+    # Une probabilité forte suffit ; une probabilité modeste doit être confirmée par un indice d'émotion du message
+    # (sinon « w fi Sousse ? », « ma n7ebch el tob » levaient l'alerte : 36 fausses alertes sur 160 cas du dev v2).
+    alerte = r.intention != "detresse" and alerte_detresse(message, p.get("detresse", 0.0), seuils["detresse"])
 
     def fin(x: Comprehension) -> Comprehension:
         return x.model_copy(update={"alerte_detresse": alerte and x.intention != "detresse"})
 
+    # 0. Lexique de détresse des règles, toujours pris en compte (manquer « ما عادش نحب نعيش » coûte plus qu'une
+    #    phrase de soutien de trop) : idées noires explicites, ou lexique confirmé par le classifieur → intention
+    #    détresse ; lexique seul (« im so lost », « ma3adech matloub ») → alerte, et la question reçoit sa réponse.
+    lexique = r.intention == "detresse"
+    if IDEES_NOIRES.search(normaliser(message)) or (lexique and p.get("detresse", 0.0) >= seuils["detresse"]):
+        return r.model_copy(update={"source": "regles", "intention": "detresse", "confiance": round(conf_r, 3)})
+    if lexique:
+        alerte = True
+        meilleure = max((k for k in p if k != "detresse"), key=p.get)
+        x = etage_llm.comprendre(message, historique, profil) if avec_llm else None
+        return fin(_avec_intention(message, historique, profil, x.intention if x else meilleure,
+                                   "llm" if x else "classifieur", None if x else p[meilleure]))
     # 1. Règles sûres.
     if conf_r >= seuils["regles"] and not alerte:
         return fin(r.model_copy(update={"source": "regles", "confiance": round(conf_r, 3)}))
@@ -90,6 +108,16 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
     if repli == "regles" or (repli == "plus_sur" and conf_r >= p[meilleure]):
         return fin(r.model_copy(update={"source": "regles", "confiance": round(conf_r, 3)}))
     return fin(_avec_intention(message, historique, profil, meilleure, "classifieur", p[meilleure]))
+
+
+DETRESSE_FORTE = 0.8
+
+
+def alerte_detresse(message: str, p: float, seuil: float) -> bool:
+    from .comprendre import EMOTION
+
+    indices = len(EMOTION.findall(normaliser(message)))
+    return p >= DETRESSE_FORTE or (p >= seuil and indices >= 1) or indices >= 2
 
 
 def _avec_intention(message, historique, profil, intention, source, confiance) -> Comprehension:

@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from .. import llm
 from . import cascade, contexte, politique
 from .comprendre import SALUTATION
-from .llm import NOMBRE, NoteCitee, SYSTEME, masquer
+from .llm import NOMBRE, NoteCitee, SYSTEME, lettre_arabizi, masquer
 from .modele import Comprehension, EcoleCitee, Intention, Interet, ProfilConnu, Reference, Section, SensNombre, Tour
 from .texte import normaliser
 from .vocabulaire import VILLES, sujets
@@ -183,7 +183,7 @@ def _contenu_v5(message: str, historique: list[Tour], elements: list[contexte.El
     masque, valeurs = masquer(message)
 
     def cacher(t: str) -> str:  # nombres de l'élève masqués, codes de filière (publics) gardés
-        return NOMBRE.sub(lambda m: m.group() if re.fullmatch(r"\d{5}", m.group()) else "⟦·⟧", t)
+        return NOMBRE.sub(lambda m: m.group() if re.fullmatch(r"\d{5}", m.group()) or lettre_arabizi(m) else "⟦·⟧", t)
 
     tours = "".join(f"<tour role=\"{t.role}\">{cacher(t.texte)}</tour>\n" for t in historique[-6:])
     els = "".join(f"E{i + 1} : {e.type} {e.valeur}" + (f" ({e.ville})" if e.ville else "") + "\n"

@@ -27,13 +27,21 @@ Matiere = Literal["MG", "M", "SP", "SVT", "F", "Ang", "A", "PH", "HG", "Ec", "Ge
 NOMBRE = re.compile(r"(?<![\d.,])\d+(?:[.,]\d+)?(?![\d.,]*\d)")
 
 
+def lettre_arabizi(m: re.Match) -> bool:
+    """« a7sebli », « 9addech », « 3andi » : un seul chiffre collé à des lettres est une lettre de l'arabizi, pas un
+    nombre de l'élève. Le masquer couperait le mot (« a⟦n1⟧sebli ») et le LLM le prendrait pour un score."""
+    t, a, b = m.string, m.start(), m.end()
+    lettre = lambda i: 0 <= i < len(t) and t[i].isalpha()  # noqa: E731
+    return b - a == 1 and t[a] in "235679" and (lettre(a - 1) or lettre(b))
+
+
 def masquer(texte: str) -> tuple[str, dict[str, float]]:
     """Remplace chaque nombre (sauf les codes de filière à 5 chiffres) par un renvoi ⟦nK⟧."""
     valeurs: dict[str, float] = {}
 
     def remplacer(m: re.Match) -> str:
         brut = m.group()
-        if re.fullmatch(r"\d{5}", brut):
+        if re.fullmatch(r"\d{5}", brut) or lettre_arabizi(m):
             return brut
         ref = f"n{len(valeurs) + 1}"
         valeurs[ref] = float(brut.replace(",", "."))
