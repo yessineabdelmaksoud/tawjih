@@ -40,7 +40,9 @@ function BlocVue({bloc, messageId}: {bloc: Bloc; messageId: string}) {
     case 'score':
       return <ScoreCard code={bloc.code} section={bloc.section} notes={bloc.notes} />;
     case 'seuils':
-      return <HistoricalThresholdCard code={bloc.code} section={bloc.section} t={bloc.t} />;
+      return (
+        <HistoricalThresholdCard code={bloc.code} section={bloc.section} t={bloc.t} origine={bloc.origine} />
+      );
     case 'clarif':
       return <ClarificationCard messageId={messageId} bloc={bloc} />;
     case 'comparaison':

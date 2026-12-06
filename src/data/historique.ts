@@ -40,11 +40,12 @@ export type Bloc =
       notes: Record<Matiere, number>;
     }
   | {
-      /** Score T donné par l'élève, comparé par /api/comparer sans être recalculé. */
+      /** Score T comparé par /api/comparer : donné par l'élève (pas recalculé) ou calculé par le moteur. */
       type: 'seuils';
       code: string;
       section: Section;
       t: number;
+      origine?: 'eleve' | 'calcule';
     }
   | {
       type: 'clarif';

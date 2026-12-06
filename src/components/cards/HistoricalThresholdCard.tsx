@@ -210,19 +210,22 @@ export function ErreurScore({
 }
 
 /**
- * Score T DONNÉ par l'élève, placé face au dernier orienté année par année.
- * Le score n'est pas recalculé : /api/comparer renvoie seuils, écarts et position.
+ * Score T placé face au dernier orienté année par année : donné par l'élève (pas recalculé) ou
+ * calculé juste avant par le moteur de score. /api/comparer renvoie seuils, écarts et position.
  * Jamais une probabilité.
  */
 export function HistoricalThresholdCard({
   code,
   section,
   t,
+  origine = 'eleve',
   hasSource = false,
 }: {
   code: string;
   section: Section;
   t: number;
+  /** « calcule » : T vient du moteur de score (carte de score juste au-dessus). */
+  origine?: 'eleve' | 'calcule';
   /** Vue détail seulement : dans le chat, « Sources » est sous la réponse. */
   hasSource?: boolean;
 }) {
@@ -242,7 +245,8 @@ export function HistoricalThresholdCard({
           </HStack>
           {f ? <Intitule f={f} color="secondary" /> : null}
           <Text color="secondary">
-            Filière {code} · {SECTION_LABEL[section]} · le score que tu as indiqué :{' '}
+            Filière {code} · {SECTION_LABEL[section]} ·{' '}
+            {origine === 'calcule' ? 'ton score T calculé' : 'le score que tu as indiqué'} :{' '}
             <Text weight="semibold" color="primary" hasTabularNumbers>
               {nombreFr(donnees?.t ?? t)}
             </Text>
@@ -266,8 +270,11 @@ export function HistoricalThresholdCard({
               avertissement={donnees.avertissement}
             />
             <Text type="supporting" color="secondary">
-              Ce score n’a pas été recalculé : c’est celui que tu as donné. Les écarts sont calculés
-              par le serveur Tawjih à partir des scores officiels du dernier orienté.
+              {origine === 'calcule'
+                ? 'Ce score est celui de la carte de score, calculé par le moteur de Tawjih.'
+                : 'Ce score n’a pas été recalculé : c’est celui que tu as donné.'}{' '}
+              Les écarts sont calculés par le serveur Tawjih à partir des scores officiels du dernier
+              orienté.
             </Text>
           </VStack>
         ) : null}
