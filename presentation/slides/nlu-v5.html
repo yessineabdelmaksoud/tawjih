@@ -1,0 +1,19 @@
+<section id="nlu-v5" class="footed" style="gap:28px">
+<div class="head">
+<p class="eyebrow">NLU v5 · contexte, références, ambiguïté, demandes multiples</p>
+<h2>Sur dev, de grands gains ; sur le test scellé, presque aucun</h2>
+</div>
+<table>
+<tr><th>mesure</th><th class="n">dev v2, avant → après <span class="tag">DEV</span></th><th class="n">test scellé, P3 → P7 <span class="tag test">TEST</span></th></tr>
+<tr><td>ensemble d’intentions exact</td><td class="n">54 → 64 %</td><td class="n">50 → 50 %</td></tr>
+<tr class="hl"><td>demandes à ≥ 2 intentions</td><td class="n">37 → 80 %</td><td class="n">3 → 3 % (70 cas)</td></tr>
+<tr class="hl"><td>références résolues (« el thenya », « l’autre »)</td><td class="n">58 → 94 %</td><td class="n">33 → 33 % (18 cas)</td></tr>
+<tr class="hl"><td>F1 ambiguïté (« 3andi 12 », « bac sciences »)</td><td class="n">0,44 → 0,76</td><td class="n">0,34 → 0,20</td></tr>
+<tr><td>notes extraites</td><td class="n">—</td><td class="n">89 → 94 % · +4,8 pts [+2,5 ; +7,3]</td></tr>
+<tr><td>intention</td><td class="n">—</td><td class="n">61 → 60 % · écart non significatif</td></tr>
+<tr><td>latence p95</td><td class="n">23 → 9 ms</td><td class="n">36 → 14 ms</td></tr>
+</table>
+<p class="statement">Les règles de contexte ont appris les formulations du dev. Ce qui se généralise : l’extraction des notes et des nombres.</p>
+<p class="foot">Test scellé : 354 cas, une passe, jeu déjà utilisé une fois (P3), provenance commitée avant la passe, rien modifié après · rapport, annexe C</p>
+<aside>C’est la diapositive la plus importante de la présentation. À gauche, ce que j’ai obtenu en réglant sur dev v2. À droite, la passe unique sur le test scellé, avec la même version que la démonstration. Demandes multiples et références n’ont pas bougé ; l’ambiguïté recule, parce que le système pose 20 questions de précision inutiles de plus. Malgré 24 phrases de contrôle écrites hors du dev, les règles ont surappris. À dire aussi : ce test avait déjà servi une fois, ce n’est donc pas une mesure totalement indépendante, et je n’ai rien corrigé après l’avoir lu.</aside>
+</section>

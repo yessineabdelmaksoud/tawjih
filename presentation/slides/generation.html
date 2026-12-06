@@ -1,0 +1,14 @@
+<section id="generation">
+<div class="head">
+<p class="eyebrow">Génération ancrée</p>
+<h2>Le LLM écrit des phrases, le code remet les nombres</h2>
+</div>
+<p style="max-width:1500px">Le rédacteur reçoit un dossier de faits avec des renvois <span class="mono">⟦f1⟧</span>, <span class="mono">⟦f2⟧</span>… et aucun nombre de l’élève. Le code remet les valeurs, puis un validateur refuse tout nombre non justifié et tout fait placé dans le mauvais rôle.</p>
+<div class="row" style="flex:1">
+<div class="card"><p class="big">0</p><h3>nombre non justifié servi</h3><p class="txt">Le validateur rejette le brouillon ; le gabarit prend le relais.</p></div>
+<div class="card"><p class="big">8 / 37</p><h3>brouillons LLM servis</h3><p class="txt">22 refusés par le contrôle de rôle, 7 pour un renvoi interdit ou non résolu.</p></div>
+<div class="card"><p class="big">5 s</p><h3>latence médiane avec le LLM</h3><p class="txt">De bout en bout, contre 5 ms pour le gabarit déterministe.</p></div>
+</div>
+<p class="statement">Le gabarit reste la voie par défaut. <span class="tag">DEV</span> <span class="tag">NON CONCLUANT SUR LA QUALITÉ</span></p>
+<aside>Le LLM n’apporte pas assez ici : sur 37 réponses de dev, il n’en rédige que 8 qui passent les contrôles, pour 5 secondes de latence. Le point fort est que jamais un nombre non justifié n’a été servi. Là où le LLM apporte vraiment, c’est en compréhension (14 à 22 points d’intention de plus), mais cette voie est coupée pour des raisons de confidentialité.</aside>
+</section>

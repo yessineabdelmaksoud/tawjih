@@ -1,0 +1,59 @@
+<section id="architecture" class="alt">
+<div class="head">
+<p class="eyebrow">Architecture</p>
+<h2>Un pipeline où chaque étape a un repli déterministe</h2>
+</div>
+<svg aria-label="Schéma : le message de l’élève passe par la NLU v5 (règles et TF-IDF avec régression logistique, LLM optionnel), reliée à la mémoire PostgreSQL ; puis par le filet de détresse, qui envoie les idées noires vers un texte d’urgence et une carte de soutien ; sinon vers le graphe LangGraph (router, planifier, exécuter, vérifier) qui appelle des outils typés (score, seuils, comparer, recommander, RAG) ; puis la rédaction par gabarit (LLM optionnel) et la validation, qui produit la réponse et ses cartes." viewBox="0 0 1664 470" width="1664" height="470" style="animation:rise .6s ease-out both">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#12262B"/></marker></defs>
+<g font-family="Space Grotesk, Arial, sans-serif" fill="#12262B">
+<rect x="0" y="40" width="210" height="150" rx="14" fill="#FBFAF6" stroke="#12262B" stroke-width="2"/>
+<text x="105" y="108" font-size="28" font-weight="600" text-anchor="middle">Message</text>
+<text x="105" y="142" font-size="28" font-weight="600" text-anchor="middle">de l’élève</text>
+<rect x="260" y="40" width="300" height="150" rx="14" fill="#12262B"/>
+<text x="410" y="92" font-size="30" font-weight="700" text-anchor="middle" fill="#F6F4EE">NLU v5</text>
+<text x="410" y="130" font-size="24" text-anchor="middle" fill="#BFD0D2">règles + TF-IDF / LR</text>
+<text x="410" y="164" font-size="24" text-anchor="middle" fill="#F08A4B">(+ LLM optionnel)</text>
+<rect x="600" y="40" width="270" height="150" rx="14" fill="#FBFAF6" stroke="#A9471B" stroke-width="3"/>
+<text x="735" y="108" font-size="28" font-weight="600" text-anchor="middle">Filet de</text>
+<text x="735" y="142" font-size="28" font-weight="600" text-anchor="middle">détresse</text>
+<rect x="920" y="40" width="370" height="150" rx="14" fill="#12262B"/>
+<text x="1105" y="92" font-size="30" font-weight="700" text-anchor="middle" fill="#F6F4EE">Graphe LangGraph</text>
+<text x="1105" y="130" font-size="24" text-anchor="middle" fill="#BFD0D2">router → planifier</text>
+<text x="1105" y="164" font-size="24" text-anchor="middle" fill="#BFD0D2">→ exécuter → vérifier</text>
+<rect x="1340" y="40" width="324" height="150" rx="14" fill="#FBFAF6" stroke="#12262B" stroke-width="2"/>
+<text x="1502" y="92" font-size="30" font-weight="700" text-anchor="middle">Rédaction</text>
+<text x="1502" y="130" font-size="24" text-anchor="middle">gabarit déterministe</text>
+<text x="1502" y="164" font-size="24" text-anchor="middle" fill="#A9471B">(+ LLM optionnel)</text>
+<rect x="260" y="300" width="300" height="150" rx="14" fill="#FBFAF6" stroke="#12262B" stroke-width="2"/>
+<text x="410" y="352" font-size="28" font-weight="600" text-anchor="middle">Mémoire</text>
+<text x="410" y="390" font-size="24" text-anchor="middle">journal de faits</text>
+<text x="410" y="424" font-size="24" text-anchor="middle">PostgreSQL</text>
+<rect x="600" y="300" width="270" height="150" rx="14" fill="#F3E1D3" stroke="#A9471B" stroke-width="2"/>
+<text x="735" y="368" font-size="24" font-weight="600" text-anchor="middle">Texte d’urgence</text>
+<text x="735" y="402" font-size="24" font-weight="600" text-anchor="middle">+ carte de soutien</text>
+<rect x="920" y="300" width="370" height="150" rx="14" fill="#FBFAF6" stroke="#12262B" stroke-width="2"/>
+<text x="1105" y="352" font-size="28" font-weight="600" text-anchor="middle">Outils typés</text>
+<text x="1105" y="390" font-size="24" text-anchor="middle">score · seuils · comparer</text>
+<text x="1105" y="424" font-size="24" text-anchor="middle">recommander · RAG</text>
+<rect x="1340" y="300" width="324" height="150" rx="14" fill="#FBFAF6" stroke="#12262B" stroke-width="2"/>
+<text x="1502" y="368" font-size="28" font-weight="600" text-anchor="middle">Valider</text>
+<text x="1502" y="402" font-size="24" text-anchor="middle">réponse + cartes</text>
+</g>
+<g stroke="#12262B" stroke-width="3" fill="none">
+<line x1="212" y1="115" x2="256" y2="115" marker-end="url(#fl)"/>
+<line x1="562" y1="115" x2="596" y2="115" marker-end="url(#fl)"/>
+<line x1="872" y1="115" x2="916" y2="115" marker-end="url(#fl)"/>
+<line x1="1292" y1="115" x2="1336" y2="115" marker-end="url(#fl)"/>
+<line x1="410" y1="194" x2="410" y2="296" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<line x1="735" y1="194" x2="735" y2="296" marker-end="url(#fl)" stroke="#A9471B"/>
+<line x1="1105" y1="194" x2="1105" y2="296" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<line x1="1502" y1="194" x2="1502" y2="296" marker-end="url(#fl)"/>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#45545A">
+<text x="752" y="256">idées noires</text>
+<text x="878" y="26">sinon</text>
+</g>
+</svg>
+<p class="statement">Le LLM n’intervient qu’à deux endroits, tous deux facultatifs. Dans la démonstration, il est coupé.</p>
+<aside>Lire le schéma de gauche à droite. La NLU lit le message et la mémoire du profil. Le filet de détresse passe avant tout routage : un message d’idées noires ne déclenche aucun outil. Sinon, le graphe LangGraph planifie, appelle des outils typés et vérifie leurs résultats. La rédaction se fait par gabarit ; un LLM peut rédiger, mais un validateur refuse tout nombre qu’il n’a pas reçu. Chaque boîte a un repli sans LLM.</aside>
+</section>
