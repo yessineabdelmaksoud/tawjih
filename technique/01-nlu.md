@@ -395,7 +395,7 @@ NLU v5, dev v2 (160 cas, annotation assistée par LLM, jamais relue par un humai
 | p95 | 7 ms | 23 ms | 9 ms | 3,9 s |
 
 Test scellé, jalon P3, v5 voie rapide **avant la finalisation** — TEST, une passe : intention 61 % [56–66], question
-75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; cas v2 : ensemble d'intentions 50 %, références 97 % ; p95 36 ms.
+75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; cas v2 : ensemble d'intentions 50 %, références sans erreur 97 % (sur tous les cas ; références **résolues** 33 % sur les 18 cas qui en contiennent) ; p95 36 ms.
 Voie LLM sur le scellé : NON TESTÉ (quota épuisé).
 
 **Test scellé, 2ᵉ usage, une passe (6 déc., jalon P7, NLU de la démo)** — jeu déjà utilisé, donc pas une

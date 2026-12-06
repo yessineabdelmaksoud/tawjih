@@ -85,7 +85,9 @@ $$\text{dans\_api} = [\texttt{TAWJIH\_LLM\_DANS\_API}=1] \land \Big([\texttt{FOU
   `note:*`, `interet:*`, `gout:*`, `universite:*`, `gouvernorat`, `mobilite`) ; la table `chat.tours` interdit
   `intention = 'detresse'` (contrainte `CHECK`) ; un tour de détresse est enregistré avec le texte
   `[message non conservé]` et sans intention (`memoire._protege`) ; `faits.enregistrer` n'écrit rien pour une
-  détresse ou un hors-sujet ; le `contexte` de conversation n'est pas mis à jour.
+  détresse ou un hors-sujet ; le `contexte` de conversation n'est pas mis à jour. **Limite :** cela ne vaut que pour
+  un tour d'intention `detresse` (niveau 1) ; un tour avec une simple alerte douce (niveau 2, autre intention) garde
+  son texte et peut écrire des faits (`service.py`).
 - **Rétention et effacement** : conversations expirées après `TAWJIH_RETENTION_JOURS` (30) et purgées au plus une fois
   par heure ; `DELETE /api/eleves/{id}` supprime élève, conversations, tours et faits (cascade SQL). Voir
   [03](03-memoire-conversationnelle.md).

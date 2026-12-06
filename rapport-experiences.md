@@ -105,8 +105,8 @@ le dev v2 remesuré (F1 0,68 → 0,76). Ces chiffres sont **DEV**. **La passe un
 qu'ils ne se généralisent pas** : demandes multiples et références inchangées, ambiguïté en recul.
 
 **Test scellé, jalon P3, v5 voie rapide (avant la finalisation)** — **TEST**, une passe : intention 61 % [56–66],
-question 75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; sur les cas v2 : ensemble d'intentions 50 %, références
-97 %, ambiguïté 95 % (exactitude du drapeau, pas F1) ; détresse 13/15, 22 fausses alertes. La passe P3 de la voie LLM
+question 75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; sur les cas v2 : ensemble d'intentions 50 %, références sans erreur 97 %
+(sur tous les cas ; références **résolues** 33 % sur les 18 cas qui en contiennent), ambiguïté 95 % (exactitude du drapeau, pas F1) ; détresse 13/15, 22 fausses alertes. La passe P3 de la voie LLM
 n'a pas eu lieu (quota épuisé) : **NON TESTÉ**.
 
 ### 1.5 Deux défauts trouvés en finalisation (corrigés, testés)
@@ -167,8 +167,10 @@ questions), réglé sous contrainte (abstention correcte ≥ 80 %, reclassement 
 
 | servi (seuils réglés) | rappel@5 | abstention correcte | citations valides | étiquette |
 |---|---|---|---|---|
-| dev, de bout en bout (115) | 79 % | 86 % | 264/264 | DEV |
+| dev, de bout en bout (115) | 79 %¹ | 86 % | 264/264 | DEV |
 | **test (75), une passe au jalon P6** | **66 %** | **73 %** (11 questions) | **168/168** | **TEST** |
+
+¹ Mesure faite avant le glossaire. Elle n'existe plus en fichier : `tawjih-eval/resultats/p5/mesure-dev.json` contient désormais la mesure avec glossaire (81,2 %, citations 273/273). Le test a été mesuré lui aussi avant le glossaire : la comparaison 79 % / 66 % se fait donc à chaîne égale.
 
 Chute de 13 points dev → test : des seuils réglés sur 101 questions généralisent mal. Cible de 90 % : **ÉCHEC**.
 
@@ -239,8 +241,8 @@ déterministe. Ce sont des démonstrations écrites par l'équipe, pas une mesur
 
 ## 5. Recommandation
 
-50 profils de test, pool des top-10 de 5 systèmes, 2 824 jugements de pertinence **assistés par LLM**, NDCG@10
-condensé (Sakai) pour le biais de pool (`resultats/p4/rapport.md`).
+50 profils de test, pool des top-10 de 5 systèmes, 1 772 jugements de pertinence **assistés par LLM** sur ces 50 profils
+(2 824 sur les 80 profils, réglage compris), NDCG@10 condensé (Sakai) pour le biais de pool (`resultats/p4/rapport.md`).
 
 | système | NDCG@10 | IC 95 % | violations de contraintes | étiquette |
 |---|---|---|---|---|
@@ -297,7 +299,7 @@ par défaut** ; la clarté des deux est à juger par des humains (kit, étude C)
 | filet de détresse, test scellé | fausses alertes 22 → 5 ; rappel 13/15 → 11/15 | TEST (jeu déjà utilisé) |
 | dense vs hybride | 83 % vs 59 % | DEV, hybride ÉCHEC |
 | avec vs sans reclasseur | 90 % vs 83 % (×10 latence) ; conditionnel servi | DEV |
-| RAG servi | 79 % dev, **66 % test** | TEST |
+| RAG servi | 79 % dev (81 % avec glossaire), **66 % test** (avant glossaire) | TEST |
 | glossaire | 79,2 → 81,2 % | DEV, NON TESTÉ en test |
 | passe unique vs graphe | 30 % vs 100 % (tâches à gabarits partagés) | TEST, portée limitée |
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement | NON CONCLUANT |

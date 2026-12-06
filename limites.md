@@ -15,7 +15,7 @@ composant : section « Limites » de chaque fichier de [`technique/`](technique/
   LLM, donc signal et non mesure) ; 92 % sur dev. Les références de contexte et les négations y sont les plus faibles.
 - **Le 100 % de l'agent** porte sur 40 tâches synthétiques dont dev et test partagent les gabarits : il mesure la
   mécanique du graphe, pas une précision généralisable.
-- **RAG : 66 % de rappel@5 sur le test** (79 % sur dev), cible 90 % non atteinte. Le correctif du filtre d'année
+- **RAG : 66 % de rappel@5 sur le test** (79 % sur dev à chaîne égale, 81 % avec le glossaire ajouté après la mesure du test), cible 90 % non atteinte. Le correctif du filtre d'année
   (6 déc.) est postérieur à cette mesure.
 - **Recommandation** : l'avantage du moteur sur l'alignement seul est NON CONCLUANT (+0,043, IC [−0,005 ; +0,096]) ;
   les jugements de pertinence sont assistés par LLM.

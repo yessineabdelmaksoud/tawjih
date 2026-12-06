@@ -262,9 +262,11 @@ Sources : `docs/rapport-experiences.md` § 3, `tawjih-eval/README.md` (P1, P5, �
 | servi, seuils réglés | rappel@5 | abstention correcte | citations valides | part reclassée | étiquette |
 |---|---|---|---|---|---|
 | réglé (simulé, dev) | 82 % | 86 % | — | 22 % | DEV |
-| dev, de bout en bout (115) | 79 % | 86 % (14 questions) | 264/264 | 23 % | DEV |
+| dev, de bout en bout (115) | 79 %¹ | 86 % (14 questions) | 264/264 | 23 % | DEV |
 | **test (75), une passe au jalon P6** | **66 %** | **73 %** (11 questions) | **168/168** | 24 % | **TEST** |
 | avec glossaire (dev) | 79,2 % → **81,2 %** | 85,7 % inchangée | 273/273 | — | DEV, NON TESTÉ en test |
+
+¹ Mesure faite avant le glossaire. Elle n'existe plus en fichier : `tawjih-eval/resultats/p5/mesure-dev.json` contient désormais la mesure avec glossaire (81,2 %, citations 273/273). Le test a été mesuré lui aussi avant le glossaire : la comparaison 79 % / 66 % se fait donc à chaîne égale.
 
 - Cible rappel@5 ≥ 90 % : **ÉCHEC** (66 % en test ; chute de 13 points dev → test : des seuils réglés sur 101
   questions généralisent mal). Abstention ≥ 80 % en test : non atteinte (73 %, sur 11 questions seulement).
@@ -286,7 +288,8 @@ Sources : `docs/rapport-experiences.md` § 3, `tawjih-eval/README.md` (P1, P5, �
   reclasseur.
 - Le découpage ne coupe pas un bloc sans ligne vide : les pages universitaires font en moyenne ~10 000 caractères
   par passage (base locale), au-delà de la troncature de 512 jetons de l'encodeur.
-- Transcriptions vision des guides arabes : contrôlées partiellement (`verifier_transcriptions.py`), relecture humaine
+- Transcriptions vision des guides arabes (86 pages : 80 de `guide2026.pdf`, 6 de `guideBE26.pdf` ; la docstring de
+  `construire_rag.py` dit encore « 33 pages ») : contrôlées partiellement (`verifier_transcriptions.py`), relecture humaine
   à faire.
 - Seuils réglés sur 101 questions de dev : la chute en test (66 %) montre leur fragilité ; le glossaire n'a pas été
   mesuré en test.

@@ -244,7 +244,7 @@ Synthèse (rapport § 7) ; le détail est dans les documents 01 à 08.
 | NLU v5, test scellé P3 (voie rapide, une passe) | intention 61 % [56–66], question 75 % [70–79], exact 30 % [25–35] | TEST |
 | NLU finalisée, test scellé P7 (démo, une passe) | intention 60 % [55–66], exact 31 % [26–36], multi 3 %, F1 ambiguïté 0,20, détresse 11/15 · 5 fausses alertes | TEST, jeu déjà utilisé |
 | dense vs hybride | 83 % vs 59 % | DEV, hybride ÉCHEC |
-| RAG servi | 79 % dev, **66 % test** | TEST |
+| RAG servi | 79 % dev (81 % avec glossaire), **66 % test** (avant glossaire) | TEST |
 | passe unique vs graphe | 30 % vs 100 % (tâches à gabarits partagés) | TEST, portée limitée |
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement | NON CONCLUANT |
 | rédaction LLM | 0 nombre non justifié ; avec contrôle de rôle, 8/37 brouillons servis (22 refusés) | DEV, NON CONCLUANT sur la qualité |
