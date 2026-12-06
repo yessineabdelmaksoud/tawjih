@@ -12,6 +12,14 @@ uv run uvicorn tawjih.api.app:app --reload --port 8000   # doc interactive : htt
 uv run pytest -q
 ```
 
+Démonstration reproductible (API + front, voir `docs/demo/script-demo.md` à la racine) :
+
+```bash
+scripts/demo.sh            # mode déterministe : aucun appel LLM
+scripts/demo.sh verifier   # rejoue les 12 scénarios sur le vrai /api/chat → docs/demo/scenarios-verifies.*
+scripts/demo.sh llm        # facultatif : profils fictifs seulement (taper FICTIF), mémoire vive, repli sur gabarit
+```
+
 Les données viennent de `../tawjih-data/data` (ou du dossier indiqué par `TAWJIH_DATA`). Pour les lire dans PostgreSQL
 (base chargée par `tawjih-data/scripts/charger_base.py`) : `uv sync --extra postgres` puis
 `TAWJIH_PG_URL=postgresql://tawjih:<mot de passe>@127.0.0.1:5433/tawjih`. Les deux sources donnent le même catalogue
@@ -98,7 +106,9 @@ tests/               moteur, catalogue, API, NLU, cascade, P2, P4, P5, P6, P7
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `TAWJIH_LLM_DANS_API` | `0` | l'API servie peut appeler le LLM (NLU v5 voie LLM, rédaction P7). À laisser à 0 tant que le fournisseur n'est pas validé pour de vrais élèves |
+| `TAWJIH_LLM_DANS_API` | `0` | demande que l'API servie appelle le LLM (NLU v5 voie LLM, rédaction P7). **Ne suffit pas seul** : il faut aussi l'un des deux drapeaux ci-dessous (double opt-in, `llm.dans_api`) |
+| `TAWJIH_DEMO_FICTIF` | — | `1` avec `TAWJIH_MEMOIRE=ram` : démonstration sur profils fictifs (rien n'est gardé) |
+| `TAWJIH_LLM_FOURNISSEUR_VALIDE` | — | `1` : le fournisseur a été validé pour de vrais élèves (ce n'est le cas d'aucun aujourd'hui) |
 | `TAWJIH_MEMOIRE` | `pg` | `ram` force la mémoire vive (sinon PostgreSQL, et la RAM si la base ne répond pas) |
 | `TAWJIH_RETENTION_JOURS` | `30` | les conversations expirent ; purge au plus une fois par heure, déclenchée par `/api/chat` |
 | `TAWJIH_TESTS_RAG` | — | `1` lance les tests P5 qui demandent pgvector et les modèles BGE |
@@ -145,8 +155,7 @@ Avant de vrais élèves : ni l'offre gratuite Gemini ni celle de Z.ai ne sont va
 `POST /api/comprendre` `{message, historique?, profil?}` → intention, section, notes, sujets, codes, ville,
 intérêts, nombre (FG ou score) et son sens, hors guide, filières candidates, et **la première question à poser**.
 La réponse ajoute `details` : pour chaque sujet, son libellé, `hors_guide` et ses filières (le premier filtré
-par la ville), pour que le front n'ait besoin que d'un appel. Le front (`tawjih/src/services/assistant.ts`)
-construit sa réponse sur cette compréhension et retombe sur sa compréhension locale si l'API ne répond pas.
+par la ville). Le front ne l'appelle plus pour le chat depuis P2 : il passe par `POST /api/chat`.
 
 - `tawjih/nlu/comprendre.py` : règles et lexiques (darja en écriture arabe, arabizi, français, anglais), sans réseau.
 - `tawjih/nlu/politique.py` : que demander en premier (sens du nombre > section > filière > notes du FG ;
@@ -157,16 +166,18 @@ construit sa réponse sur cette compréhension et retombe sur sa compréhension 
 
   | étage | quand il tranche | coût |
   |---|---|---|
-  | 1. règles (`comprendre.py`) | leur précision mesurée pour l'intention prédite ≥ 0,85 | 0, sans réseau |
+  | 1. règles (`comprendre.py`) | leur précision mesurée pour l'intention prédite ≥ 0,85 (inactif avec la calibration actuelle : précision maximale 0,846) | 0, sans réseau |
   | 2. classifieur (TF-IDF caractères 2–5 + mots 1–2 + intention des règles, régression logistique) | probabilité ≥ 0,75 | < 1 ms |
   | 3. LLM externe (`nlu/llm.py`) | les deux doutent, ou le filet détresse s'allume | un appel |
   | sans LLM configuré | le classifieur (repli choisi sur la validation) | 0 |
 
   Quel que soit l'étage, l'extraction (section, notes, codes, ville) et la question à poser viennent du code.
   La réponse dit `source` (`regles`, `classifieur`, `llm`) et `confiance`.
-  **Filet détresse** : si p(détresse) ≥ 0,07 sans que l'intention soit détresse, `alerte_detresse` est levée ; le
-  front garde sa réponse et y ajoute la carte de soutien. L'intention n'est pas forcée (trop de fausses alertes sur les
-  messages courts).
+  **Filet détresse à deux niveaux** (`cascade.alerte_detresse`) : idées noires explicites (`IDEES_NOIRES`) ou
+  lexique confirmé par le classifieur → intention `detresse` (texte d'urgence, SAMU 190, aucun outil) ; sinon
+  `alerte_detresse` est levée si p ≥ 0,8, ou p ≥ 0,07 avec un indice d'émotion (`EMOTION`), ou deux indices.
+  `service.repondre` ajoute alors la carte de soutien à la réponse. Réglé sur dev : fausses alertes 46 → 7 sans perte
+  de rappel (`docs/rapport-experiences.md`).
 - `tawjih/llm.py` : **passerelle LLM unique, indépendante du fournisseur** (LiteLLM : Mistral, Gemini, OpenAI, Groq,
   Anthropic…). Sortie JSON validée par un schéma Pydantic, modèles de secours, délai, et des compteurs par tâche
   (appels, échecs, secondes, jetons, coût) sans jamais journaliser le contenu des messages. Réglages dans `.env`
@@ -202,7 +213,8 @@ alerte comprise). Avec l'étage LLM (`gemini-3.1-flash-lite`, qui ne tranche que
 87 %, cas exacts **40 %**, détresse 4 sur 5 ; 56 % des messages du test passent par le LLM, 2 s par appel (détail
 dans `tawjih-eval/README.md`). `TAWJIH_LLM_PAR_MINUTE` espace les appels pour les quotas des offres gratuites ;
 les tests retirent le LLM configuré (`tests/conftest.py`) et ne touchent jamais au réseau.
-**L'API servie n'appelle pas le LLM par défaut** : il faut `TAWJIH_LLM_DANS_API=1`, à laisser à 0 tant que le
+**L'API servie n'appelle pas le LLM par défaut** : il faut `TAWJIH_LLM_DANS_API=1` **et** soit le mode démo fictif
+(`TAWJIH_DEMO_FICTIF=1`, `TAWJIH_MEMOIRE=ram`), soit `TAWJIH_LLM_FOURNISSEUR_VALIDE=1`, à ne pas mettre tant que le
 fournisseur n'est pas validé pour de vrais élèves. L'évaluation (`tawjih-eval predire --llm`) n'en dépend pas.
 
 Goûts et refus déclarés : « n7eb informatique », « j'aime le droit » donnent `preferences` (sujet, polarité) et

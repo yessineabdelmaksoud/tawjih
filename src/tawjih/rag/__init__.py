@@ -26,7 +26,7 @@ from functools import cache
 
 MODELE = "BAAI/bge-m3"
 RECLASSEUR = "BAAI/bge-reranker-v2-m3"
-# Réglés sur le split dev de questions_rag_v2 (tawjih-data/scripts/regler_rag.py) ; voir resultats/p5/.
+# Réglés sur le split dev de questions_rag_v2 (`uv run tawjih-eval rag regler`) ; voir resultats/p5/.
 SEUILS = {"dense_haut": 0.54, "dense_bas": 0.46, "reclasseur": -4.0, "n_reclasser": 5}  # réglés sur le dev (tawjih-eval rag regler, resultats/p5/reglage.json)
 ANNEES_CORPUS = {2026, 2027}
 ANNEES_SEUILS = {2023, 2024, 2025}
