@@ -1,0 +1,313 @@
+{
+ "graine": 2026,
+ "items": {
+  "C001": {
+   "cas": "fr-h085",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 12
+  },
+  "C002": {
+   "cas": "arabizi-h082",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 13
+  },
+  "C003": {
+   "cas": "arabizi-h052",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 12
+  },
+  "C004": {
+   "cas": "mixte-h034",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 13
+  },
+  "C005": {
+   "cas": "arabizi-h081",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 14
+  },
+  "C006": {
+   "cas": "mixte-h038",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 7
+  },
+  "C007": {
+   "cas": "mixte-h040",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 10
+  },
+  "C008": {
+   "cas": "en-h083",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 13
+  },
+  "C009": {
+   "cas": "arabizi-h078",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…",
+    "Je calcule ton score avec le moteur…",
+    "Je compare avec les années précédentes…"
+   ],
+   "erreur": null,
+   "ms": 14
+  },
+  "C010": {
+   "cas": "fr-h055",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 19
+  },
+  "C011": {
+   "cas": "mixte-h037",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 14
+  },
+  "C012": {
+   "cas": "en-h057",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 20
+  },
+  "C013": {
+   "cas": "mixte-h033",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 17
+  },
+  "C014": {
+   "cas": "arabizi-h053",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 17
+  },
+  "C015": {
+   "cas": "mixte-h031",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 1036
+  },
+  "C016": {
+   "cas": "en-h080",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 16
+  },
+  "C017": {
+   "cas": "mixte-h061",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…",
+    "Je calcule ton score avec le moteur…",
+    "Je compare avec les années précédentes…"
+   ],
+   "erreur": null,
+   "ms": 15
+  },
+  "C018": {
+   "cas": "arabizi-h071",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : calculer_score",
+    "outil : verifier_eligibilite"
+   ],
+   "erreur": null,
+   "ms": 19
+  },
+  "C019": {
+   "cas": "arabizi-h077",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : chercher_filieres",
+    "outil : calculer_score",
+    "outil : seuils_historiques"
+   ],
+   "erreur": null,
+   "ms": 17
+  },
+  "C020": {
+   "cas": "arabizi-h074",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : recommander",
+    "outil : comparer"
+   ],
+   "erreur": null,
+   "ms": 45
+  },
+  "C021": {
+   "cas": "arabizi-h060",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 13
+  },
+  "C022": {
+   "cas": "fr-h073",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…",
+    "Je calcule ton score avec le moteur…",
+    "Je compare avec les années précédentes…"
+   ],
+   "erreur": null,
+   "ms": 19
+  },
+  "C023": {
+   "cas": "arabizi-h079",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…",
+    "Je calcule ton score avec le moteur…",
+    "Je compare avec les années précédentes…"
+   ],
+   "erreur": null,
+   "ms": 12
+  },
+  "C024": {
+   "cas": "fr-h075",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : calculer_score",
+    "outil : seuils_historiques",
+    "outil : chercher_documents"
+   ],
+   "erreur": null,
+   "ms": 4358
+  },
+  "C025": {
+   "cas": "arabizi-h051",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 11
+  },
+  "C026": {
+   "cas": "arabizi-h086",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 11
+  },
+  "C027": {
+   "cas": "en-h076",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : chercher_filieres",
+    "outil : calculer_score",
+    "outil : seuils_historiques"
+   ],
+   "erreur": null,
+   "ms": 22
+  },
+  "C028": {
+   "cas": "arabizi-h084",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : chercher_documents"
+   ],
+   "erreur": null,
+   "ms": 2902
+  },
+  "C029": {
+   "cas": "arabizi-h072",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "outil : comparer"
+   ],
+   "erreur": null,
+   "ms": 12
+  },
+  "C030": {
+   "cas": "arabizi-h054",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [
+    "Je vérifie le guide officiel 2026…"
+   ],
+   "erreur": null,
+   "ms": 13
+  },
+  "C031": {
+   "cas": "mixte-h035",
+   "systeme": "gabarit",
+   "source_redaction": "gabarit",
+   "outils_appeles": [],
+   "erreur": null,
+   "ms": 16
+  }
+ }
+}
