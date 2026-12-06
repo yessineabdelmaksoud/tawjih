@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
+from urllib.robotparser import RobotFileParser
 
 import httpx
 from bs4 import BeautifulSoup
@@ -40,9 +41,30 @@ ENTETES = {"User-Agent": "tawjih-data/0.1 (collecte de documents publics d'orien
 PAUSE_S = 1.5  # politesse envers le serveur public
 
 
-def liens_pdf(client: httpx.Client) -> list[str]:
+def lire_robots(client: httpx.Client) -> RobotFileParser:
+    """robots.txt d'orientation.tn : la règle vaut pour toute la collecte (README de tawjih-data). Absent ou
+    illisible → aucune interdiction déclarée."""
+    robots = RobotFileParser()
+    try:
+        r = client.get("https://www.orientation.tn/robots.txt")
+        robots.parse(r.text.splitlines() if r.status_code == 200 else [])
+    except httpx.HTTPError:
+        robots.parse([])
+    return robots
+
+
+def autorise(robots: RobotFileParser, url: str) -> bool:
+    ok = robots.can_fetch(ENTETES["User-Agent"], url)
+    if not ok:
+        print(f"  ! {url} : interdit par robots.txt, ignoré")
+    return ok
+
+
+def liens_pdf(client: httpx.Client, robots: RobotFileParser) -> list[str]:
     urls: set[str] = set()
     for page in PAGES:
+        if not autorise(robots, page):
+            continue
         r = client.get(page)
         r.raise_for_status()
         soup = BeautifulSoup(r.content, "html.parser")
@@ -60,7 +82,8 @@ def main() -> None:
     manifeste = json.loads(MANIFESTE.read_text()) if MANIFESTE.exists() else {}
 
     with httpx.Client(headers=ENTETES, timeout=120, follow_redirects=True) as client:
-        urls = liens_pdf(client)
+        robots = lire_robots(client)
+        urls = [u for u in liens_pdf(client, robots) if autorise(robots, u)]
         print(f"{len(urls)} PDF retenus")
         for url in urls:
             nom = url.rsplit("/", 1)[-1]
