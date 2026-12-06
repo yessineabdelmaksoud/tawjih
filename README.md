@@ -639,3 +639,19 @@ carte de soutien à une question d'admission.
    - rappel RAG (pistes : pages du guide contre fiches, recherche hybride ; 81 % au dev) ;
    - signification statistique de P4 (élargir les profils jugés).
 5. Fournisseur LLM sans entraînement sur les données avant d'ouvrir la voie LLM à de vrais élèves.
+
+## Finalisation (6 décembre 2026)
+
+Le bilan de toutes les expériences, classées DEV / TEST / ÉCHEC / NON CONCLUANT / NON TESTÉ, est dans
+`../docs/rapport-experiences.md` ; il fait foi quand un chiffre de ce README diffère (il dit lequel et pourquoi).
+
+- NLU v5 finalisée (dev v2, voie rapide) : ensemble d'intentions exact 54 → 64 %, demandes multiples 37 → 80 %,
+  références 58 → 94 %, F1 ambiguïté 0,44 → 0,76, p95 9 ms. Résultats de **dev** ; la passe scellée de la NLU
+  finalisée n'a pas été faite (refusée par le contrôle de permissions de l'environnement, décision laissée au
+  propriétaire).
+- Filet de détresse : fausses alertes 46 → 7 sur dev, rappel inchangé ou meilleur (dev).
+- P7, rédaction LLM avec contrôle de rôle : 8/37 brouillons servis, 0 nombre non justifié
+  (`resultats/p7/redaction-dev-gemini-3.1-flash-lite.json`).
+- **Kit d'évaluation humaine** : `humain/kit-evaluation/` (91 conversations jamais vues, études A, B, C, protocole
+  pré-enregistré, `noter_kit.py`). Prêt, **non encore passé par des humains**. Ne pas corriger le système sur ses cas
+  avant la passation.
