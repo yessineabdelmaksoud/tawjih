@@ -17,7 +17,7 @@ import {Intitule, useComparaison} from '../filiere';
 import {useEstMobile} from '../shell';
 
 const AVERTISSEMENT_DEFAUT =
-  'C’est un repère, pas une garantie : les seuils changent chaque année selon le nombre de places et de candidats.';
+  'C’est un repère, pas une garantie : les seuils changent chaque année selon le nombre de places et de candidats. Tawjih n’a que les seuils des années listées ici, et ton écart est calculé sans bonus géographique.';
 
 interface Ligne extends Record<string, unknown> {
   annee: string;

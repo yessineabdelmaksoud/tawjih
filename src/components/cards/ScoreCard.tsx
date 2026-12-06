@@ -135,6 +135,14 @@ export function ScoreCard({
           <MetadataListItem label="Section">
             <Text>{SECTION_LABEL[s.section]}</Text>
           </MetadataListItem>
+          {/* Limite des données : le chat ne connaît pas toujours le gouvernorat, et la règle de
+              l'établissement le plus proche n'est pas calculée (pas de distances officielles). */}
+          <MetadataListItem label="Bonus géographique">
+            <Text color="secondary">
+              Non inclus. S’il s’applique à toi (filière dans ton gouvernorat d’origine, hors liste du guide p. 68),
+              ton score réel est 7 % plus élevé. La règle de l’établissement le plus proche n’est pas encore calculée.
+            </Text>
+          </MetadataListItem>
           <MetadataListItem label={`Places ${ANNEE_ORIENTATION}`}>
             <Text hasTabularNumbers>{nombreFr(s.capacite, 0)}</Text>
           </MetadataListItem>

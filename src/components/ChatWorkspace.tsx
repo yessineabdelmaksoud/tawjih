@@ -25,6 +25,7 @@ import {I} from '../ui/icons';
 import {AssistantMessage, SuggestedActions} from './AssistantMessage';
 import {LoadingState} from './etats';
 import {useEstMobile} from './shell';
+import {api} from '../services/api';
 
 // Astryx empile la zone de texte et le bouton d'envoi. On les met sur une
 // seule ligne, texte centré verticalement à côté du bouton.
@@ -112,6 +113,22 @@ function Accueil({onChoisir}: {onChoisir: (message: string) => void}) {
   );
 }
 
+/** Dit toujours si les messages partent vers un LLM externe (démo) ou non (réponses déterministes). */
+function ModeLlm() {
+  const [llm, setLlm] = useState<boolean | null>(null);
+  useEffect(() => {
+    api.sante().then(s => setLlm(s.llm_dans_api)).catch(() => setLlm(null));
+  }, []);
+  if (llm == null) return null;
+  return (
+    <Text type="supporting" color="secondary">
+      {llm
+        ? 'LLM externe activé (démonstration, profils fictifs) : les nombres de l’élève ne lui sont jamais envoyés.'
+        : 'LLM externe désactivé : réponses déterministes, aucun message ne quitte le serveur.'}
+    </Text>
+  );
+}
+
 export function ChatWorkspace() {
   const {active, enCours, envoyer} = useTawjih();
   const [brouillon, setBrouillon] = useState('');
@@ -165,13 +182,16 @@ export function ChatWorkspace() {
         density="spacious"
         style={{flex: 1, minHeight: 0}}
         composer={
-          <ChatComposer
-            value={brouillon}
-            onChange={setBrouillon}
-            onSubmit={envoyerTexte}
-            placeholder="Ekteb sou2alek…"
-            input={<ChatComposerInput maxRows={6} />}
-          />
+          <VStack gap={1}>
+            <ChatComposer
+              value={brouillon}
+              onChange={setBrouillon}
+              onSubmit={envoyerTexte}
+              placeholder="Ekteb sou2alek…"
+              input={<ChatComposerInput maxRows={6} />}
+            />
+            <ModeLlm />
+          </VStack>
         }>
         {messages.length === 0 && !enCoursIci ? (
           <Accueil onChoisir={envoyerTexte} />

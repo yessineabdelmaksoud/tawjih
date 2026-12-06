@@ -323,6 +323,8 @@ export function notesRenseignees(notes: Record<string, number | null | undefined
 export const api = {
   catalogue: () => appeler<CatalogueApi>('/api/catalogue'),
   regles: () => appeler<ReglesApi>('/api/regles'),
+  /** État du service : mémoire utilisée et traitement par LLM externe (TAWJIH_LLM_DANS_API). */
+  sante: () => appeler<{statut: string; memoire: string; llm_dans_api: boolean}>('/api/sante'),
   score: (code: string, section: SectionApi, notes: Notes, signal?: AbortSignal) =>
     post<ScoreApi>('/api/score', {code, section, notes}, signal),
   scores: (section: SectionApi, notes: Notes, codes?: string[], signal?: AbortSignal) =>
