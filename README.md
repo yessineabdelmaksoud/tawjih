@@ -623,8 +623,8 @@ carte de soutien à une question d'admission.
   jugé avec l'aide d'un LLM.
 - Que les données assistées par LLM (dev v2, jugements P4, test final `double_llm_assistee`) valent une annotation
   humaine : relecture humaine à faire.
-- **Test final vraiment intact** : le test scellé a servi une fois (P3, voie rapide) ; la passe P3 voie LLM reste
-  disponible. Pour une évaluation finale indépendante, il faudra un nouveau jeu annoté par des humains, jamais vu par
+- **Test final vraiment intact** : le test scellé a servi deux fois (P3, voie rapide ; P7, NLU finalisée de la démo) ;
+  la passe P3 voie LLM reste disponible. Pour une évaluation finale indépendante, il faudra un nouveau jeu annoté par des humains, jamais vu par
   l'équipe ni par les réglages.
 
 ## Ce qui reste à faire, par ordre
@@ -646,9 +646,12 @@ Le bilan de toutes les expériences, classées DEV / TEST / ÉCHEC / NON CONCLUA
 `../docs/rapport-experiences.md` ; il fait foi quand un chiffre de ce README diffère (il dit lequel et pourquoi).
 
 - NLU v5 finalisée (dev v2, voie rapide) : ensemble d'intentions exact 54 → 64 %, demandes multiples 37 → 80 %,
-  références 58 → 94 %, F1 ambiguïté 0,44 → 0,76, p95 9 ms. Résultats de **dev** ; la passe scellée de la NLU
-  finalisée n'a pas été faite (refusée par le contrôle de permissions de l'environnement, décision laissée au
-  propriétaire).
+  références 58 → 94 %, F1 ambiguïté 0,44 → 0,76, p95 9 ms. Résultats de **dev**.
+- **Test scellé, passe unique de la NLU finalisée** (P7, 6 déc., voie rapide sans LLM, `demo-2026-12-06` ; jeu déjà
+  utilisé à P3) : intention 60 %, exact 31 %, notes 94 % (+4,8 pts), cas multi-intentions 3 % (inchangé), références
+  résolues 33 % (inchangé), F1 ambiguïté 0,20 (0,34 à P3), détresse 11/15 et 5 fausses alertes (13/15 et 22 à P3).
+  **Les gains de dev v2 ne se généralisent pas.** Provenance : `resultats/test-final/finalisation-provenance.json`
+  (commitée avant la passe) ; comparaison appariée : `resultats/test-final/finalisation-apparie.json`.
 - Filet de détresse : fausses alertes 46 → 7 sur dev, rappel inchangé ou meilleur (dev).
 - P7, rédaction LLM avec contrôle de rôle : 8/37 brouillons servis, 0 nombre non justifié
   (`resultats/p7/redaction-dev-gemini-3.1-flash-lite.json`).
