@@ -5,10 +5,12 @@ composant : section « Limites » de chaque fichier de [`technique/`](technique/
 
 ## 1. Ce que les chiffres ne prouvent pas
 
-- **La plupart des gains de finalisation sont DEV.** NLU v5 finalisée (64 % d'ensembles d'intentions exacts, 94 % de
-  références, F1 ambiguïté 0,76) et filet de détresse (46 → 7 fausses alertes) ont été réglés et mesurés sur les
-  mêmes jeux. La passe sur le test scellé de ces versions n'a pas été faite : refusée par le contrôle de permissions
-  de l'environnement de travail, la décision revient au responsable du projet.
+- **Les gains de finalisation de la NLU ne se généralisent pas.** Sur dev v2 : 64 % d'ensembles d'intentions exacts,
+  80 % de demandes multiples, 94 % de références, F1 ambiguïté 0,76. Sur le test scellé (une passe, 6 déc., jeu déjà
+  utilisé une fois) : demandes multiples 3 % et références 33 %, inchangées ; F1 ambiguïté 0,34 → 0,20. Seules
+  l'extraction (notes +4,8 points) et la latence progressent.
+- **Filet de détresse, test scellé** : fausses alertes 22 → 5, mais **rappel 13/15 → 11/15**. Signal de sécurité à
+  traiter, sur un nouveau jeu de détresse, avant tout usage réel.
 - **Sur des conversations jamais vues, l'intention tombe à ≈ 60 %** (kit humain, comparaison avec une clé assistée par
   LLM, donc signal et non mesure) ; 92 % sur dev. Les références de contexte et les négations y sont les plus faibles.
 - **Le 100 % de l'agent** porte sur 40 tâches synthétiques dont dev et test partagent les gabarits : il mesure la

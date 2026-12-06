@@ -248,7 +248,12 @@ Fausses alertes sur les trois jeux : 46 → 7, rappel inchangé ou meilleur (DEV
 total, toutes de dev.
 
 Test scellé, jalon P3 (voie rapide, **avant** la finalisation du filet) : détresse 13/15 avec 22 fausses alertes —
-TEST, une passe. Le scellé (15 détresses) n'a pas été repassé avec le filet finalisé.
+TEST, une passe.
+
+**Test scellé, 2ᵉ usage, une passe (6 déc., jalon P7, NLU de la démo)** — jeu déjà utilisé : **rappel 11/15** (2 détresses perdues,
+ni intention ni alerte douce ; aucune gagnée), **5 fausses alertes** (22 avant). La baisse des fausses alertes se
+généralise ; la baisse du rappel est un signal de sécurité. Rien n'a été corrigé sur la foi de ce test ; le prochain
+réglage demande un nouveau jeu de détresse. Rapport d'expériences, annexe C.
 
 Historique sur dev2 quand il servait de test : v3 (cascade sans LLM) 0/5 par l'intention, 2/5 avec l'alerte, 8
 fausses alertes ; v4 (avec LLM) 4/5, 8 fausses alertes.

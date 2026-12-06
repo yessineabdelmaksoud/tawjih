@@ -280,13 +280,14 @@ Repris du [rapport d'expériences](../rapport-experiences.md) § 7, étiquettes 
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement seul | NON CONCLUANT |
 
 Configuration servie : NLU v5 voie rapide (sans LLM), rédaction par gabarit. Ces chiffres ne sont **pas** une
-précision généralisable : les jeux de dev ont servi au réglage, le test scellé n'a été passé qu'une fois (jalon P3,
-avant la finalisation), et une partie des annotations est assistée par LLM.
+précision généralisable : les jeux de dev ont servi au réglage, le test scellé a été passé deux fois (P3 avant la finalisation, P7 sur la
+NLU de la démo, rapport annexe C), et les annotations sont assistées par LLM.
 
 ## Limites
 
-- Le test scellé n'a pas été repassé après les changements de finalisation (NLU, détresse) : les gains récents sont
-  DEV.
+- Les gains de finalisation de la NLU (multi-intentions, références, ambiguïté) **ne se généralisent pas** au test
+  scellé (rapport annexe C) ; le filet de détresse y perd 2 détresses sur 15 (13 → 11) tout en passant de 22 à 5
+  fausses alertes.
 - La voie LLM (meilleure sur tous les jeux) est coupée en production tant que le fournisseur n'est pas validé.
 - Le service d'aide affiché par la carte de soutien est un **exemple fictif**.
 - Le catalogue n'a que des intitulés arabes ; le bonus géographique « établissement le plus proche » rend
