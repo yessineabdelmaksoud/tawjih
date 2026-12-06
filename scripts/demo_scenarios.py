@@ -131,7 +131,7 @@ def v_negation(r, cl):
     return (attendre(p["section"] == "mathematiques", "section non retenue")
             + attendre("medecine" in p["sujets_refuses"], "refus de la médecine non retenu")
             + attendre("informatique" in p["sujets_aimes"], "goût pour l'informatique non retenu")
-            + attendre(bool(blocs(r[-1], "programme")), "aucune filière listée"))
+            + attendre(bool(blocs(r[-1], "programme") or blocs(r[-1], "recommandations")), "aucune filière proposée"))
 
 
 def v_multi(r, cl):

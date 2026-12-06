@@ -163,3 +163,14 @@ def test_filet_final_remplace_un_texte_non_justifie(monkeypatch):
     e = executer_agent("a7sebli score fil 40450 w najem nodkhel ?", Profil(section="sciences_experimentales", notes=notes))
     assert e["validation"]["texte_remplace"] and "123.45" not in e["reponse"].blocs[0].texte
     assert any(b.type == "score" for b in e["reponse"].blocs)
+
+
+def test_role_des_nombres_verifie():
+    """Un nombre du dossier mis à la mauvaise place (le T pris pour un code ou un seuil) fait revenir au gabarit."""
+    from tawjih.agent.redaction import roles_respectes
+
+    faits = ["FG = ⟦f1⟧", "T(34701) = ⟦f2⟧", "seuil 2025 (34701) = ⟦f3⟧"]
+    assert roles_respectes("Ton score T pour la filière 34701 est ⟦f2⟧ (FG ⟦f1⟧), le seuil 2025 était ⟦f3⟧.", faits)
+    assert not roles_respectes("Ton score pour la filière ⟦f2⟧ est calculé selon ton FG ⟦f1⟧.", faits)
+    assert not roles_respectes("Le seuil pour ⟦f2⟧ en 2025 est de ⟦f3⟧.", faits)
+    assert not roles_respectes("Ton FG est ⟦f2⟧.", faits)

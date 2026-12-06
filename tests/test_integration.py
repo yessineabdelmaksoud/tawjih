@@ -82,6 +82,8 @@ def test_demande_composee_score_et_seuils(mem):
     j = envoyer(message=f"a7sebli score fil {PHARMA_MONASTIR} w najem nodkhel ?", eleve_id=e, conversation_id=c)
     assert {"score", "seuils"} <= set(types(j))
     assert any("planifier" in r for r in j["debug"]["regles"])
+    # le T comparé vient du moteur de score : la carte ne doit pas dire « le score que tu as indiqué »
+    assert next(b for b in j["blocs"] if b["type"] == "seuils")["origine"] == "calcule"
 
 
 def test_comparaison_de_deux_sujets(mem):

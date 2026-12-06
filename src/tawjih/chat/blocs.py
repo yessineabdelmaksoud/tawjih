@@ -39,6 +39,7 @@ class Seuils(_B):
     code: str
     section: str
     t: float
+    origine: Literal["eleve", "calcule"] = "eleve"  # T donné par l'élève, ou calculé par le moteur de score
 
 
 class Clarif(_B):

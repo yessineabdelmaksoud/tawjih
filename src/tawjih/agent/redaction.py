@@ -56,7 +56,7 @@ def blocs_des_resultats(e: dict) -> tuple[list, list[RefSource]]:
             t = next((r["sortie"]["donnees"].get("t") for r in e["resultats"] if r["outil"] == "calculer_score"
                       and r["sortie"]["ok"]), None)
             if t is not None:
-                blocs.append(Seuils(code=d["code"], section=x["section"], t=t))
+                blocs.append(Seuils(code=d["code"], section=x["section"], t=t, origine="calcule"))
         elif o == "comparer":
             blocs.append(Comparaison(codes=[l["code"] for l in d["lignes"]]))
         elif o == "recommander":
@@ -210,7 +210,7 @@ def gabarit(e: dict, faits: list[str]) -> str:
             for l in d["lignes"]:
                 t = f", ton T {f2(l['t'])}" if l.get("t") is not None else ""
                 s25 = (l.get("seuils") or {}).get(2025)
-                morceaux.append(f"{l['code']} ({l['etablissement']}){t}" + (f", dernier orienté 2025 {f2(s25)}" if s25 else "")
+                morceaux.append(f"Filière {l['code']} ({l['etablissement']}){t}" + (f", dernier orienté 2025 {f2(s25)}" if s25 else "")
                                 + ("" if l["ouverte"] else ", pas ouverte à ta section") + ".")
         elif o == "verifier_eligibilite" and ok:
             morceaux.append(f"La filière {d['code']} est {'ouverte' if d['ouverte'] else 'fermée'} à ta section"
@@ -271,8 +271,39 @@ def rediger_llm(message: str, faits: list[str]) -> str | None:
         return None
     if re.search(r"⟦n\d+⟧", b.texte):
         return None  # un renvoi du message de l'élève (ses notes) n'a rien à faire dans la réponse
+    if not roles_respectes(b.texte, masques):
+        STATS["repli:validateur:role"] += 1
+        return None
     texte = re.sub(r"⟦(f\d+)⟧", lambda m: valeurs.get(m.group(1), m.group()), b.texte)
     return None if "⟦" in texte else texte
+
+
+# Rôle d'un nombre : chaque renvoi vient d'un fait étiqueté (« FG = ⟦f1⟧ », « T(34701) = ⟦f2⟧ », « seuil 2025
+# (34701) = ⟦f5⟧ »). Le validateur de nombres vérifie qu'un nombre est dans le dossier, pas qu'il est à sa place :
+# « ton score pour la filière ⟦f2⟧ » (le T à la place du code), « le seuil pour ⟦f2⟧ » (le T pris pour un seuil)
+# passaient. Le mot de rôle le plus proche avant un renvoi doit être celui de son fait.
+_ROLE_FAIT = (("FG", "fg"), ("T(", "t"), ("seuil", "seuil"))
+_MOTS_ROLE = (("fg", r"\bfg\b|formule globale|الصيغة"), ("seuil", r"seuil|dernier orient|cutoff|threshold|عتبة|آخر موجه"),
+              ("t", r"\bscore|\bt\b|\bsko?re?\b|سكور|مجموع"))
+_APRES_FILIERE = re.compile(r"(?:fili[eè]re|code|program+e?|شعبة|الشعبة)\s*(?:n°|numéro|:)?\s*$", re.I)
+
+
+def roles_respectes(texte: str, faits_masques: list[str]) -> bool:
+    roles: dict[str, set[str]] = {}
+    for f in faits_masques:
+        role = next((r for debut, r in _ROLE_FAIT if f.startswith(debut)), "autre")
+        for k in re.findall(r"⟦(f\d+)⟧", f):
+            roles.setdefault(k, set()).add(role)
+    for m in re.finditer(r"⟦(f\d+)⟧", texte):
+        avant = texte[max(0, m.start() - 40):m.start()]
+        if _APRES_FILIERE.search(avant):
+            return False  # les codes ne sont jamais masqués : un renvoi à la place d'un code est faux
+        proches = [(x.end(), r) for r, motif in _MOTS_ROLE for x in re.finditer(motif, avant, re.I)]
+        if proches:
+            role = max(proches)[1]
+            if role not in roles.get(m.group(1), {"autre"}):
+                return False
+    return True
 
 
 def rediger(e: dict) -> Reponse:
