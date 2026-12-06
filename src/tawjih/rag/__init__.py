@@ -207,8 +207,13 @@ def chercher_documents(question: str, etat: dict | None = None, k: int = 5, recl
         return r
     profondeur = max(k, int(s["n_reclasser"]))
     passages = _dense(requete, profondeur, annee)
+    if not passages and annee in ANNEES_SEUILS:
+        # Les documents des scores (sd_par_*) ne sont pas indexés : sans repli, toute question qui cite 2023–2025
+        # finissait en « aucun passage ». Les seuils eux-mêmes viennent de l'outil seuils_historiques.
+        passages = _dense(requete, profondeur, None)
     if not passages:
         r.raison = "aucun_passage"
+        r.ms = round(1000 * (time.perf_counter() - t0), 1)
         return r
     haut = passages[0].score_dense
     doit = reclassement == "toujours" or (reclassement == "conditionnel" and s["dense_bas"] < haut < s["dense_haut"])

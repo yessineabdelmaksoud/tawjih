@@ -31,7 +31,7 @@ from . import outils as O
 
 MAX_ETAPES = 6
 DOCUMENTS = re.compile(
-    r"kifech nsajel|nsajjel|inscri|tasjil|تسجيل|calendrier|date|delai|deadline|mawe3id|مواعيد|"
+    r"kifech nsajel|nsajjel|inscri|tasjil|تسجيل|calendrier|\bdates?\b|delai|deadline|mawe3id|مواعيد|"
     r"procedure|comment (?:faire|remplir)|fiche de choix|choix en ligne|tour (?:principal|1|2)|dawra|"
     r"bonus|ta9rib|تقريب|geographi|reorientation|quota|wathi9a|وثيقة|papiers|documents?\b|conditions? d'acces|"
     r"chroot|شروط|regle|9anoun", re.I)

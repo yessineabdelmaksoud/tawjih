@@ -43,3 +43,24 @@ def test_effacer_un_identifiant_non_uuid():
     from tawjih.chat.memoire import MemoireRAM
 
     assert MemoireRAM().effacer_eleve("pas-un-uuid")["eleves"] == 0
+
+
+def test_case_bonus_ne_passe_pas_outre_la_liste_d_exclusion():
+    """34701 (pharmacie, Monastir) est dans la liste p. 68 : la case cochée ne donne pas le bonus."""
+    from fastapi.testclient import TestClient
+
+    from tawjih.api.app import app
+
+    notes = {"MG": 15, "M": 14, "SP": 15, "SVT": 17, "F": 13, "Ang": 15}
+    base = {"code": "34701", "section": "sciences_experimentales", "notes": notes}
+    c = TestClient(app)
+    sans = c.post("/api/score", json=base).json()
+    avec = c.post("/api/score", json=base | {"bonus_geographique": True}).json()
+    assert avec["bonus_applique"] is False and avec["t"] == sans["t"]
+
+
+def test_candidate_n_est_pas_une_date():
+    from tawjih.agent.graphe import DOCUMENTS
+
+    assert not DOCUMENTS.search("as a candidate, compute my score for 34701")
+    assert DOCUMENTS.search("c'est quand la date limite ?")

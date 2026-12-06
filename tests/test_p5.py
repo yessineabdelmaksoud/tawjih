@@ -62,3 +62,10 @@ def test_glossaire_du_guide_dans_la_reecriture():
     assert "التنفيل الجغرافي" in glossaire("chnowa el bonus geographique ?")
     assert "التنفيل الجغرافي" in reecrire("kifech yet7seb el bonus 7% ?", None)
     assert glossaire("chnowa pharmacie ?") == "chnowa pharmacie ?"
+
+
+@RAG
+def test_annee_des_seuils_ne_vide_pas_la_recherche():
+    """Les documents sd_par_* ne sont pas indexés : une question qui cite 2024 cherche quand même dans le guide."""
+    r = rag.chercher_documents("bonus géographique 7 % en 2024 kifech yet7seb")
+    assert r.raison != "aucun_passage" and r.passages

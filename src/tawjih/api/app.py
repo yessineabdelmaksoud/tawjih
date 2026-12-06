@@ -101,6 +101,8 @@ def _resume(f: Filiere) -> FiliereResume:
 def _bonus(code: str, gouvernorat: str | None, coche: bool) -> tuple[bool | None, str | None]:
     """Bonus géographique : décidé par Tawjih si l'élève donne son gouvernorat, sinon sa case cochée."""
     if gouvernorat is None:
+        if coche and not catalogue().filiere(code).bonus_geo:  # la case ne passe pas outre la liste d'exclusion
+            return False, "filière de la liste officielle sans bonus géographique (guide p. 68)"
         return coche, None
     return catalogue().bonus(code, gouvernorat)
 
