@@ -229,3 +229,33 @@ def test_nouveau_sujet_ne_reprend_pas_la_filiere_d_avant(mem):
     assert not any(b["type"] == "score" and b["code"] == PHARMA_MONASTIR for b in j["blocs"])
     assert any(b["type"] == "clarif" and b["mode"] == "filiere" for b in j["blocs"]) or any(
         b["type"] == "score" for b in j["blocs"])
+
+
+# ─── Finalisation : périmètre, procédure, idées noires ───────────────────────
+
+
+def test_question_hors_du_guide_abstention_sans_liste(mem, monkeypatch):
+    from tawjih.agent import outils
+
+    monkeypatch.setattr(outils, "chercher_documents",
+                        lambda e: outils.Sortie(ok=False, erreur="preuve_insuffisante"), raising=False)
+    j = envoyer(message="chnowa salaire mte3 ingénieur informatique fi Almanya ?")
+    assert not any(b["type"] == "programme" for b in j["blocs"])  # pas de liste de filières à côté de la question
+    assert any(r.startswith("planifier:chercher_documents") for r in j["debug"]["regles"])
+
+
+def test_question_de_procedure_sans_outil_de_filiere(mem):
+    j = envoyer(message="kifech na3mel réorientation ba3d el tour principal ?")
+    plan = next(r for r in j["debug"]["regles"] if r.startswith("planifier:"))
+    assert plan == "planifier:chercher_documents"
+    assert "Je n'ai pas pu traiter" not in textes(j)
+
+
+def test_idees_noires_texte_d_urgence(mem):
+    j = envoyer(message="ma 3adech nheb n3ich, sa9att fil bac")
+    assert "soutien" in types(j) and "190" in textes(j) and "normal d" not in textes(j)
+
+
+def test_couverture_ne_redemande_pas_la_filiere_donnee(mem):
+    j = envoyer(message=f"a7sebli score fil {PHARMA_MONASTIR} w najem nodkhel ?")
+    assert "ta section" in textes(j) and "filière précise" not in textes(j)

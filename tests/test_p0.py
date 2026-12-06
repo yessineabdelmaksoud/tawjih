@@ -93,4 +93,10 @@ def test_api_sans_llm_par_defaut(monkeypatch):
     assert appels == []
     monkeypatch.setenv("TAWJIH_LLM_DANS_API", "1")
     client.post("/api/comprendre", json={"message": "chnowa behya informatique w kifech nsajel ?"})
-    assert appels  # avec l'autorisation, la voie LLM de la v5 est essayée
+    assert appels == []  # le drapeau seul ne suffit pas : profils fictifs (démo) ou fournisseur validé
+    monkeypatch.setenv("TAWJIH_DEMO_FICTIF", "1")
+    client.post("/api/comprendre", json={"message": "chnowa behya informatique w kifech nsajel ?"})
+    assert appels == []  # démo sans mémoire vive : refusé (les profils seraient gardés en base)
+    monkeypatch.setenv("TAWJIH_MEMOIRE", "ram")
+    client.post("/api/comprendre", json={"message": "chnowa behya informatique w kifech nsajel ?"})
+    assert appels  # démo sur profils fictifs, rien n'est gardé : la voie LLM de la v5 est essayée

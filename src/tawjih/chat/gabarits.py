@@ -145,6 +145,8 @@ def construire(intention: str, p: Params, profil: Profil, recommander=None) -> R
     if intention == "salutation":
         return Reponse(blocs=[Texte(texte="Aaslema ! Najem n3awnek tfhem les filières, ta7seb score-ek, wala tqaren bin "
                                           "zouz. Chnowa t7eb ta3mel ?")], suggestions=SUGGESTIONS_GENERALES)
+    if intention == "explorer" and sujet:  # « les filières d'informatique à Sousse » : la liste de ce sujet
+        intention = "info_filiere"
     if intention == "info_filiere":
         liste = ordonner(filieres(sujet.codes), section) if sujet else []
         if not liste:
@@ -157,7 +159,9 @@ def construire(intention: str, p: Params, profil: Profil, recommander=None) -> R
                            sources=[source_filiere(f)])
         ouvertes = sum(section in x.offres for x in liste) if section else None
         montrees = liste[:3]
-        texte = (f"Le guide 2026 propose {len(liste)} formations pour « {sujet.libelle} »"
+        villes = {x.gouvernorat for x in liste}
+        lieu = f" à {next(iter(villes))}" if len(villes) == 1 and next(iter(villes)) else ""
+        texte = (f"Le guide 2026 propose {len(liste)} formations pour « {sujet.libelle} »{lieu}"
                  + (f", dont {ouvertes} ouvertes à la section {SECTIONS[section]}." if ouvertes is not None else ".")
                  + f" En voici {len(montrees)} :")
         return Reponse(

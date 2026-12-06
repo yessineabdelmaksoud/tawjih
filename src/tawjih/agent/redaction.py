@@ -162,16 +162,17 @@ def couverture(e: dict) -> list[str]:
     for q in e.get("questions") or []:
         if q in _SANS_ENTREE and q not in lancees:
             verbe = _SANS_ENTREE[q].split(" :")[0]
+            une_filiere = len(x.get("codes") or []) == 1  # « a7sebli score fil 34701 » : la filière est connue
             manque = ([] if x.get("section") else ["ta section"]) + (
-                ["au moins deux filières reconnues"] if q == "comparer" else
+                ["au moins deux filières reconnues"] if q == "comparer" else [] if une_filiere else
                 ["une filière précise (choisis-la ci-dessous)" if "filiere" in (e.get("questions") or [])
                  else "une filière précise"] if q != "chercher_documents" else [])
             out.append(f"Je n'ai pas pu {verbe} : il me faut {' et '.join(manque)}." if manque
                        else f"Je n'ai pas pu {verbe}.")
     # Une demande comprise mais servie par aucun outil (ni résultat, ni explication ci-dessus) : on le dit.
     servent = {"calcul_score": {"calculer_score", "comparer"}, "question_admission": {"seuils_historiques", "comparer"},
-               "comparaison": {"comparer"}, "info_filiere": {"verifier_eligibilite"}, "recommandations": {"recommander"},
-               "explorer": {"chercher_filieres"}}
+               "comparaison": {"comparer"}, "info_filiere": {"verifier_eligibilite", "chercher_documents"},
+               "recommandations": {"recommander"}, "explorer": {"chercher_filieres", "chercher_documents"}}
     libelles = {"calcul_score": "le calcul de ton score", "question_admission": "tes chances d'admission",
                 "comparaison": "la comparaison", "info_filiere": "les informations sur la filière",
                 "recommandations": "des recommandations", "explorer": "la liste des filières"}
@@ -220,11 +221,15 @@ def gabarit(e: dict, faits: list[str]) -> str:
         elif o == "chercher_filieres" and ok and e["c"].intention == "explorer":
             morceaux.append("Filières trouvées : " + ", ".join(i["code"] for i in d["items"][:8]) + ".")
         elif o == "chercher_documents":
+            from .graphe import hors_guide
+
             morceaux.append("D'après le guide officiel (sources ci-dessous)." if ok else
+                            "Le guide d'orientation 2026 ne traite pas ce sujet (salaires, études à l'étranger) : je "
+                            "préfère ne pas répondre plutôt que deviner." if hors_guide(e["message"]) else
                             "Je n'ai pas trouvé de réponse fiable dans le guide 2026 : vérifie sur orientation.tn.")
     if "filiere" in (e.get("questions") or []):
         morceaux.append("Il y a plusieurs filières possibles : laquelle veux-tu ?")
-    return " ".join(morceaux) or "Voilà ce que j'ai pu faire."  # ce qui manque est dit par couverture()
+    return " ".join(morceaux) or "Il me manque une information pour répondre."  # laquelle : couverture()
 
 
 class Brouillon(BaseModel):

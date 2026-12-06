@@ -35,6 +35,11 @@ DOCUMENTS = re.compile(
     r"procedure|comment (?:faire|remplir)|fiche de choix|choix en ligne|tour (?:principal|1|2)|dawra|"
     r"bonus|ta9rib|تقريب|geographi|reorientation|quota|wathi9a|وثيقة|papiers|documents?\b|conditions? d'acces|"
     r"chroot|شروط|regle|9anoun", re.I)
+# Hors du périmètre du guide (salaires, études à l'étranger) : on cherche quand même, et on s'abstient si le guide
+# n'a pas de preuve, au lieu de répondre à côté (lister les filières d'informatique à une question de salaire).
+HORS_GUIDE = re.compile(
+    r"salaire|salary|5las|khlas|\bflous\b|\bpaye\b|\bchahriya\b|شهرية|راتب|etranger|abroad|almanya|allemagne|"
+    r"germany|canada|\bvisa\b|campus france|\bfrance\b|\bbarra\b|برا|خارج", re.I)
 
 
 class Etat(TypedDict, total=False):
@@ -119,7 +124,13 @@ def _notes_valides(notes: dict, section: str | None) -> tuple[dict[str, float], 
 def _besoin_documents(message: str) -> bool:
     from tawjih.nlu.texte import normaliser
 
-    return bool(DOCUMENTS.search(normaliser(message)))
+    return bool(DOCUMENTS.search(normaliser(message)) or HORS_GUIDE.search(normaliser(message)))
+
+
+def hors_guide(message: str) -> bool:
+    from tawjih.nlu.texte import normaliser
+
+    return bool(HORS_GUIDE.search(normaliser(message)))
 
 
 def question_documents(message: str) -> str:
@@ -157,13 +168,34 @@ def simple(e: Etat) -> Etat:
         elif x["sujets"]:
             c = c.model_copy(update={"sujets": list(x["sujets"])})
     r = repondre(c, e["profil"], e.get("contexte") or {})
+    if c.intention == "detresse" and _idees_noires(e["message"]):
+        # Idées noires explicites : pas de « c'est normal d'être stressé » ; un adulte maintenant, et l'urgence.
+        from tawjih.chat.blocs import Texte
+
+        r.blocs = [Texte(texte="Merci de me l'avoir écrit, c'est important et tu n'as pas à rester seul avec ça. Parle "
+                               "dès maintenant à un adulte de confiance (un parent, un proche, un professeur). Si tu "
+                               "penses à te faire du mal, appelle tout de suite le SAMU au 190. L'orientation peut "
+                               "attendre : on en reparlera quand tu voudras."),
+                   *[b for b in r.blocs if b.type != "texte"]]
     return {"mode": "simple", "reponse": r, "plan": [], "resultats": [], "trace": _trace(e, "simple:gabarit")}
+
+
+def _idees_noires(message: str) -> bool:
+    from tawjih.nlu.comprendre import IDEES_NOIRES
+    from tawjih.nlu.texte import normaliser
+
+    return bool(IDEES_NOIRES.search(normaliser(message)))
 
 
 def planifier(e: Etat) -> Etat:
     c, x = e["c"], e["entrees"]
     its = list(dict.fromkeys(c.intentions or [c.intention]))
     plan: list[dict] = []
+    if hors_guide(e["message"]) or (_besoin_documents(e["message"]) and not (
+            x["codes"] or c.sujets or x["codes_ecoles"])):
+        # Question de procédure (« kifech na3mel réorientation ? ») ou hors du guide : la recherche documentaire
+        # seule, sans chercher de filière ni vérifier un accès que personne n'a demandé.
+        its = [i for i in its if i not in ("info_filiere", "explorer")]
     if "comparaison" in its and (len(x["codes"]) >= 2 or len(x["sujets"]) >= 2):
         # comparer calcule déjà le T et les seuils de chaque filière comparée
         its = [i for i in its if i not in ("calcul_score", "question_admission")] or its

@@ -13,7 +13,8 @@ requête et rédaction. Le fournisseur se choisit par configuration, sans touche
     TAWJIH_LLM_REFLEXION  1 pour laisser les modèles GLM « réfléchir » avant de répondre (défaut 0 : ~1 s au lieu de 6)
     TAWJIH_LLM_DELAI    délai maximal d'un appel, en secondes (défaut 20)
     TAWJIH_LLM_PAR_MINUTE  appels au plus par minute (0 = sans limite) : les offres gratuites en imposent une
-    TAWJIH_LLM_DANS_API  1 pour que l'API servie appelle le LLM (défaut 0). Tant que le fournisseur n'est pas validé
+    TAWJIH_LLM_DANS_API  1 pour que l'API servie appelle le LLM (défaut 0), avec TAWJIH_DEMO_FICTIF=1 et
+                         TAWJIH_MEMOIRE=ram (démo sur profils fictifs) ou TAWJIH_LLM_FOURNISSEUR_VALIDE=1. Tant que le fournisseur n'est pas validé
                         pour de vrais élèves (confidentialité), seule l'évaluation l'appelle, sur ses propres cas.
     TAWJIH_LLM_ESSAIS   nouvelles tentatives après une erreur passagère (quota, 503), avec attente (défaut 2)
     + la clé du fournisseur sous son nom habituel (MISTRAL_API_KEY, GEMINI_API_KEY, ZAI_API_KEY, OPENAI_API_KEY…)
@@ -65,8 +66,14 @@ def modele() -> str | None:
 
 
 def dans_api() -> bool:
-    """L'API servie peut-elle envoyer des messages d'élèves au LLM ? Non par défaut."""
-    return os.environ.get("TAWJIH_LLM_DANS_API", "0").strip() == "1"
+    """L'API servie peut-elle envoyer des messages au LLM ? Non par défaut, et jamais pour de vrais élèves tant que
+    le fournisseur n'est pas validé : il faut TAWJIH_LLM_DANS_API=1 ET, soit TAWJIH_DEMO_FICTIF=1 (démonstration sur
+    profils fictifs, mémoire vive imposée : rien n'est gardé), soit TAWJIH_LLM_FOURNISSEUR_VALIDE=1."""
+    if os.environ.get("TAWJIH_LLM_DANS_API", "0").strip() != "1":
+        return False
+    if os.environ.get("TAWJIH_LLM_FOURNISSEUR_VALIDE", "0") == "1":
+        return True
+    return os.environ.get("TAWJIH_DEMO_FICTIF", "0") == "1" and os.environ.get("TAWJIH_MEMOIRE") == "ram"
 
 
 def secours() -> list[str]:

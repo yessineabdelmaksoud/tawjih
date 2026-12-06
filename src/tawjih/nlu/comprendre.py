@@ -255,7 +255,8 @@ REFUS = re.compile(r"\bma\s*n[a]?[7h]i?e?b+[eo]?u?(?:ch|sh|ech)\b|ما نحبش|
                    r"\bje ne veux pas\b|\bi (?:don'?t|do not) (?:like|love|want)\b|\bje deteste\b|\bi hate\b|"
                    r"\bsurtout pas\b|\bpas (?:de|la|le|les|d')\b|\banything but\b|\bexcept\b|\bsauf\b|"
                    r"\bay 7aja (?:ken|kan|ella)\b|\bkol chay (?:ken|ella)\b|\bno more\b|\bnot (?:into|interested in)\b")
-GOUT = re.compile(DESIR.pattern + r"|\bj\s?aime\b|\bi (?:wanna|want to) (?:study|do)\b|\bje voudrais\b")
+GOUT = re.compile(DESIR.pattern + r"|\bj\s?aime\b|\bi (?:wanna|want to) (?:study|do)\b|\bje voudrais\b|"
+                  r"\bje prefere\b|\bi prefer\b|\bi'd rather\b|\bnfadd?el\b|نفضل|\bnheb akther\b|\bn7eb akther\b")
 COUPURE = re.compile(r"[.!?;]|\b(?:ama|amma|mais|but|cependant|however)\b")
 # Double négation : « manich ma n7ebch », « j'dis pas que j'aime pas », « it's not that I don't like ».
 DOUBLE_NEG = re.compile(r"(?:manich|mech|mich|je dis pas que|j'?dis pas que|je ne dis pas que|not that i)\s*$")
