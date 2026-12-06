@@ -55,11 +55,11 @@
   }
  },
  "simples_sans_planificateur": "129/129",
- "etapes_max_observees": 2,
+ "etapes_max_observees": 3,
  "borne_etapes": 6,
  "validation_ok": 40,
  "latence_agent_ms": {
-  "p50": 5.7,
-  "p95": 104.8
+  "p50": 5.5,
+  "p95": 201.5
  }
 }

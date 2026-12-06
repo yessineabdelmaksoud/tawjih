@@ -265,7 +265,8 @@ def redaction(jeu: str = "test", nlu_llm: bool = False) -> int:
     en bout (lire avec LLM + outils + rédaction + validation). Sans quota LLM, le repli vaut 100 % : c'est mesuré."""
     import os
 
-    os.environ["TAWJIH_LLM_DANS_API"] = "1"
+    # Tâches synthétiques seulement : mode démonstration sur profils fictifs, mémoire vive (rien n'est gardé).
+    os.environ.update(TAWJIH_LLM_DANS_API="1", TAWJIH_DEMO_FICTIF="1", TAWJIH_MEMOIRE="ram")
     from tawjih import llm
     from tawjih.agent import redaction as R
     from tawjih.agent.graphe import dossier, executer_agent
