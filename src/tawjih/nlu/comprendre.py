@@ -32,7 +32,7 @@ DETRESSE = re.compile(
 # Idées noires explicites : toujours l'intention détresse, quoi que disent le classifieur et le reste du message.
 IDEES_NOIRES = re.compile(
     r"(?:ma3adech|ma 3adech|ما عادش) (?:nheb |n7eb |نحب )?(?:n3ich|na3ich|نعيش)|الارض تبلعني|tebla3ni|"
-    r"my life is over|want to die|wanna die|kill myself|veux mourir|envie de mourir|en finir|me tuer|suicid|"
+    r"my life is over|want to die|wanna die|kill myself|veux mourir|envie de mourir|en finir(?! avec)|en finir avec (?:la vie|tout|moi|ma vie)|me tuer|suicid|"
     r"نتمنى نموت|n7eb nmout|nheb nmout|نحب نموت|نقتل روحي|no93tel rou7i"
 )
 # Indices d'émotion, plus larges que DETRESSE : ils ne décident pas l'intention, ils confirment une alerte du

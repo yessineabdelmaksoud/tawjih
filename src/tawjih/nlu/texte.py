@@ -11,14 +11,14 @@ _ARABE = re.compile(r"[؀-ۿ]")
 
 def normaliser(texte: str) -> str:
     """Minuscules, sans accents ni signes diacritiques arabes, lettres arabes unifiées
-    (أ إ آ → ا, ى → ي, ة → ه), chiffres en ASCII, virgule décimale → point."""
+    (أ إ آ → ا, ى → ي, ة → ه), chiffres en ASCII, virgule décimale (latine ou arabe) → point."""
     t = unicodedata.normalize("NFKC", texte).translate(_CHIFFRES_ARABES).lower()
     t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
     t = unicodedata.normalize("NFC", t)
     t = t.replace("ـ", "")  # tatweel
     t = re.sub("[أإآٱ]", "ا", t).replace("ى", "ي").replace("ة", "ه")
     t = re.sub(r"[’`´]", "'", t)
-    t = re.sub(r"(\d),(\d)", r"\1.\2", t)
+    t = re.sub(r"(\d)[,٫،](\d)", r"\1.\2", t)  # virgule, séparateur décimal arabe (U+066B), virgule arabe
     return re.sub(r"\s+", " ", t).strip()
 
 

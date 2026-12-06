@@ -90,7 +90,8 @@ class Memoire(Protocol):
 
 
 def _protege(texte: str, intention: str | None) -> tuple[str, str | None]:
-    """Un tour de détresse ne garde ni son texte ni son intention."""
+    """Un tour de l'élève en détresse ne garde ni son texte ni son intention. La réponse de l'assistant (texte de
+    soutien, sans rien de l'élève) est gardée telle quelle."""
     if intention == "detresse":
         return TEXTE_NON_CONSERVE, None
     return texte, intention
@@ -311,6 +312,8 @@ class MemoirePG:
             c.execute("UPDATE chat.faits SET rejete = true WHERE id = %s", (fait_id,))
 
     def effacer_eleve(self, eleve_id: str) -> dict[str, int]:
+        if not self.eleve_existe(eleve_id):  # un identifiant non UUID ferait échouer la requête (erreur 500)
+            return {"conversations": 0, "tours": 0, "faits": 0, "eleves": 0}
         with self._c() as c:
             n = {
                 "conversations": c.execute("SELECT count(*) FROM chat.conversations WHERE eleve_id = %s", (eleve_id,)).fetchone()[0],

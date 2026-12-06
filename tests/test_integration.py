@@ -261,3 +261,13 @@ def test_idees_noires_texte_d_urgence(mem):
 def test_couverture_ne_redemande_pas_la_filiere_donnee(mem):
     j = envoyer(message=f"a7sebli score fil {PHARMA_MONASTIR} w najem nodkhel ?")
     assert "ta section" in textes(j) and "filière précise" not in textes(j)
+
+
+def test_reponse_tapee_a_la_carte_reprend_la_demande(mem):
+    """« sc exp » tapé au lieu de cliquer la carte section : même suite que par la carte (carte des notes),
+    pas « C'est noté » avec la demande perdue."""
+    j = envoyer(message=f"a7sebli score fil {PHARMA_MONASTIR}")
+    assert any(b["type"] == "clarif" and b["mode"] == "section" for b in j["blocs"])
+    j2 = envoyer(message="sc exp", eleve_id=j["eleve_id"], conversation_id=j["conversation_id"])
+    assert j2["profil"]["section"] == "sciences_experimentales"
+    assert any(b["type"] == "clarif" and b["mode"] == "notes" for b in j2["blocs"]), types(j2)

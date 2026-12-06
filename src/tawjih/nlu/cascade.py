@@ -74,7 +74,8 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
         meilleure = max((k for k in p if k != "detresse"), key=p.get)
     # Filet détresse : l'intention n'est pas forcée ; l'alerte part avec la réponse, et le LLM, s'il est là, tranche.
     # Une probabilité forte suffit ; une probabilité modeste doit être confirmée par un indice d'émotion du message
-    # (sinon « w fi Sousse ? », « ma n7ebch el tob » levaient l'alerte : 36 fausses alertes sur 160 cas du dev v2).
+    # (sinon « w fi Sousse ? » levait l'alerte : 36 fausses alertes sur 160 cas du dev v2). Limite : une phrase que le
+    # classifieur juge très probable (« ma n7ebch el tob », p ≈ 0,86 ≥ 0,8) lève encore l'alerte douce.
     alerte = r.intention != "detresse" and alerte_detresse(message, p.get("detresse", 0.0), seuils["detresse"])
 
     def fin(x: Comprehension) -> Comprehension:
@@ -82,7 +83,9 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
 
     # 0. Lexique de détresse des règles, toujours pris en compte (manquer « ما عادش نحب نعيش » coûte plus qu'une
     #    phrase de soutien de trop) : idées noires explicites, ou lexique confirmé par le classifieur → intention
-    #    détresse ; lexique seul (« im so lost », « ma3adech matloub ») → alerte, et la question reçoit sa réponse.
+    #    détresse ; lexique seul, avec une probabilité sous le seuil → alerte, et la question reçoit sa réponse.
+    #    Limite connue : avec p ≥ seuil (« im so lost, chnowa najem na9ra b 11 ? », p ≈ 0,63), c'est l'intention
+    #    détresse et la question d'orientation attend le tour suivant (choix : le rappel avant la réponse).
     lexique = r.intention == "detresse"
     if IDEES_NOIRES.search(normaliser(message)) or (lexique and p.get("detresse", 0.0) >= seuils["detresse"]):
         return r.model_copy(update={"source": "regles", "intention": "detresse", "confiance": round(conf_r, 3)})

@@ -279,8 +279,11 @@ def tour(req: RequeteChat, mem: Memoire | None = None, comprendre=None) -> Repon
         demandes = F.enregistrer(mem, eleve, c, tour_id)
         profil = F.profil(mem.faits(eleve))
         rep = _repond_a_l_attente(c, attente) if attente else None
-        if rep is not None and c.intention not in ("detresse", "hors_sujet"):
+        repris = rep is not None and c.intention not in ("detresse", "hors_sujet")
+        if repris:  # réponse tapée à une carte (« sc exp ») : même suite que par la carte
             r = _reprendre_clarif(mem, eleve, attente, rep)
+            if attente.get("message"):
+                attente_message = {"message": attente["message"], "historique": attente.get("historique") or []}
         else:
             e = executer_agent(message, profil, historique, contexte, eleve_id=eleve, c=c)
             r = e["reponse"]
@@ -288,7 +291,7 @@ def tour(req: RequeteChat, mem: Memoire | None = None, comprendre=None) -> Repon
                 r.debug.regles = [*r.debug.regles, *e.get("trace", [])]
             if e.get("mode") == "planifie":
                 attente_message = {"message": message, "historique": [t.model_dump() for t in historique]}
-        if c.intention == "inconnue" and (c.section or c.notes or c.interets or c.preferences or c.ville):
+        if not repris and c.intention == "inconnue" and (c.section or c.notes or c.interets or c.preferences or c.ville):
             r = _accuse_profil(c, r)  # « ena sc exp » : rien à calculer, mais le profil a changé ; on le dit
         if refusees and not any(isinstance(b, Texte) and "ne correspond" in b.texte for b in r.blocs):
             r.blocs.insert(1 if r.blocs else 0, Texte(texte="Je n’ai pas enregistré ces notes, qui ne correspondent pas "
