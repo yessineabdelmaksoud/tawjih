@@ -1,0 +1,84 @@
+{
+  "ecrit_le": "2026-12-06T12:46:01+00:00",
+  "but": "Provenance consignée AVANT la passe scellée de la NLU finalisée (une seule passe, autorisée par le responsable le 6 déc. 2026).",
+  "etiquette": "demo-2026-12-06",
+  "commits": {
+    "tawjih": {
+      "branche": "integration-chat",
+      "commit": "8e74a2b473d3af363ae3c2081b1b6db7b69dac2b",
+      "egal_a_l_etiquette": true,
+      "arbre_propre": true
+    },
+    "tawjih-api": {
+      "branche": "integration-chat",
+      "commit": "1e69b5c62b29ee9ed69350b7d4f32e0567f0c6d7",
+      "egal_a_l_etiquette": true,
+      "arbre_propre": true
+    },
+    "tawjih-data": {
+      "branche": "integration-chat",
+      "commit": "a5d50f0f41c8fd98bb7749d5c5f1daef8ee758dd",
+      "egal_a_l_etiquette": true,
+      "arbre_propre": true
+    },
+    "tawjih-eval": {
+      "branche": "integration-chat",
+      "commit": "3aa209ff30fb99986f6bc58f0d76cc1045fcf528",
+      "egal_a_l_etiquette": true,
+      "arbre_propre": true
+    },
+    "docs": {
+      "branche": "integration-chat",
+      "commit": "1f22cdc0da81bb82963fec9510d165edb68f52e4",
+      "egal_a_l_etiquette": true,
+      "arbre_propre": true
+    }
+  },
+  "systeme": {
+    "nom": "nlu v5 finalisée, voie rapide sans LLM (config de la démo) · demo-2026-12-06",
+    "jalon": "P7",
+    "pourquoi_P7": "seuls P3, P6, P7 sont permis par l'outil ; P7 est le dernier jalon, la finalisation lui est rattachée.",
+    "mode": "v5",
+    "avec_llm": false,
+    "env_de_la_passe": {
+      "TAWJIH_LLM_MODELE": "",
+      "TAWJIH_LLM_SECOURS": "",
+      "GEMINI_API_KEY": "",
+      "ZAI_API_KEY": "",
+      "note": "vidés exprès : aucun appel externe possible, comme la démo (TAWJIH_LLM_DANS_API=0)"
+    },
+    "nlu_v5_reglages": {
+      "sujets": "llm_si_regles_vides",
+      "preferences": "union",
+      "extraction": "completer",
+      "references": "llm_puis_regles",
+      "note": "réglages de la voie LLM ; sans LLM, seules les règles et le classifieur jouent"
+    },
+    "cascade_json": {
+      "sha256": "e568234dbe4f732c5eaf24e81b1a506198ec71a14c1bdf1ee4cb97b4674bf938",
+      "seuils": {
+        "regles": 0.85,
+        "classifieur": 0.75,
+        "detresse": 0.07
+      }
+    },
+    "intention_joblib_sha256": "2f3430a9f978bcdbbce34ae3ae2f88d166a9a529b0cb6304b0107cb59968690f",
+    "alerte_detresse": "p >= 0.8, ou p >= 0.07 avec indice d'émotion, ou deux indices (tawjih-api nlu/cascade.py)"
+  },
+  "jeu": {
+    "sha256_sceau": "2075b2c1a0b45e8d1ed8f356e6c4dd71b970903bdaa45598ebb1925116ec4ea0",
+    "nb_cas": 354,
+    "scelle_le": "2026-12-05T13:31:05+00:00"
+  },
+  "usage_anterieur_du_test": [
+    "2026-12-05 14:40 UTC : passe P3, « nlu v5 voie rapide (sans llm) » (registre). Ses scores agrégés ont été lus et publiés.",
+    "Les erreurs de ce test n'ont jamais été lues cas par cas et le fichier des cas n'a pas été ouvert.",
+    "Mais la NLU a été réglée APRÈS avoir vu ces scores agrégés (sur dev v2) : ce n'est donc plus un test totalement indépendant."
+  ],
+  "engagements": [
+    "une seule passe ; si elle échoue techniquement, on le dit, on ne la refait pas sans le dire",
+    "aucun seuil, aucune règle, aucun modèle modifié après lecture des résultats",
+    "résultats publiés dans le rapport d'expériences quels qu'ils soient",
+    "comparaison avec la passe P3 (même jeu, même empreinte)"
+  ]
+}
