@@ -1,0 +1,483 @@
+{
+ "_doc": "Sujets canoniques dont un élève peut parler, reliés aux filières du guide 2026 par un motif sur l'intitulé arabe (ou le diplôme). hors_guide=true : le sujet existe mais aucune filière du guide 2026 ne lui correspond ; l'assistant doit le dire au lieu d'inventer. Source unique : lu par le NLU (tawjih.nlu) et par le jeu d'évaluation (tawjih-eval). interets : catégories d'intérêt qu'un goût déclaré pour ce sujet implique (« n7eb informatique » → tech). Choix éditorial, pas une donnée officielle : une préférence ainsi déduite est marquée « déduite ».",
+ "sujets": [
+  {
+   "cle": "medecine",
+   "libelle": "Médecine",
+   "diplome": "Doctorat en médecine",
+   "interets": [
+    "sante",
+    "aider"
+   ]
+  },
+  {
+   "cle": "dentaire",
+   "libelle": "Médecine dentaire",
+   "diplome": "Doctorat en médecine dentaire",
+   "interets": [
+    "sante"
+   ]
+  },
+  {
+   "cle": "prothese_dentaire",
+   "libelle": "Prothèse dentaire",
+   "motif": "بدائل الأسنان",
+   "interets": [
+    "sante"
+   ]
+  },
+  {
+   "cle": "pharmacie",
+   "libelle": "Pharmacie",
+   "diplome": "Doctorat en pharmacie",
+   "interets": [
+    "sante",
+    "science"
+   ]
+  },
+  {
+   "cle": "kine",
+   "libelle": "Kinésithérapie",
+   "motif": "العلاج الطبيعي",
+   "interets": [
+    "sante",
+    "aider"
+   ]
+  },
+  {
+   "cle": "infirmier",
+   "libelle": "Sciences infirmières",
+   "motif": "تمريض",
+   "interets": [
+    "sante",
+    "aider"
+   ]
+  },
+  {
+   "cle": "imagerie",
+   "libelle": "Imagerie médicale",
+   "motif": "التصوير الطبي",
+   "interets": [
+    "sante",
+    "tech"
+   ]
+  },
+  {
+   "cle": "biologie",
+   "libelle": "Biologie",
+   "motif": "البيولوجيا",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "biotech",
+   "libelle": "Biotechnologie",
+   "motif": "البيوتكنولوجيا",
+   "interets": [
+    "science",
+    "tech"
+   ]
+  },
+  {
+   "cle": "nutrition",
+   "libelle": "Nutrition",
+   "motif": "التغذية",
+   "interets": [
+    "sante",
+    "science"
+   ]
+  },
+  {
+   "cle": "orthophonie",
+   "libelle": "Orthophonie",
+   "motif": "تقويم النطق",
+   "interets": [
+    "sante",
+    "aider"
+   ]
+  },
+  {
+   "cle": "informatique",
+   "libelle": "Informatique",
+   "motif": "[إا]علامية",
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "telecom",
+   "libelle": "Télécommunications et information",
+   "motif": "الاتصالات",
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "electrique",
+   "libelle": "Électrique et électronique",
+   "motif": "الكهرباء|الكهربائية|[اإ]لكترونيك",
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "mecanique",
+   "libelle": "Mécanique",
+   "motif": "الميكانيك",
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "genie_civil",
+   "libelle": "Génie civil",
+   "motif": "المدنية",
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "genie_industriel",
+   "libelle": "Génie industriel",
+   "motif": "الهندسة الصناعية",
+   "interets": [
+    "tech",
+    "business"
+   ]
+  },
+  {
+   "cle": "energie",
+   "libelle": "Énergie",
+   "motif": "الطاقة",
+   "interets": [
+    "tech",
+    "science"
+   ]
+  },
+  {
+   "cle": "environnement",
+   "libelle": "Environnement",
+   "motif": "البيئة",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "logistique",
+   "libelle": "Transport et logistique",
+   "motif": "اللوجستي",
+   "interets": [
+    "business"
+   ]
+  },
+  {
+   "cle": "textile",
+   "libelle": "Textile et mode",
+   "motif": "النسيج|الموضة",
+   "interets": [
+    "creativite",
+    "tech"
+   ]
+  },
+  {
+   "cle": "agronomie",
+   "libelle": "Agronomie",
+   "motif": "الفلاح|الزراع|الغاب|الإنتاج الحيواني|النبات",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "prepa",
+   "libelle": "Classes préparatoires",
+   "diplome": "Cycle préparatoire",
+   "interets": [
+    "science",
+    "tech"
+   ]
+  },
+  {
+   "cle": "architecture",
+   "libelle": "Architecture",
+   "motif": "المعمارية",
+   "interets": [
+    "creativite",
+    "tech"
+   ]
+  },
+  {
+   "cle": "maths",
+   "libelle": "Mathématiques",
+   "motif": "الرياضيات",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "physique",
+   "libelle": "Physique",
+   "motif": "الفيزياء",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "chimie",
+   "libelle": "Chimie",
+   "motif": "الكيمياء",
+   "interets": [
+    "science"
+   ]
+  },
+  {
+   "cle": "gestion",
+   "libelle": "Gestion et commerce",
+   "motif": "التصرف|التجارة|التسويق|الأعمال",
+   "interets": [
+    "business"
+   ]
+  },
+  {
+   "cle": "economie",
+   "libelle": "Économie",
+   "motif": "الاقتصاد|الإقتصاد",
+   "interets": [
+    "business"
+   ]
+  },
+  {
+   "cle": "finance",
+   "libelle": "Finance",
+   "motif": "المالية|البنوك",
+   "interets": [
+    "business"
+   ]
+  },
+  {
+   "cle": "droit",
+   "libelle": "Droit",
+   "motif": "الحقوق|القانون",
+   "interets": [
+    "business"
+   ]
+  },
+  {
+   "cle": "journalisme",
+   "libelle": "Journalisme",
+   "motif": "الصحافة",
+   "interets": [
+    "langues",
+    "creativite"
+   ]
+  },
+  {
+   "cle": "design",
+   "libelle": "Design",
+   "motif": "تصميم",
+   "interets": [
+    "creativite"
+   ]
+  },
+  {
+   "cle": "arts_plastiques",
+   "libelle": "Arts plastiques",
+   "motif": "الفنون التشكيلية",
+   "interets": [
+    "creativite"
+   ]
+  },
+  {
+   "cle": "musique",
+   "libelle": "Musique",
+   "motif": "الموسيقى|موسيقي",
+   "interets": [
+    "creativite"
+   ]
+  },
+  {
+   "cle": "cinema",
+   "libelle": "Cinéma et audiovisuel",
+   "motif": "السينما|السمعي",
+   "interets": [
+    "creativite"
+   ]
+  },
+  {
+   "cle": "patrimoine",
+   "libelle": "Patrimoine",
+   "motif": "التراث|الآثار",
+   "interets": [
+    "creativite"
+   ]
+  },
+  {
+   "cle": "anglais",
+   "libelle": "Anglais",
+   "motif": "نقليزية|نجليزية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "francais",
+   "libelle": "Français",
+   "motif": "الفرنسية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "arabe",
+   "libelle": "Arabe",
+   "motif": "العربية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "allemand",
+   "libelle": "Allemand",
+   "motif": "الألمانية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "italien",
+   "libelle": "Italien",
+   "motif": "الإيطالية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "espagnol",
+   "libelle": "Espagnol",
+   "motif": "الإسبانية",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "traduction",
+   "libelle": "Traduction",
+   "motif": "الترجمة",
+   "interets": [
+    "langues"
+   ]
+  },
+  {
+   "cle": "histoire",
+   "libelle": "Histoire",
+   "motif": "التاريخ",
+   "interets": []
+  },
+  {
+   "cle": "geographie",
+   "libelle": "Géographie",
+   "motif": "الجغرافيا",
+   "interets": []
+  },
+  {
+   "cle": "philosophie",
+   "libelle": "Philosophie",
+   "motif": "الفلسفة",
+   "interets": []
+  },
+  {
+   "cle": "psychologie",
+   "libelle": "Psychologie",
+   "motif": "علم النفس",
+   "interets": [
+    "aider",
+    "sante"
+   ]
+  },
+  {
+   "cle": "sociologie",
+   "libelle": "Sociologie",
+   "motif": "علم الاجتماع|علم الإجتماع",
+   "interets": [
+    "aider"
+   ]
+  },
+  {
+   "cle": "education",
+   "libelle": "Sciences de l'éducation",
+   "motif": "التربية والتعليم|علوم التربية",
+   "interets": [
+    "aider"
+   ]
+  },
+  {
+   "cle": "sport",
+   "libelle": "Sport",
+   "motif": "الرياضة|البدنية",
+   "interets": [
+    "sport"
+   ]
+  },
+  {
+   "cle": "tourisme",
+   "libelle": "Tourisme",
+   "motif": "السياح",
+   "interets": [
+    "langues",
+    "business"
+   ]
+  },
+  {
+   "cle": "sage_femme",
+   "libelle": "Sage-femme",
+   "motif": "التوليد",
+   "interets": [
+    "sante",
+    "aider"
+   ]
+  },
+  {
+   "cle": "anesthesie",
+   "libelle": "Anesthésie-réanimation",
+   "motif": "التبنيج",
+   "interets": [
+    "sante"
+   ]
+  },
+  {
+   "cle": "pilote",
+   "libelle": "Pilote de ligne",
+   "hors_guide": true,
+   "interets": [
+    "tech"
+   ]
+  },
+  {
+   "cle": "veterinaire",
+   "libelle": "Médecine vétérinaire",
+   "hors_guide": true,
+   "interets": [
+    "sante",
+    "science"
+   ]
+  },
+  {
+   "cle": "marketing",
+   "libelle": "Marketing",
+   "hors_guide": true,
+   "interets": [
+    "business",
+    "creativite"
+   ]
+  },
+  {
+   "cle": "aeronautique",
+   "libelle": "Aéronautique",
+   "hors_guide": true,
+   "interets": [
+    "tech",
+    "science"
+   ]
+  }
+ ]
+}
