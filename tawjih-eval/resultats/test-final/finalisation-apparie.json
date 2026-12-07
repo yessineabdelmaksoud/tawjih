@@ -1,0 +1,115 @@
+{
+ "intention": {
+  "n": 354,
+  "delta_pts": -0.6,
+  "ic95": [
+   -1.7,
+   0.6
+  ],
+  "gagnes": 1,
+  "perdus": 3
+ },
+ "exact": {
+  "n": 354,
+  "delta_pts": 1.4,
+  "ic95": [
+   0.0,
+   3.1
+  ],
+  "gagnes": 7,
+  "perdus": 2
+ },
+ "notes": {
+  "n": 354,
+  "delta_pts": 4.8,
+  "ic95": [
+   2.5,
+   7.3
+  ],
+  "gagnes": 17,
+  "perdus": 0
+ },
+ "nombre": {
+  "n": 354,
+  "delta_pts": 1.7,
+  "ic95": [
+   0.3,
+   3.4
+  ],
+  "gagnes": 7,
+  "perdus": 1
+ },
+ "sens_nombre": {
+  "n": 354,
+  "delta_pts": 1.7,
+  "ic95": [
+   0.3,
+   3.4
+  ],
+  "gagnes": 7,
+  "perdus": 1
+ },
+ "ambigu": {
+  "n": 354,
+  "delta_pts": -5.6,
+  "ic95": [
+   -8.8,
+   -2.5
+  ],
+  "gagnes": 6,
+  "perdus": 26
+ },
+ "intentions_v2": {
+  "n": 354,
+  "delta_pts": 0.0,
+  "ic95": [
+   -0.8,
+   0.8
+  ],
+  "gagnes": 1,
+  "perdus": 1
+ },
+ "intentions_multi": {
+  "n": 70,
+  "delta_pts": 0.0,
+  "ic95": [
+   0.0,
+   0.0
+  ],
+  "gagnes": 0,
+  "perdus": 0
+ },
+ "references_cas_avec": {
+  "n": 18,
+  "delta_pts": 0.0,
+  "ic95": [
+   0.0,
+   0.0
+  ],
+  "gagnes": 0,
+  "perdus": 0
+ },
+ "ambigu_compte": {
+  "P3": {
+   "vp": 5,
+   "fp": 9,
+   "fn": 10
+  },
+  "P7": {
+   "vp": 5,
+   "fp": 29,
+   "fn": 10
+  }
+ },
+ "detresse": {
+  "n": 15,
+  "P3": 13,
+  "P7": 11,
+  "perdues": 2,
+  "gagnees": 0,
+  "P7_intention_detresse": 11,
+  "P7_alerte_douce_seule": 0
+ },
+ "n_multi": 70,
+ "n_ambigu_attendu": 15
+}
