@@ -1,0 +1,100 @@
+/**
+ * Icônes Lucide, trait 1,75 pour rester fines à côté d'Inter.
+ * Chaque export est un IconType Astryx : <Icon icon={I.Copy} />.
+ */
+import type {SVGProps} from 'react';
+import type {IconType} from '@astryxdesign/core/Icon';
+import {
+  ArrowRight,
+  ArrowUpDown,
+  BookOpen,
+  Bookmark,
+  BookmarkCheck,
+  Bug,
+  Building2,
+  Calculator,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleCheck,
+  CircleHelp,
+  CircleMinus,
+  Clock,
+  Columns2,
+  Compass,
+  Copy,
+  FileText,
+  Flag,
+  GraduationCap,
+  HardDrive,
+  Heart,
+  History,
+  Info,
+  LifeBuoy,
+  Lightbulb,
+  ListChecks,
+  MapPin,
+  MessageCircle,
+  PanelRight,
+  Pencil,
+  Plus,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Trash2,
+  TriangleAlert,
+  UserRound,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+
+function fin(C: LucideIcon): IconType {
+  const Fin = (props: SVGProps<SVGSVGElement>) => (
+    <C strokeWidth={1.75} aria-hidden {...(props as object)} />
+  );
+  Fin.displayName = `Icone${C.displayName ?? ''}`;
+  return Fin;
+}
+
+export const I = {
+  Assistant: fin(MessageCircle),
+  Recommandations: fin(ListChecks),
+  Explorer: fin(Compass),
+  Profil: fin(UserRound),
+  Sources: fin(BookOpen),
+  Nouveau: fin(Plus),
+  Reglages: fin(Settings),
+  Aide: fin(LifeBuoy),
+  Copier: fin(Copy),
+  Enregistrer: fin(Bookmark),
+  Enregistre: fin(BookmarkCheck),
+  Comparer: fin(Columns2),
+  Signaler: fin(Flag),
+  Document: fin(FileText),
+  Calcul: fin(Calculator),
+  Recherche: fin(Search),
+  Haut: fin(ChevronUp),
+  Bas: fin(ChevronDown),
+  Supprimer: fin(Trash2),
+  Renommer: fin(Pencil),
+  Fermer: fin(X),
+  Ok: fin(Check),
+  Info: fin(Info),
+  Lieu: fin(MapPin),
+  Diplome: fin(GraduationCap),
+  Duree: fin(Clock),
+  Etablissement: fin(Building2),
+  Panneau: fin(PanelRight),
+  Attention: fin(TriangleAlert),
+  AuDessus: fin(CircleCheck),
+  EnDessous: fin(CircleMinus),
+  Question: fin(CircleHelp),
+  Idee: fin(Lightbulb),
+  Suivant: fin(ArrowRight),
+  Coeur: fin(Heart),
+  Historique: fin(History),
+  Filtres: fin(SlidersHorizontal),
+  Debug: fin(Bug),
+  Stockage: fin(HardDrive),
+  Tri: fin(ArrowUpDown),
+};
