@@ -1,0 +1,16 @@
+<section id="defis" class="alt">
+<div class="head">
+<p class="eyebrow">Défis et décisions</p>
+<h2>Chaque choix a un coût, mesuré</h2>
+</div>
+<table>
+<tr><th>défi</th><th>décision</th><th>coût accepté</th></tr>
+<tr><td>arabizi, fautes, mélange des langues</td><td>TF-IDF de caractères plutôt qu’un transformer</td><td>−6 points (non significatif) contre ×70 de latence</td></tr>
+<tr><td>chiffres faux du LLM</td><td>moteur déterministe, renvois ⟦fK⟧, contrôle de rôle</td><td>rédaction moins fluide</td></tr>
+<tr><td>confidentialité de mineurs</td><td>LLM non servi, double accord, masquage</td><td>−14 à −22 points d’intention</td></tr>
+<tr><td>langues croisées en RAG</td><td>dense seul + glossaire ; hybride abandonné</td><td>rappel de 66 % au test</td></tr>
+<tr><td>peu de données humaines</td><td>test scellé, kit humain, étiquettes</td><td>conclusions prudentes</td></tr>
+</table>
+<p class="statement">Les briques sont standard. L’apport est leur assemblage pour la darja, le moteur officiel, les garde-fous et une évaluation honnête.</p>
+<aside>Ne pas présenter TF-IDF, BGE-M3, LangGraph ou le bootstrap comme des nouveautés : ce sont des choix standard, faits pour leur coût et leur robustesse. Ce qui est propre au projet : les données et règles pour la darja et l’arabizi, le moteur de score officiel, les garde-fous (aucun nombre du LLM, abstention, double accord) et une évaluation qui dit ce qui a servi au réglage.</aside>
+</section>

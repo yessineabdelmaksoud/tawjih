@@ -209,7 +209,7 @@ reco.ndcg(["A", "X", "B", "C"], {"A": 3, "B": 0, "C": 2}) → 0.9558    (X non j
 | relire les erreurs du test pour corriger | rendrait le test optimiste ; l'écart dev / dev2 des règles (97 % → 40 % d'intention) montre l'effet |
 | annotation humaine complète dès le départ | non disponible ; remplacée par une annotation assistée par LLM, déclarée comme telle, avec relecture humaine planifiée |
 | messages de détresse réels (Reddit) | exclus par principe ; classe détresse synthétique |
-| test scellé repassé à chaque changement | interdit par le registre ; les changements de finalisation restent DEV tant qu'une passe n'est pas décidée |
+| test scellé repassé à chaque changement | interdit par le registre ; une seule passe de la NLU finalisée, décidée par le responsable (P7, 6 déc.) |
 
 ## Références au code
 
@@ -242,19 +242,21 @@ Synthèse (rapport § 7) ; le détail est dans les documents 01 à 08.
 | classique vs transformer | 62 % vs 68 % (BGE affiné), ×70 de latence | NON CONCLUANT |
 | LLM seul vs cascade | 83 % vs 78 % ; 100 % vs 37 % d'appels | DEV (dev2) ; cascade v4 TEST 78 % à l'époque |
 | NLU v5, test scellé P3 (voie rapide, une passe) | intention 61 % [56–66], question 75 % [70–79], exact 30 % [25–35] | TEST |
+| NLU finalisée, test scellé P7 (démo, une passe) | intention 60 % [55–66], exact 31 % [26–36], multi 3 %, F1 ambiguïté 0,20, détresse 11/15 · 5 fausses alertes | TEST, jeu déjà utilisé |
 | dense vs hybride | 83 % vs 59 % | DEV, hybride ÉCHEC |
-| RAG servi | 79 % dev, **66 % test** | TEST |
+| RAG servi | 79 % dev (81 % avec glossaire), **66 % test** (avant glossaire) | TEST |
 | passe unique vs graphe | 30 % vs 100 % (tâches à gabarits partagés) | TEST, portée limitée |
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement | NON CONCLUANT |
 | rédaction LLM | 0 nombre non justifié ; avec contrôle de rôle, 8/37 brouillons servis (22 refusés) | DEV, NON CONCLUANT sur la qualité |
 
-État du scellé : **une passe** (jalon P3, NLU v5 voie rapide) ; la passe P3 voie LLM n'a pas eu lieu (quota) :
-**NON TESTÉ** ; les changements de finalisation (NLU, détresse) n'ont pas été repassés. Données
+État du scellé : **deux passes** (P3, NLU v5 voie rapide ; P7, NLU finalisée de la démo, provenance consignée avant
+la passe dans `resultats/test-final/finalisation-provenance.json`) ; la passe P3 voie LLM n'a pas eu lieu (quota) :
+**NON TESTÉ**. Données
 d'entraînement : 1 957 messages (dont classes rares synthétiques).
 
 ## Limites
 
-- **Le test scellé est assisté par LLM** et a déjà servi une fois : une évaluation finale indépendante demande un
+- **Le test scellé est assisté par LLM** et a déjà servi deux fois : une évaluation finale indépendante demande un
   nouveau jeu annoté par des humains, jamais vu par l'équipe (rapport § 8).
 - Les désaccords d'annotation du scellé attendent une relecture humaine ; dev v2 n'a jamais été relu.
 - Banc d'agent : dev et test partagent les gabarits ; le 100 % ne mesure pas la généralisation.

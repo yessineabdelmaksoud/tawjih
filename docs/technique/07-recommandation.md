@@ -208,8 +208,8 @@ Chiffres des 50 profils de test (TEST, jugements assistés par LLM) :
 ## Résultats expérimentaux
 
 Sources : `tawjih-eval/resultats/p4/rapport.md`, `docs/rapport-experiences.md` § 5, `tawjih-eval/README.md` (P4).
-50 profils de test, pool des top-10 de 5 systèmes, 2 824 jugements de pertinence **assistés par LLM**, NDCG@10
-condensé.
+50 profils de test, pool des top-10 de 5 systèmes, 1 772 jugements de pertinence **assistés par LLM** sur ces 50 profils
+(2 824 sur les 80 profils, réglage compris), NDCG@10 condensé.
 
 | système | NDCG@10 | IC 95 % | violations (top-10) | étiquette |
 |---|---|---|---|---|

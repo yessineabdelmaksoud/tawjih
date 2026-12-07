@@ -395,8 +395,14 @@ NLU v5, dev v2 (160 cas, annotation assistée par LLM, jamais relue par un humai
 | p95 | 7 ms | 23 ms | 9 ms | 3,9 s |
 
 Test scellé, jalon P3, v5 voie rapide **avant la finalisation** — TEST, une passe : intention 61 % [56–66], question
-75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; cas v2 : ensemble d'intentions 50 %, références 97 % ; p95 36 ms.
-Voie LLM sur le scellé : NON TESTÉ (quota épuisé). Les gains du 6 décembre n'ont pas été mesurés sur le scellé.
+75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; cas v2 : ensemble d'intentions 50 %, références sans erreur 97 % (sur tous les cas ; références **résolues** 33 % sur les 18 cas qui en contiennent) ; p95 36 ms.
+Voie LLM sur le scellé : NON TESTÉ (quota épuisé).
+
+**Test scellé, 2ᵉ usage, une passe (6 déc., jalon P7, NLU de la démo)** — jeu déjà utilisé, donc pas une
+mesure indépendante neuve : intention 60 % [55–66], exact 31 % [26–36], notes 89 → 94 % (+4,8 pts [+2,5 ; +7,3]) ;
+cas à ≥ 2 intentions 3 % (inchangé ; 80 % sur dev v2), références résolues 33 % (inchangé ; 94 % sur dev v2),
+F1 ambiguïté 0,34 → 0,20 (29 fausses demandes de précision) ; p95 14 ms. **Les gains de contexte du 6 décembre ne se
+généralisent pas** ; seule l'extraction progresse. Détail : rapport d'expériences, annexe C.
 
 Garde-fou contre le surapprentissage : 24 phrases nouvelles écrites hors du dev ; à la première exécution, 3 des 5
 phrases d'ambiguïté ont échoué, puis les règles ont été généralisées (F1 dev v2 0,68 → 0,76, DEV).

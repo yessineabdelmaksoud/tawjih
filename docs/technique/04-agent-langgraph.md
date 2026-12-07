@@ -104,7 +104,7 @@ de `calculer_score` s'il a réussi. `comparer` prend les codes cités, ou une fi
 `chercher_documents` reçoit seulement la partie documentaire du message (`question_documents`), pour que la demande
 de calcul ne brouille pas la recherche.
 
-### Les 8 outils typés (`outils.py`)
+### Les outils typés (`outils.py`) : 8 déclarés, 7 utilisés
 
 | outil | entrée Pydantic | sortie (`Sortie`) | erreurs rendues |
 |---|---|---|---|
@@ -117,17 +117,21 @@ de calcul ne brouille pas la recherche.
 | `comparer` | `EntreeComparer` (codes ≥ 2) | lignes T + seuils | `moins_de_deux_filieres` |
 | `mettre_a_jour_profil` | `EntreeProfil` (eleve_id, faits) | clés écrites | `eleve_inconnu` |
 
+`mettre_a_jour_profil` est déclaré mais **jamais planifié ni appelé** : le profil est écrit par le service de chat
+(`faits.enregistrer` pour les messages, `faits.choisir` pour les cartes et la page profil). Le graphe utilise donc 7 outils.
+
 `Sortie = {ok, erreur, faits, donnees}`. Les `faits` sont des phrases courtes vérifiables (« T(34701) = 166.00 »)
 qui forment le dossier de faits de la rédaction. `appeler(nom, entree)` valide l'entrée (`model_validate`), valide
 les notes contre la section (`valider_notes`), et **rend** toute erreur sous forme de `Sortie(ok=False)` : aucune
 exception ne casse le graphe.
 
-### Vérification et replanification unique (`verifier`)
+### Vérification sans replanification (`verifier`)
 
 `verifier` regarde si `chercher_filieres` a rendu plus d'une filière alors qu'un calcul ou des seuils attendaient
 une filière : il ajoute alors la question `filiere`. Il marque `replanifie = True`. Il n'y a **pas** de boucle :
 l'arête `verifier → rediger` est directe ; la « replanification » consiste à retirer l'étape et à noter la question,
-une seule fois.
+une seule fois. Le champ `replanifie` est écrit mais jamais relu. La docstring de `graphe.py` parle encore d'« une
+replanification au plus » : elle ne correspond pas aux arêtes (code gelé, docstring non corrigée).
 
 Repli supplémentaire dans `executer` : si `comparer` échoue (une filière inconnue) et qu'un score était demandé, le
 score des filières reconnues est calculé (au plus deux).
@@ -259,7 +263,8 @@ seule, `info_filiere` retiré), `preuve_insuffisante`, texte : « Le guide d'ori
   fournisseur (la voie LLM est coupée pour de vrais élèves, voir 08). La borne `MAX_ETAPES = 6` protège contre
   l'emballement ; les plans observés font au plus 3 étapes (rapport § 4).
 - **Pydantic en entrée et en sortie** : une entrée invalide devient une erreur rendue, jamais une exception.
-- **Une seule replanification sans boucle** : borne le coût et rend le comportement prévisible.
+- **Pas de boucle de replanification** : un seul motif (filière ambiguë) ajoute une question ; cela borne le coût
+  et rend le comportement prévisible.
 
 ## Alternatives envisagées
 
@@ -311,7 +316,7 @@ ne sont pas une mesure.
   `\bdates?\b`). D'autres déclenchements inutiles de la recherche documentaire restent possibles.
 - La troncature à `MAX_ETAPES` peut en théorie retirer `chercher_documents` (dernière étape) sans phrase de
   couverture, car aucune intention ne lui est associée dans `couverture` ; non observé (plans de 3 étapes au plus).
-- La replanification ne traite qu'un motif (filière ambiguë) ; une section manquante produit une carte, pas un
+- La vérification ne traite qu'un motif (filière ambiguë) ; une section manquante produit une carte, pas un
   nouveau plan.
 - Appelé directement, `executer_agent("ena sc exp")` rend « Ma fhemtekch mli7 » ; l'accusé de profil est ajouté par
   `chat.service.tour` (`_accuse_profil`), pas par le graphe.

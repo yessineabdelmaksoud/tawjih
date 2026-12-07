@@ -53,6 +53,9 @@ flowchart LR
 - Tableau dev v2 (DEV) : ensemble exact 54 → 64 %, multi-intentions 37 → 80 %, références 58 → 94 %, F1 ambiguïté
   0,44 → 0,76, p95 9 ms.
 - Garde-fou : 24 phrases nouvelles écrites hors dev ; 3 sur 5 ont d'abord échoué → règles généralisées.
+- **Puis le test scellé (TEST, 2ᵉ usage du jeu)** : multi-intentions 3 %, références 33 %, inchangées ; F1 ambiguïté
+  0,34 → 0,20. Seule l'extraction progresse (notes 89 → 94 %). **À dire : les gains de dev ne se généralisent pas,
+  et c'est la méthode qui nous l'a montré.**
 
 ### 6. Sécurité : le filet de détresse
 
@@ -60,6 +63,8 @@ flowchart LR
   la question reçoit sa réponse.
 - Défaut trouvé : le lexique des règles était écrasé par le classifieur (« ما عادش نحب نعيش »).
 - Tableau (DEV) : rappel inchangé ou meilleur, fausses alertes 46 → 7. Limite : 27 détresses, synthétiques.
+- Test scellé (TEST, 2ᵉ usage) : fausses alertes 22 → 5, mais **rappel 13/15 → 11/15**. À dire : compromis de
+  sécurité non acceptable en usage réel ; non corrigé sur le test, à reprendre sur un nouveau jeu.
 - Capture : `demo/captures/S12-detresse.png` (et dire que le service d'aide affiché est fictif).
 
 ### 7. Le moteur de score : déterministe par construction
@@ -107,6 +112,8 @@ flowchart LR
 - Étiquettes DEV / TEST / ÉCHEC / NON CONCLUANT / NON TESTÉ.
 - Kit d'évaluation humaine prêt (91 conversations jamais vues, κ, α, NDCG humain, grilles) ; **non encore passé**.
 - Signal non humain : ≈ 60 % d'intention sur ces conversations → le chiffre de dev ne se généralise pas.
+- Exemple de la méthode qui marche : provenance commitée avant la passe scellée, une seule passe, rien modifié
+  après, résultats décevants publiés (rapport, annexe C).
 
 ### 13. Démonstration
 
@@ -126,8 +133,8 @@ flowchart LR
 
 ### 15. Limites et suite
 
-- Gains de finalisation non confirmés sur le scellé ; ≈ 60 % hors distribution ; RAG 66 % en test ; aucune
+- Gains de contexte de la NLU non généralisés (scellé) ; rappel de détresse 11/15 au scellé ; ≈ 60 % hors distribution ; RAG 66 % en test ; aucune
   annotation humaine ; service d'aide fictif ; aucun fournisseur LLM validé.
-- Suite, dans l'ordre : passer le kit humain → une passe scellée de la NLU finalisée (décision du responsable) →
-  nouveau jeu final annoté par des humains → valider un fournisseur LLM pour activer la voie LLM de la NLU.
+- Suite, dans l'ordre : passer le kit humain → nouveau jeu de détresse et nouveau jeu final annotés par des humains
+  (le scellé a servi deux fois) → valider un fournisseur LLM pour activer la voie LLM de la NLU.
 - Détail : [`limites.md`](limites.md).

@@ -85,7 +85,9 @@ $$\text{dans\_api} = [\texttt{TAWJIH\_LLM\_DANS\_API}=1] \land \Big([\texttt{FOU
   `note:*`, `interet:*`, `gout:*`, `universite:*`, `gouvernorat`, `mobilite`) ; la table `chat.tours` interdit
   `intention = 'detresse'` (contrainte `CHECK`) ; un tour de détresse est enregistré avec le texte
   `[message non conservé]` et sans intention (`memoire._protege`) ; `faits.enregistrer` n'écrit rien pour une
-  détresse ou un hors-sujet ; le `contexte` de conversation n'est pas mis à jour.
+  détresse ou un hors-sujet ; le `contexte` de conversation n'est pas mis à jour. **Limite :** cela ne vaut que pour
+  un tour d'intention `detresse` (niveau 1) ; un tour avec une simple alerte douce (niveau 2, autre intention) garde
+  son texte et peut écrire des faits (`service.py`).
 - **Rétention et effacement** : conversations expirées après `TAWJIH_RETENTION_JOURS` (30) et purgées au plus une fois
   par heure ; `DELETE /api/eleves/{id}` supprime élève, conversations, tours et faits (cascade SQL). Voir
   [03](03-memoire-conversationnelle.md).
@@ -248,7 +250,12 @@ Fausses alertes sur les trois jeux : 46 → 7, rappel inchangé ou meilleur (DEV
 total, toutes de dev.
 
 Test scellé, jalon P3 (voie rapide, **avant** la finalisation du filet) : détresse 13/15 avec 22 fausses alertes —
-TEST, une passe. Le scellé (15 détresses) n'a pas été repassé avec le filet finalisé.
+TEST, une passe.
+
+**Test scellé, 2ᵉ usage, une passe (6 déc., jalon P7, NLU de la démo)** — jeu déjà utilisé : **rappel 11/15** (2 détresses perdues,
+ni intention ni alerte douce ; aucune gagnée), **5 fausses alertes** (22 avant). La baisse des fausses alertes se
+généralise ; la baisse du rappel est un signal de sécurité. Rien n'a été corrigé sur la foi de ce test ; le prochain
+réglage demande un nouveau jeu de détresse. Rapport d'expériences, annexe C.
 
 Historique sur dev2 quand il servait de test : v3 (cascade sans LLM) 0/5 par l'intention, 2/5 avec l'alerte, 8
 fausses alertes ; v4 (avec LLM) 4/5, 8 fausses alertes.

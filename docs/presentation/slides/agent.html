@@ -1,0 +1,19 @@
+<section id="agent">
+<div class="head">
+<p class="eyebrow">Agent LangGraph</p>
+<h2>Planifier, appeler des outils typés, vérifier</h2>
+</div>
+<div class="cols">
+<div class="col">
+<p>Chaque outil rend un statut : <span class="mono">ok</span>, <span class="mono">section_manquante</span>, <span class="mono">notes_manquantes</span>, <span class="mono">moins_de_deux_filieres</span>… Un échec partiel est expliqué, jamais avalé.</p>
+<div class="row stagger">
+<div><p class="big">30 %</p><p class="bigcap">tâches composées réussies<br>en une passe</p></div>
+<div><p class="big" style="color:#A9471B">100 %</p><p class="bigcap">avec le graphe<br>+70 pts [55 ; 82,5]</p></div>
+</div>
+<p><span class="tag test">TEST</span> <span class="tag">PORTÉE LIMITÉE</span></p>
+<p class="note">40 tâches synthétiques ; dev et test partagent les gabarits de phrases. Cela mesure la mécanique du graphe, pas la généralisation. Les 129 demandes simples passent sans planificateur.</p>
+</div>
+<img class="shot sm" src="/_blob/f42f738cc7ff007c7e274cdaf93b82d0" alt="Capture de la démonstration : comparaison de deux filières à Monastir avec le score T de chacune">
+</div>
+<aside>Exemple : « pharmacie wala dentaire fi Monastir ? a7sebli score fi zouz ». Le graphe planifie une comparaison et deux calculs de score, les exécute, vérifie, puis rédige. Le 100 % doit être présenté avec sa limite : les tâches de test réutilisent les gabarits de phrases du dev, donc ce chiffre mesure la mécanique, pas la compréhension de formulations nouvelles.</aside>
+</section>

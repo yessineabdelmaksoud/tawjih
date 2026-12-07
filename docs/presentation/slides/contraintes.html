@@ -1,0 +1,30 @@
+<section id="contraintes">
+<div class="head">
+<p class="eyebrow">Contraintes</p>
+<h2>Trois contraintes ont décidé de l’architecture</h2>
+</div>
+<div class="row" style="flex:1">
+<div class="card">
+<p class="eyebrow">Risque</p>
+<h3>Un score ou un seuil faux peut orienter un élève de travers</h3>
+<x-icon name="ArrowDown" style="width:40px;height:40px;color:#A9471B"></x-icon>
+<h3>Aucun nombre n’est généré par le LLM</h3>
+<p class="txt">Le score T vient d’un moteur déterministe ; le texte renvoie aux faits calculés par des repères vérifiés.</p>
+</div>
+<div class="card">
+<p class="eyebrow">Données personnelles</p>
+<h3>Des mineurs, des notes, des prénoms</h3>
+<x-icon name="ArrowDown" style="width:40px;height:40px;color:#A9471B"></x-icon>
+<h3>Le LLM n’est pas servi aux élèves</h3>
+<p class="txt">Double accord pour l’activer, profils fictifs seulement ; masquage des nombres, noms, téléphones et e-mails avant tout appel.</p>
+</div>
+<div class="card">
+<p class="eyebrow">Évaluation</p>
+<h3>Peu de données annotées, aucune humaine</h3>
+<x-icon name="ArrowDown" style="width:40px;height:40px;color:#A9471B"></x-icon>
+<h3>Une méthode stricte et étiquetée</h3>
+<p class="txt">Jeux de réglage séparés, test scellé par empreinte, kit d’évaluation humaine ; chaque chiffre dit DEV ou TEST.</p>
+</div>
+</div>
+<aside>Ces trois contraintes expliquent presque tous les choix techniques qui suivent. Insister sur la première : en orientation, une erreur de chiffre a un coût réel, donc les chiffres sont calculés par du code et le LLM n’en écrit aucun. La deuxième explique pourquoi la démonstration tourne sans LLM externe. La troisième explique pourquoi je présente des résultats décevants à la fin : la méthode est faite pour les voir.</aside>
+</section>

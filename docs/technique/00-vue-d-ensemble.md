@@ -74,7 +74,7 @@ flowchart LR
         FA["chat/faits.py : journal de faits"]
         NLU["nlu/v5.py : NLU contextuelle"]
         G["agent/graphe.py : graphe LangGraph"]
-        OUT["agent/outils.py : 8 outils typés"]
+        OUT["agent/outils.py : 8 outils déclarés, 7 utilisés"]
         MOT["moteur : FG, T, seuils"]
         RAG["rag : chercher_documents"]
         RECO["reco/moteur.py"]
@@ -134,7 +134,7 @@ sequenceDiagram
             G->>G: planifier
             G->>O: executer : appels typés
             O-->>G: Sortie ok, faits, donnees
-            G->>G: verifier : une replanification au plus
+            G->>G: verifier : question filière si ambiguë (pas de boucle)
         end
         G->>G: rediger puis valider
         G-->>S: reponse en blocs typés
@@ -275,18 +275,19 @@ Repris du [rapport d'expériences](../rapport-experiences.md) § 7, étiquettes 
 | LLM seul vs cascade | 83 % vs 78 % ; 100 % vs 37 % d'appels | DEV (dev2) ; cascade v4 TEST 78 % à l'époque |
 | NLU v5 multi-intentions | ensemble exact 46 → 64 % (rapide), 76 % (LLM) | DEV |
 | filet de détresse | fausses alertes 46 → 7, rappel inchangé ou meilleur | DEV |
-| RAG servi | 79 % dev, 66 % test | TEST |
+| RAG servi | 79 % dev (81 % avec glossaire), 66 % test (avant glossaire) | TEST |
 | passe unique vs graphe | 30 % vs 100 % (tâches à gabarits partagés) | TEST, portée limitée |
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement seul | NON CONCLUANT |
 
 Configuration servie : NLU v5 voie rapide (sans LLM), rédaction par gabarit. Ces chiffres ne sont **pas** une
-précision généralisable : les jeux de dev ont servi au réglage, le test scellé n'a été passé qu'une fois (jalon P3,
-avant la finalisation), et une partie des annotations est assistée par LLM.
+précision généralisable : les jeux de dev ont servi au réglage, le test scellé a été passé deux fois (P3 avant la finalisation, P7 sur la
+NLU de la démo, rapport annexe C), et les annotations sont assistées par LLM.
 
 ## Limites
 
-- Le test scellé n'a pas été repassé après les changements de finalisation (NLU, détresse) : les gains récents sont
-  DEV.
+- Les gains de finalisation de la NLU (multi-intentions, références, ambiguïté) **ne se généralisent pas** au test
+  scellé (rapport annexe C) ; le filet de détresse y perd 2 détresses sur 15 (13 → 11) tout en passant de 22 à 5
+  fausses alertes.
 - La voie LLM (meilleure sur tous les jeux) est coupée en production tant que le fournisseur n'est pas validé.
 - Le service d'aide affiché par la carte de soutien est un **exemple fictif**.
 - Le catalogue n'a que des intitulés arabes ; le bonus géographique « établissement le plus proche » rend

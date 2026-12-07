@@ -1,0 +1,25 @@
+<section id="nlu-cascade" class="footed">
+<div class="head">
+<p class="eyebrow">NLU · intention</p>
+<h2>Une cascade classique, comparée à ses concurrents</h2>
+</div>
+<div class="cols">
+<div class="col" style="flex:0 0 560px">
+<p>Règles d’extraction (section 99 %, codes 100 %), puis TF-IDF de caractères 2–5 et de mots 1–2, puis régression logistique ; le LLM seulement en cas de doute.</p>
+<p>Les n-grammes de caractères tiennent l’arabizi, les fautes et le mélange des langues, pour quelques millisecondes.</p>
+</div>
+<div class="col">
+<table>
+<tr><th>intention, 149 vraies questions (dev2)</th><th class="n">justes</th><th>coût / statut</th></tr>
+<tr><td>règles seules</td><td class="n">40 %</td><td>—</td></tr>
+<tr><td>TF-IDF + régression logistique</td><td class="n">62 %</td><td>quelques ms</td></tr>
+<tr><td>BGE-M3 affiné</td><td class="n">68 %</td><td>×70 de latence · <span class="tag">NON CONCLUANT</span></td></tr>
+<tr><td>LLM seul</td><td class="n">83 %</td><td>un appel par message</td></tr>
+<tr><td>cascade v4</td><td class="n">78 %</td><td>37 % d’appels LLM</td></tr>
+</table>
+<p class="statement" style="font-size:32px">Les règles : 97 % sur le dev qu’elles ont lu, 40 % sur de vraies questions. Le surapprentissage se mesure.</p>
+</div>
+</div>
+<p class="foot"><span class="tag">DEV</span>  dev2 a servi de test aux versions v1 à v4, puis au réglage · rapport d’expériences § 1</p>
+<aside>Le point méthodologique : les règles écrites en lisant le dev y font 97 %, mais 40 % sur de vraies questions. Le transformer affiné gagne 6 points, mais l’écart n’est pas significatif et coûte 70 fois la latence : je garde le classique. Le LLM seul est le meilleur, mais il n’est pas servi aux élèves pour des raisons de confidentialité.</aside>
+</section>

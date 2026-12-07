@@ -1,0 +1,21 @@
+<section id="rag" class="alt">
+<div class="head">
+<p class="eyebrow">Recherche documentaire (RAG)</p>
+<h2>Citer le guide officiel, ou s’abstenir</h2>
+</div>
+<div class="cols" style="gap:48px">
+<div class="col">
+<table>
+<tr><th>rappel@5, 115 questions <span class="tag">DEV</span></th><th class="n">rappel</th><th class="n">latence</th></tr>
+<tr><td>dense BGE-M3</td><td class="n">83 %</td><td class="n">—</td></tr>
+<tr><td>hybride RRF <span class="tag echec">ÉCHEC</span></td><td class="n">59 %</td><td class="n">—</td></tr>
+<tr><td>reclasseur toujours</td><td class="n">90 %</td><td class="n">9,9 s</td></tr>
+<tr class="hl"><td>reclasseur conditionnel (servi)</td><td class="n">82 %</td><td class="n">3,1 s</td></tr>
+</table>
+<p><span class="tag test">TEST</span> une passe, 75 questions : <b>66 %</b> de rappel (cible 90 % : <span class="tag echec">ÉCHEC</span>), 168/168 citations exactes, 73 % d’abstentions correctes.</p>
+<p class="note">Glossaire du domaine (« bonus géographique » → التنفيل الجغرافي) : 79,2 → 81,2 % sur dev, non testé.</p>
+</div>
+<img class="shot" style="width:720px;height:477px" src="/_blob/2eabfce45fbed452e29bcee20ee09d3d" alt="Capture de la démonstration : réponse sur le bonus géographique avec extraits cités du guide 2026 et numéros de page">
+</div>
+<aside>La recherche hybride échoue parce que les questions et le guide ne sont pas dans la même langue : le BM25 ne voit pas que « bonus geographique » et التنفيل الجغرافي sont la même chose. Le reclasseur gagne 7 points mais coûte 10 secondes : il n’est appelé que quand le score dense hésite. Sur le test, 66 % : la cible est manquée, mais chaque citation affichée est une sous-chaîne exacte de la page citée, et le système s’abstient quand la preuve manque.</aside>
+</section>

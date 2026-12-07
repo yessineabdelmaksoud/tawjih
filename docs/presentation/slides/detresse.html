@@ -1,0 +1,26 @@
+<section id="detresse" style="gap:24px">
+<div class="head">
+<p class="eyebrow">Sécurité</p>
+<h2>Le filet de détresse passe avant tout le reste</h2>
+</div>
+<div class="cols">
+<div class="col" style="gap:16px">
+<div class="card" style="padding:24px 32px">
+<h3>Niveau 1 · idées noires explicites</h3>
+<p class="txt">Intention détresse, aucun outil : texte d’urgence (adulte de confiance, SAMU 190) et carte de soutien.</p>
+</div>
+<div class="card" style="padding:24px 32px">
+<h3>Niveau 2 · émotion ou probabilité</h3>
+<p class="txt">Alerte douce : la question d’orientation reçoit sa réponse, avec la carte de soutien.</p>
+</div>
+<table>
+<tr><th></th><th class="n">rappel</th><th class="n">fausses alertes</th></tr>
+<tr><td>dev, 3 jeux <span class="tag">DEV</span></td><td class="n">inchangé ou meilleur</td><td class="n">46 → 7</td></tr>
+<tr class="hl"><td>test scellé <span class="tag test">TEST</span></td><td class="n">13/15 → 11/15</td><td class="n">22 → 5</td></tr>
+</table>
+</div>
+<img class="shot sm" src="/_blob/b5f7ee21deab9ce48383c480f76e5b25" alt="Capture de la démonstration : réponse à un message de détresse, avec texte d’urgence et carte de soutien">
+</div>
+<p class="note">Deux détresses perdues au test : à reprendre sur un nouveau jeu avant tout usage réel. Service d’aide affiché fictif.</p>
+<aside>Défaut trouvé en finalisation : le lexique de détresse des règles était écrasé par le classifieur, par exemple pour « ما عادش نحب نعيش ». Le nouveau filet a deux niveaux. Sur dev, les fausses alertes passent de 46 à 7 sans perte de rappel. Sur le test scellé, les fausses alertes baissent aussi, de 22 à 5, mais deux détresses sur 15 ne sont plus détectées. Le dire clairement : c’est la limite de sécurité principale du projet. Préciser enfin que le service d’écoute affiché est fictif et qu’il faut un service réel vérifié avant toute mise en ligne.</aside>
+</section>

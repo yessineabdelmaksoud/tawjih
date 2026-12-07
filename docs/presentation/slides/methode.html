@@ -1,0 +1,31 @@
+<section id="methode">
+<div class="head">
+<p class="eyebrow">Méthode d’évaluation</p>
+<h2>Séparer ce qui a servi au réglage de ce qui ne l’a pas fait</h2>
+</div>
+<div class="cols">
+<div class="col" style="flex:1.4">
+<table>
+<tr><th>jeu</th><th>rôle</th><th>à savoir</th></tr>
+<tr><td>dev · 262 cas</td><td>réglage</td><td>contaminé : les règles l’ont lu</td></tr>
+<tr><td>dev2 · 149 vraies questions</td><td>réglage</td><td>a servi de test jusqu’à la v4</td></tr>
+<tr><td>dev v2 · 160 cas</td><td>réglage v5</td><td>multi-intentions, références</td></tr>
+<tr class="hl"><td>test scellé · 354 cas</td><td>mesure</td><td>sha256, registre ; 2 passes</td></tr>
+<tr><td>kit humain · 91 conversations</td><td>mesure</td><td>jamais vues ; prêt, pas encore passé</td></tr>
+</table>
+<p class="note">Bootstrap à 95 %, apparié quand deux systèmes passent sur les mêmes cas. Toutes les annotations actuelles sont assistées par LLM, et dites comme telles.</p>
+</div>
+<div class="col">
+<div class="row" style="flex-wrap:wrap;gap:12px"><span class="tag">DEV</span><span class="tag test">TEST</span><span class="tag echec">ÉCHEC</span><span class="tag">NON CONCLUANT</span><span class="tag">NON TESTÉ</span></div>
+<div class="card">
+<h3>La passe scellée de la NLU finalisée</h3>
+<p class="txt">Provenance (commits, modèles, empreinte du jeu) commitée avant la passe. Une seule passe. Rien modifié après. Résultats publiés, même décevants.</p>
+</div>
+<div class="card">
+<h3>Signal non humain</h3>
+<p class="txt">Sur les 91 conversations du kit, environ 60 % d’intentions justes contre 92 % sur dev.</p>
+</div>
+</div>
+</div>
+<aside>C’est ici que se trouve l’apport méthodologique, plus que dans les algorithmes. Chaque chiffre de la présentation porte une étiquette. Le test scellé vit hors du dépôt, son empreinte est vérifiée et chaque passe est inscrite au registre. Il a servi deux fois : à P3 puis pour la NLU de la démonstration, ce qui en fait une mesure moins forte qu’un test neuf. La prochaine étape est le kit humain.</aside>
+</section>

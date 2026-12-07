@@ -25,7 +25,7 @@ mêmes cas.
 | `dev` | 262 cas | 200 synthétiques + 62 Reddit réécrits | réglage | les règles ont été écrites en le lisant : **contaminé** |
 | `dev2` | 149 cas | vraies questions Reddit 2026, réécrites et anonymisées par 3 annotateurs LLM | réglage | a servi de **test** pour les NLU v1 à v4 (deux passes), puis est devenu un jeu de dev |
 | `dev v2` | 160 cas | schéma v2 (multi-intentions, références, ambiguïté), annotation assistée par LLM | réglage de la v5 | jamais relu par un humain |
-| test final scellé | 354 cas | annotation double assistée par LLM, empreinte sha256, registre des passes | mesure | **une passe** (jalon P3, NLU v5 voie rapide) ; désaccords d'annotation en attente de relecture humaine |
+| test final scellé | 354 cas | annotation double assistée par LLM, empreinte sha256, registre des passes | mesure | **deux passes** : P3 (NLU v5 voie rapide, 5 déc.) et P7 (NLU finalisée de la démo, 6 déc., annexe C) ; désaccords d'annotation en attente de relecture humaine |
 | tâches agent | 40 dev + 40 test | générées par gabarits (graines 2026 et 7) | réglage / mesure | dev et test **partagent les gabarits de phrases** |
 | profils reco | 30 réglage + 50 test | synthétiques | réglage / mesure | 2 824 jugements de pertinence **assistés par LLM** |
 | questions RAG | 115 dev + 75 test | écrites sur le guide | réglage / mesure | test passé une fois (jalon P6) |
@@ -101,12 +101,12 @@ présent dans plusieurs villes ; seconde demande (seuil, débouchés, inscriptio
 **Garde-fou contre le surapprentissage.** 24 phrases nouvelles, écrites hors du dev, testent ces règles
 (`tests/test_nlu_contexte.py`). À la première exécution, **3 des 5 phrases d'ambiguïté ont échoué** : les règles ne
 généralisaient pas (« 3andi 12 », « bac sciences », « date limite »). Elles ont été corrigées de façon générale, puis
-le dev v2 remesuré (F1 0,68 → 0,76). Ces chiffres restent **DEV** : la passe sur le test scellé de ce nouveau système
-n'a **pas** été faite (voir § 8).
+le dev v2 remesuré (F1 0,68 → 0,76). Ces chiffres sont **DEV**. **La passe unique sur le test scellé (annexe C) montre
+qu'ils ne se généralisent pas** : demandes multiples et références inchangées, ambiguïté en recul.
 
 **Test scellé, jalon P3, v5 voie rapide (avant la finalisation)** — **TEST**, une passe : intention 61 % [56–66],
-question 75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; sur les cas v2 : ensemble d'intentions 50 %, références
-97 %, ambiguïté 95 % (exactitude du drapeau, pas F1) ; détresse 13/15, 22 fausses alertes. La passe P3 de la voie LLM
+question 75 % [70–79], exact 30 % [25–35], macro-F1 0,43 ; sur les cas v2 : ensemble d'intentions 50 %, références sans erreur 97 %
+(sur tous les cas ; références **résolues** 33 % sur les 18 cas qui en contiennent), ambiguïté 95 % (exactitude du drapeau, pas F1) ; détresse 13/15, 22 fausses alertes. La passe P3 de la voie LLM
 n'a pas eu lieu (quota épuisé) : **NON TESTÉ**.
 
 ### 1.5 Deux défauts trouvés en finalisation (corrigés, testés)
@@ -136,7 +136,9 @@ classifieur. Nouveau filet (`nlu/cascade.py`) :
    probabilité forte ni indice d'émotion.
 
 Le rappel ne baisse sur aucun jeu ; les fausses alertes passent de 46 à 7 sur les trois jeux. Avertissement : 27
-détresses au total, toutes de dev ; le test scellé (15 détresses) n'a pas été repassé. Les messages d'idées noires
+détresses au total, toutes de dev. **Test scellé, une passe (annexe C) : fausses alertes 22 → 5, mais rappel 13/15 →
+11/15** (deux détresses perdues, aucune gagnée) : la baisse de fausses alertes se généralise, la baisse de rappel est
+un signal de sécurité à traiter avant tout usage réel. Les messages d'idées noires
 explicites reçoivent un texte dédié (adulte de confiance, SAMU 190) ; la carte d'aide reste un **exemple fictif**
 tant qu'un service réel n'est pas identifié.
 
@@ -165,8 +167,10 @@ questions), réglé sous contrainte (abstention correcte ≥ 80 %, reclassement 
 
 | servi (seuils réglés) | rappel@5 | abstention correcte | citations valides | étiquette |
 |---|---|---|---|---|
-| dev, de bout en bout (115) | 79 % | 86 % | 264/264 | DEV |
+| dev, de bout en bout (115) | 79 %¹ | 86 % | 264/264 | DEV |
 | **test (75), une passe au jalon P6** | **66 %** | **73 %** (11 questions) | **168/168** | **TEST** |
+
+¹ Mesure faite avant le glossaire. Elle n'existe plus en fichier : `tawjih-eval/resultats/p5/mesure-dev.json` contient désormais la mesure avec glossaire (81,2 %, citations 273/273). Le test a été mesuré lui aussi avant le glossaire : la comparaison 79 % / 66 % se fait donc à chaîne égale.
 
 Chute de 13 points dev → test : des seuils réglés sur 101 questions généralisent mal. Cible de 90 % : **ÉCHEC**.
 
@@ -237,8 +241,8 @@ déterministe. Ce sont des démonstrations écrites par l'équipe, pas une mesur
 
 ## 5. Recommandation
 
-50 profils de test, pool des top-10 de 5 systèmes, 2 824 jugements de pertinence **assistés par LLM**, NDCG@10
-condensé (Sakai) pour le biais de pool (`resultats/p4/rapport.md`).
+50 profils de test, pool des top-10 de 5 systèmes, 1 772 jugements de pertinence **assistés par LLM** sur ces 50 profils
+(2 824 sur les 80 profils, réglage compris), NDCG@10 condensé (Sakai) pour le biais de pool (`resultats/p4/rapport.md`).
 
 | système | NDCG@10 | IC 95 % | violations de contraintes | étiquette |
 |---|---|---|---|---|
@@ -290,10 +294,12 @@ par défaut** ; la clarté des deux est à juger par des humains (kit, étude C)
 | LLM seul vs cascade | 83 % vs 78 % ; 100 % vs 37 % d'appels | DEV (dev2) ; cascade v4 TEST 78 % à l'époque |
 | NLU multi-intentions v5 | ensemble exact 46 → 64 % (rapide), 76 % (LLM) | DEV |
 | références / ambiguïté | 58 → 94 % ; F1 0,44 → 0,76 | DEV |
+| NLU finalisée, test scellé (2ᵉ usage) | intention 61 → 60 % ; multi 3 → 3 % ; références 33 → 33 % ; F1 ambiguïté 0,34 → 0,20 | TEST (jeu déjà utilisé) : gains de dev ÉCHEC |
 | filet de détresse | fausses alertes 46 → 7, rappel inchangé ou meilleur | DEV |
+| filet de détresse, test scellé | fausses alertes 22 → 5 ; rappel 13/15 → 11/15 | TEST (jeu déjà utilisé) |
 | dense vs hybride | 83 % vs 59 % | DEV, hybride ÉCHEC |
 | avec vs sans reclasseur | 90 % vs 83 % (×10 latence) ; conditionnel servi | DEV |
-| RAG servi | 79 % dev, **66 % test** | TEST |
+| RAG servi | 79 % dev (81 % avec glossaire), **66 % test** (avant glossaire) | TEST |
 | glossaire | 79,2 → 81,2 % | DEV, NON TESTÉ en test |
 | passe unique vs graphe | 30 % vs 100 % (tâches à gabarits partagés) | TEST, portée limitée |
 | recommandation | +0,043 [−0,005 ; +0,096] sur l'alignement | NON CONCLUANT |
@@ -301,9 +307,9 @@ par défaut** ; la clarté des deux est à juger par des humains (kit, étude C)
 
 ## 8. Ce qui manque pour une conclusion indépendante
 
-1. **Test scellé des changements de finalisation** (NLU, détresse) : non passé. Une passe unique, inscrite au
-   registre, dira si les gains de dev se généralisent ; la décision appartient au responsable du projet (le scellé a
-   déjà servi une fois).
+1. **Test scellé des changements de finalisation** : fait une fois le 6 décembre (annexe C). Les gains de dev ne se
+   généralisent pas, sauf l'extraction et les fausses alertes. Ce scellé a maintenant servi deux fois : il ne peut plus
+   départager d'autres versions.
 2. **Relecture humaine** : annotations NLU (dev v2, désaccords du scellé), pertinence des recommandations, qualité des
    réponses. Le kit `tawjih-eval/humain/kit-evaluation/` est prêt à l'emploi.
 3. **Un nouveau jeu final** annoté par des humains, jamais vu par l'équipe : le scellé actuel est assisté par LLM.
@@ -385,3 +391,60 @@ mesure de référence ; c'est un signal :
 **Décision : aucun de ces défauts n'est corrigé avant la passation humaine.** Corriger le système sur les cas du kit
 les ferait entrer dans le développement et le kit cesserait d'être une évaluation indépendante. Ils sont listés ici
 pour que les juges et le jury sachent à quoi s'attendre ; les mesures humaines diront leur ampleur réelle.
+
+## Annexe C — passe scellée de la NLU finalisée (6 décembre) — TEST sur un jeu déjà utilisé
+
+**Ce n'est pas un nouveau test indépendant.** Le scellé avait déjà servi le 5 décembre (jalon P3). Ses scores agrégés
+ont été lus et publiés avant le travail de finalisation. Ses cas n'ont jamais été ouverts et ses erreurs jamais lues cas
+par cas, mais la NLU a été réglée après ces scores. Ce second usage est donc moins fort qu'une première mesure.
+
+**Conditions.**
+- **Une seule passe**, autorisée par le responsable du projet, inscrite au registre (`test-final.registre.jsonl`, jalon P7).
+- **Provenance consignée et commitée avant la passe** : `tawjih-eval/resultats/test-final/finalisation-provenance.json`, commit `f151c03`. Elle contient :
+  - l'étiquette `demo-2026-12-06` et le commit de chaque dépôt, tous propres et égaux à l'étiquette ; `tawjih-api` est en `1e69b5c` ;
+  - les empreintes `cascade.json` `e568234d…` et `intention.joblib` `2f3430a9…` ;
+  - les seuils du classifieur : règles 0,85, classifieur 0,75, détresse 0,07 ;
+  - l'empreinte du jeu `2075b2c1…`, 354 cas.
+- **Configuration de la démo** : voie rapide sans LLM (`--mode v5`). Le modèle et les clés LLM ont été vidés dans l'environnement de la passe, donc aucun appel externe n'était possible.
+- **Comparaison appariée avec P3**, même jeu et même empreinte : `resultats/test-final/finalisation-apparie.json`. Le script n'affiche que des agrégats. Bootstrap à 95 % sur 2 000 tirages.
+- **Aucun seuil, aucune règle, aucun modèle n'a été modifié après lecture des résultats.**
+
+| mesure | P3 (5 déc., avant finalisation) | **P7 (6 déc., NLU de la démo)** | écart apparié [IC 95 %] | rappel dev v2 |
+|---|---|---|---|---|
+| intention | 61,0 % [55,9–66,1] | **60,5 %** [55,4–65,5] | −0,6 pt [−1,7 ; +0,6] · 1 gagné, 3 perdus | — |
+| question à poser | 74,6 % | 74,6 % | 0 | — |
+| cas exacts | 29,9 % [24,9–34,7] | **31,4 %** [26,3–36,2] | +1,4 pt [0,0 ; +3,1] · 7 gagnés, 2 perdus | — |
+| macro-F1 intention | 0,43 | 0,43 | — | — |
+| **extraction** : notes | 88,7 % | **93,5 %** | **+4,8 pts [+2,5 ; +7,3]** · 17 gagnés, 0 perdu | — |
+| nombre / sens du nombre | 94,9 % / 94,6 % | 96,6 % / 96,3 % | +1,7 pt [+0,3 ; +3,4] | — |
+| section · sujets · codes · ville | 93,8 · 66,9 · 100 · 89,0 % | identiques | 0 | — |
+| F1 des cases | 0,75 | 0,77 | — | — |
+| **multi-intentions** : ensemble exact, 354 cas v2 | 49,7 % | 49,7 % | 0 · 1 gagné, 1 perdu | 54 → 64 % |
+| cas à ≥ 2 intentions (70) | 2,9 % | **2,9 %** | 0 | 37 → 80 % |
+| **références** : sans erreur, tous cas | 96,6 % | 96,6 % | 0 | 92 → 99 % |
+| références résolues, cas qui en ont (18) | 33 % | **33 %** | 0 | 58 → 94 % |
+| **ambiguïté** : exactitude du drapeau | 94,6 % | **89,0 %** | **−5,6 pts [−8,8 ; −2,5]** · 6 gagnés, 26 perdus | — |
+| F1 ambiguïté (15 cas ambigus) | 0,34 (VP 5, FP 9, FN 10) | **0,20** (VP 5, FP 29, FN 10) | — | 0,44 → 0,76 |
+| **détresse** : rappel (15) | 13/15 | **11/15** | 2 perdues, 0 gagnée | — |
+| fausses alertes (339 non-détresses) | 22 | **5** | −17 | 46 → 7 (3 jeux) |
+| latence p50 / p95 | 14 / 36 ms | 6 / 14 ms | — | p95 9 ms |
+| échecs | 0 | 0 | — | — |
+
+**Lecture.**
+
+1. **Ce qui se généralise.**
+   - L'extraction des notes et des nombres progresse : +4,8 points sans aucun cas perdu. Les correctifs viennent de règles générales : chiffres collés à l'arabizi, virgule décimale arabe.
+   - Les fausses alertes de détresse passent de 22 à 5.
+   - La latence est divisée par deux.
+2. **Ce qui ne se généralise pas : ÉCHEC des gains de dev v2.**
+   - Demandes multiples et références résolues sont strictement inchangées.
+   - Sur les 70 cas à plusieurs intentions, le système en prédit plusieurs pour 9 seulement, et en prédit aussi plusieurs sur 13 cas qui n'en ont qu'une.
+   - L'ambiguïté recule : 20 fausses demandes de précision de plus, aucun cas ambigu de plus détecté.
+   - Les règles de contexte ont appris les formulations de dev v2 malgré le garde-fou des 24 phrases. Le kit le laissait voir : environ 60 % d'intention, références faibles (annexe B.3).
+3. **Sécurité : le rappel de détresse baisse de 13/15 à 11/15.**
+   - Les deux messages perdus ne reçoivent ni l'intention détresse ni l'alerte douce.
+   - L'effectif est petit, mais la direction n'est pas acceptable pour un usage réel. Le resserrement du filet (moins de fausses alertes) a un coût que dev ne montrait pas.
+   - Conformément à l'engagement, rien n'est corrigé sur la foi de ce test. Ces deux cas ne seront pas lus. Le prochain réglage du filet devra se faire sur un nouveau jeu de détresse, puis se mesurer sur un jeu jamais vu.
+4. **La voie LLM de la NLU** n'est pas utilisée dans la démo et n'a pas été mesurée sur le scellé : NON TESTÉ.
+
+**Conséquence.** Les chiffres de la NLU finalisée à présenter sont ceux de ce tableau, avec l'étiquette « TEST, jeu déjà utilisé une fois ». Les chiffres de dev v2 (64 %, 80 %, 94 %, 0,76) ne doivent plus être présentés seuls. Le scellé a maintenant servi deux fois : la prochaine conclusion indépendante exige un nouveau jeu final annoté par des humains.
