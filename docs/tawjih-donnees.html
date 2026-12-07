@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tawjih partie données</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE dossier d'ingénierie court : ce qui existe, d'où ça vient, avec quoi, et ce que ça vaut mesuré
+   IDEA une gare de triage : trois voies de données entrent, chacune passe ses contrôles et finit dans un dépôt
+   PICTURE le pipeline sur trois voies (officiel, guides, Reddit) vers PostgreSQL, l'index RAG et le jeu d'évaluation
+   COLOUR blanc, encre #0b0b10, vert signal #00a862 (même charte que le dossier d'architecture), ambre pour « à relire »
+   TYPE Space Grotesk 500 titres, Inter texte, Noto Naskh Arabic pour les exemples arabes
+   LAYOUT conclusion et chiffres en tête ; schéma pleine largeur ; tableaux d'étapes ; sur téléphone tout s'empile */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f1eb);--mute:light-dark(#4d5560,#9db3a7);--g:light-dark(#00a862,#2fd08a);--gd:light-dark(#007a47,#7ee3b4);--mist:light-dark(#eafaf2,#0f2a1d);--card:light-dark(#ffffff,#0c1d15);--rule:light-dark(#dde3e0,#21382c);--amb:light-dark(#b86e00,#f0b44c);--ambm:light-dark(#fff4e0,#2b2010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;max-width:62ch;margin-top:18px}
+.meta{color:var(--mute);font-size:14px;margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font:500 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.green{background:var(--g)}
+.panel{background:var(--card);border-radius:14px;padding:clamp(12px,2vw,24px)}
+.scroll{overflow-x:auto}
+svg.d{display:block;width:100%;min-width:900px;height:auto;color:var(--ink)}
+svg.d text{font:13px Inter,sans-serif;fill:currentColor}
+svg.d .t{font:600 14px Inter,sans-serif}
+svg.d .m{fill:var(--mute)}
+svg.d .box{fill:var(--card);stroke:currentColor;stroke-width:1.1}
+svg.d .row{fill:var(--mist);stroke:var(--rule)}
+svg.d .hi{fill:var(--mist);stroke:var(--g);stroke-width:2}
+svg.d .am{fill:var(--ambm);stroke:var(--amb);stroke-width:1.6}
+svg.d .ln{stroke:currentColor;stroke-width:1.3;fill:none}
+svg.d .lg{stroke:var(--g);stroke-width:2;fill:none}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:90ch}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--rule)}
+nav a:hover,nav a:focus-visible{border-color:var(--g);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--mist);color:var(--gd)}.wait{background:var(--ambm);color:var(--amb)}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:12em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--g)}
+.bar i.lo{background:var(--amb)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:var(--mist);border-radius:7px}
+pre{background:var(--mist);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;margin:0;overflow-x:auto}
+.copy{float:right;font:500 13px Inter,sans-serif;padding:8px 12px;min-height:36px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--g)}
+ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:6px;max-width:72ch}
+@media(max-width:600px){.top,.two{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.bar{grid-template-columns:9.5em minmax(0,1fr) 3em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>La partie données de Tawjih est prête : une base SQL sourcée, un index RAG et un test honnête</h1>
+    <p class="lead">Chaque chiffre officiel est dans PostgreSQL avec son document et sa page. Les guides sont découpés en passages cherchables en arabe, français et arabizi. Et 149 vraies questions d'élèves servent de test, jamais lues pour régler.</p>
+    <p class="meta">État au 5 décembre 2026 · dépôts <code>tawjih-data</code>, <code>tawjih-eval</code>, <code>tawjih-api</code></p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>723</b><span>filières 2026, 3 276 offres par bac</span></div>
+    <div class="kpi"><b>8 388</b><span>seuils du dernier orienté, 2023–2025</span></div>
+    <div class="kpi"><b>989</b><span>passages RAG, chacun avec sa source</span></div>
+    <div class="kpi"><b>20 / 20</b><span>recherche + reclasseur : bonne source dans le top 5</span></div>
+    <div class="kpi"><b>9 581</b><span>posts Reddit classés, 2 639 retenus</span></div>
+    <div class="kpi"><b>411</b><span>cas d'évaluation : 262 dev, 149 test</span></div>
+    <div class="kpi"><b>184 / 188</b><span>établissements reliés à leur gouvernorat</span></div>
+    <div class="kpi"><b>121</b><span>éléments transcrits confirmés par une autre source</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#pipeline">Pipeline</a><a href="#etapes">Étapes et technologies</a><a href="#base">Base SQL</a><a href="#rag">RAG</a><a href="#eval">Évaluation</a><a href="#reste">Ce qui reste</a><a href="#commandes">Commandes</a>
+</nav>
+
+<section class="band green" id="pipeline"><div class="wrap">
+  <div class="panel">
+    <h2>Trois voies de données, trois dépôts</h2>
+    <figure>
+      <div class="scroll">
+      <svg class="d" viewBox="0 0 1180 430" role="img" aria-label="Pipeline de données : les PDF officiels vont dans les tables SQL, les guides deviennent des passages RAG, les posts Reddit deviennent des cas d'évaluation">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <text x="20" y="26" class="t m">Source</text><text x="250" y="26" class="t m">Collecte</text><text x="480" y="26" class="t m">Extraction</text><text x="710" y="26" class="t m">Contrôle</text><text x="940" y="26" class="t m">Dépôt</text>
+        <!-- voie 1 -->
+        <rect x="10" y="44" width="1160" height="108" rx="10" class="row"/>
+        <rect x="20" y="60" width="200" height="76" rx="8" class="box"/><text x="32" y="86" class="t">13 PDF officiels</text><text x="32" y="106" class="m">orientation.tn</text><text x="32" y="124" class="m">guides, seuils 2023–2026</text>
+        <rect x="250" y="60" width="200" height="76" rx="8" class="box"/><text x="262" y="86" class="t">httpx + robots.txt</text><text x="262" y="106" class="m">1 requête / 1,5 s</text><text x="262" y="124" class="m">sha256 dans un manifeste</text>
+        <rect x="480" y="60" width="200" height="76" rx="8" class="box"/><text x="492" y="86" class="t">PyMuPDF</text><text x="492" y="106" class="m">tableaux → CSV</text><text x="492" y="124" class="m">formules lues à part</text>
+        <rect x="710" y="60" width="200" height="76" rx="8" class="box"/><text x="722" y="86" class="t">valider.py</text><text x="722" y="106" class="m">seuils 2025 croisés,</text><text x="722" y="124" class="m">exemples du guide recalculés</text>
+        <rect x="940" y="60" width="220" height="76" rx="8" class="hi"/><text x="952" y="86" class="t">PostgreSQL : tables</text><text x="952" y="106" class="m">filières, offres, seuils,</text><text x="952" y="124" class="m">formules FG, règles</text>
+        <!-- voie 2 -->
+        <rect x="10" y="164" width="1160" height="108" rx="10" class="row"/>
+        <rect x="20" y="180" width="200" height="76" rx="8" class="box"/><text x="32" y="206" class="t">Texte des guides</text><text x="32" y="226" class="m">+ fiches depuis la base</text><text x="32" y="244" class="m">+ pages d'universités</text>
+        <rect x="250" y="180" width="200" height="76" rx="8" class="am"/><text x="262" y="206" class="t">Transcription vision</text><text x="262" y="226" class="m">86 pages à police cassée</text><text x="262" y="244" class="m">sous-agents LLM, à relire</text>
+        <rect x="480" y="180" width="200" height="76" rx="8" class="box"/><text x="492" y="206" class="t">Découpage</text><text x="492" y="226" class="m">~900 car. par passage,</text><text x="492" y="244" class="m">titre, page, public</text>
+        <rect x="710" y="180" width="200" height="76" rx="8" class="box"/><text x="722" y="206" class="t">BGE-M3 (CPU)</text><text x="722" y="226" class="m">dense 1024 d</text><text x="722" y="244" class="m">+ poids lexicaux</text>
+        <rect x="940" y="180" width="220" height="76" rx="8" class="hi"/><text x="952" y="206" class="t">PostgreSQL : passages</text><text x="952" y="226" class="m">pgvector HNSW, sparsevec,</text><text x="952" y="244" class="m">tsvector plein texte</text>
+        <!-- voie 3 -->
+        <rect x="10" y="284" width="1160" height="108" rx="10" class="row"/>
+        <rect x="20" y="300" width="200" height="76" rx="8" class="box"/><text x="32" y="326" class="t">r/Tunisia 2020–2026</text><text x="32" y="346" class="m">archive Arctic Shift</text><text x="32" y="364" class="m">pseudos hachés + salés</text>
+        <rect x="250" y="300" width="200" height="76" rx="8" class="box"/><text x="262" y="326" class="t">Filtre mots-clés</text><text x="262" y="346" class="m">large, puis classement</text><text x="262" y="364" class="m">LLM en JSON contraint</text>
+        <rect x="480" y="300" width="200" height="76" rx="8" class="box"/><text x="492" y="326" class="t">Pydantic</text><text x="492" y="346" class="m">valide et fusionne</text><text x="492" y="364" class="m">9 581 → 2 639 retenus</text>
+        <rect x="710" y="300" width="200" height="76" rx="8" class="am"/><text x="722" y="326" class="t">Détresse à part</text><text x="722" y="346" class="m">31 posts exclus,</text><text x="722" y="364" class="m">jamais mêlés aux données</text>
+        <rect x="940" y="300" width="220" height="76" rx="8" class="hi"/><text x="952" y="326" class="t">Jeu d'évaluation</text><text x="952" y="346" class="m">cas réécrits, anonymisés,</text><text x="952" y="364" class="m">validés par la politique</text>
+        <g class="ln" marker-end="url(#a)">
+          <path d="M220 98H246"/><path d="M450 98H476"/><path d="M680 98H706"/><path d="M910 98H936"/>
+          <path d="M220 218H246"/><path d="M450 218H476"/><path d="M680 218H706"/><path d="M910 218H936"/>
+          <path d="M220 338H246"/><path d="M450 338H476"/><path d="M680 338H706"/><path d="M910 338H936"/>
+        </g>
+        <path d="M1050 136V176" class="lg" marker-end="url(#a)"/><text x="1058" y="160" class="m">fiches filières</text>
+        <text x="20" y="418" class="m">Vert : dépôt final. Ambre : étape à relire par une personne.</text>
+      </svg>
+      </div>
+      <figcaption>Les nombres (FG, T, seuils, capacités) restent dans les tables SQL ; le RAG ne sert qu'à retrouver du texte et à citer sa page. Les fiches filières passent de la base à l'index sans seuils ni capacités, avec des libellés français ajoutés (sujet, ville, domaine) pour qu'une question en français ou en arabizi retrouve une fiche écrite en arabe.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="band" id="etapes"><div class="wrap">
+  <h2>Chaque étape, sa technologie, son résultat</h2>
+  <table class="stack">
+    <thead><tr><th>Étape</th><th>Ce qu'elle fait</th><th>Technologie</th><th>Résultat</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td>Collecte officielle</td><td>Télécharge les PDF publics et garde leur empreinte</td><td>httpx, robots.txt, sha256</td><td>13 PDF + <code>manifeste.json</code></td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Catalogue et seuils</td><td>Lit les tableaux du guide de capacité et l'historique des seuils</td><td>PyMuPDF, csv</td><td>3 276 lignes (723 codes), 8 388 seuils ; 2 coupures de page corrigées</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Règles du score</td><td>FG par section, score T, bonus 7 %, exemples officiels</td><td>JSON transcrit à la main</td><td><code>regles_2026.json</code></td><td><span class="tag wait">2ᵉ relecture</span></td></tr>
+      <tr><td>Contrôles</td><td>Seuils 2025 identiques dans les deux PDF, bornes 40–240, exemples p. 19 retrouvés</td><td><code>valider.py</code></td><td>« Résultat : OK »</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Base SQL</td><td>Charge le référentiel, chaque ligne avec document et page</td><td>PostgreSQL 16, pgvector, Docker Compose, psycopg 3</td><td>8 tables, vue <code>v_offres</code> ; l'API lit la base ou les fichiers</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Texte des guides</td><td>Remplace le texte illisible par une transcription de l'image</td><td>PyMuPDF, sous-agents LLM vision</td><td>86 pages transcrites, provenance en tête</td><td><span class="tag wait">texte suivi à relire</span></td></tr>
+      <tr><td>Contrôle des transcriptions</td><td>Compare les pages lues sur l'image au catalogue, aux règles et aux chiffres du PDF</td><td><code>verifier_transcriptions.py</code>, difflib</td><td>121 confirmés, 3 écarts ; 789/920 nombres retrouvés</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Gouvernorats et bonus 7 %</td><td>Lit la ville dans le nom de l'établissement ; liste officielle des filières sans bonus</td><td><code>gouvernorats.py</code>, table ville → gouvernorat</td><td>184/188 localisés, 160 filières sans bonus</td><td><span class="tag wait">4 à vérifier</span></td></tr>
+      <tr><td>Index RAG</td><td>Découpe, encode, indexe trois fois</td><td>BGE-M3 (torch CPU), HNSW, sparsevec, tsvector</td><td>989 passages</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Recherche</td><td>Dense + lexical + plein texte, fusion RRF, filtre par type de bac, puis reclasseur</td><td>SQL + Python, bge-reranker-v2-m3</td><td>rappel@5 : 15/20 (dense), 20/20 (dense + reclasseur)</td><td><span class="tag ok">fait</span></td></tr>
+      <tr><td>Reddit</td><td>Collecte sans clé, anonymise, classe en 7 catégories</td><td>Arctic Shift, sous-agents LLM, Pydantic</td><td>9 581 classés, 2 639 retenus</td><td><span class="tag wait">contrôle humain</span></td></tr>
+      <tr><td>Jeu d'évaluation</td><td>Réécrit de vraies questions, annote le comportement attendu</td><td><code>tawjih-eval</code>, politique partagée avec l'API</td><td>411 cas, 0 problème au validateur</td><td><span class="tag ok">fait</span></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="base" style="background:var(--mist)"><div class="wrap two">
+  <div>
+    <h2>Base SQL : le référentiel qui donne les chiffres</h2>
+    <p>Un chiffre montré à l'élève vient toujours d'une requête sur ces tables, jamais du modèle de langage. Chaque ligne pointe vers son document (URL, sha256, date de collecte) et sa page.</p>
+    <ul>
+      <li><b>filieres</b> (723) et <b>etablissements</b> (188) : intitulé arabe, domaine, université, conditions, gouvernorat, droit au bonus de 7 %.</li>
+      <li><b>offres</b> (3 276) : une filière pour un type de bac, sa formule T et sa capacité 2026.</li>
+      <li><b>seuils</b> (8 388) : score du dernier orienté par année. 73 codes fermés depuis restent dans l'historique.</li>
+      <li><b>formules_fg</b> (7 sections) et <b>regles</b> : le calcul FG et T.</li>
+      <li><b>passages</b> : l'index RAG, dans la même base.</li>
+    </ul>
+  </div>
+  <figure class="panel">
+    <div class="scroll">
+    <svg class="d" style="min-width:520px" viewBox="0 0 540 330" role="img" aria-label="Schéma relationnel : documents relié aux filières, offres, seuils, formules et passages">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect x="190" y="12" width="160" height="56" rx="8" class="hi"/><text x="204" y="36" class="t">documents</text><text x="204" y="56" class="m">url · sha256 · année</text>
+      <rect x="12" y="120" width="150" height="56" rx="8" class="box"/><text x="26" y="144" class="t">filieres</text><text x="26" y="164" class="m">code · intitulé · page</text>
+      <rect x="12" y="236" width="150" height="56" rx="8" class="box"/><text x="26" y="260" class="t">etablissements</text><text x="26" y="280" class="m">nom · univ. · gouvernorat</text>
+      <rect x="196" y="120" width="150" height="56" rx="8" class="box"/><text x="210" y="144" class="t">offres</text><text x="210" y="164" class="m">bac · formule · capacité</text>
+      <rect x="196" y="236" width="150" height="56" rx="8" class="box"/><text x="210" y="260" class="t">seuils</text><text x="210" y="280" class="m">bac · année · score</text>
+      <rect x="380" y="120" width="150" height="56" rx="8" class="box"/><text x="394" y="144" class="t">formules_fg, regles</text><text x="394" y="164" class="m">section · coefficients</text>
+      <rect x="380" y="236" width="150" height="56" rx="8" class="hi"/><text x="394" y="260" class="t">passages</text><text x="394" y="280" class="m">texte · dense · lexical</text>
+      <g class="ln" marker-end="url(#b)"><path d="M230 68L100 118"/><path d="M270 68V118"/><path d="M310 68L440 118"/><path d="M87 176V234"/><path d="M162 148H194"/><path d="M271 176V234"/><path d="M455 176V234"/></g>
+      <text x="168" y="140" class="m">code</text><text x="278" y="210" class="m">code, bac</text><text x="462" y="210" class="m">source</text>
+    </svg>
+    </div>
+    <figcaption>Flèches : « est la source de » ou « appartient à ». La vue <code>v_offres</code> joint offre, filière, établissement et dernier seuil connu.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="rag"><div class="wrap">
+  <h2>RAG : retrouver le bon passage, quelle que soit la langue de l'élève</h2>
+  <div class="two">
+    <div>
+      <p>Le texte des deux guides arabes sortait du PDF en charabia : la police embarquée a un encodage cassé (exemple extrait : <span class="ar">ال مجط يةم ب رتوب</span>). Les 86 pages ont donc été transcrites depuis leur image, avec la mention « transcription vision, à relire ». Le guide français du bac mission s'extrait proprement.</p>
+      <h3>Une question, trois recherches, une fusion</h3>
+      <ul>
+        <li><b>Dense</b> (BGE-M3, 1024 d) : le sens, d'une langue à l'autre. « nheb na9ra musique fi sfax » retrouve <span class="ar">المعهد العالي للموسيقى بصفاقس</span> en premier.</li>
+        <li><b>Lexicale</b> (poids BGE-M3 en <code>sparsevec</code>) : les mots rares, codes et sigles.</li>
+        <li><b>Plein texte</b> (<code>tsvector</code> sur texte normalisé comme le NLU) : les termes exacts.</li>
+        <li><b>RRF</b> fusionne les trois classements ; un filtre garde le bon public (bac tunisien, mission, étranger).</li>
+        <li><b>Reclasseur</b> (bge-reranker-v2-m3) : relit la question et chaque candidat ensemble, puis réordonne les 20 premiers.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Source du corpus</th><th class="n">Passages</th><th>Extraction</th></tr></thead>
+        <tbody>
+          <tr><td>Guide 2026 (arabe)</td><td class="n">178</td><td>transcription vision</td></tr>
+          <tr><td>Bac étranger</td><td class="n">14</td><td>transcription vision</td></tr>
+          <tr><td>Guide bac mission (français)</td><td class="n">64</td><td>PyMuPDF</td></tr>
+          <tr><td>Fiches filières</td><td class="n">723</td><td>depuis la base + libellés français</td></tr>
+          <tr><td>Pages uj.rnu.tn</td><td class="n">10</td><td>HTML</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Rappel@5 sur 20 questions</h3>
+      <p>10 questions sur une filière précise (« licence big data à Gabès »), 10 sur la procédure (« kifech nekhou mot de passe ? », « c'est quoi le bonus de 7 % ? »), en arabizi, darja, français et anglais.</p>
+      <div class="bars" id="bars"></div>
+      <p>Le reclasseur fait la différence : la bonne source était presque toujours parmi les 20 premiers candidats, mais pas dans les 5 premiers. Avec lui, la voie dense trouve 20 questions sur 20 (19 en relisant 10 candidats). Son coût : 10 s par question sur CPU, contre 0,6 s sans lui. En production, il faut un GPU ou une API de reranking externe.</p>
+      <p>Sans les libellés français des fiches, l'hybride tombait à 45 %, car les voies lexicale et plein texte ne passent pas de l'arabizi à l'arabe. Avec le reclasseur, l'hybride fait moins bien que le dense (17/20) : ses 20 premiers candidats contiennent moins souvent la bonne source.</p><p class="meta">Contrôle de fumée, pas une évaluation : les cibles ont été choisies en connaissant le corpus. Une vraie évaluation du RAG viendra avec les questions du jeu d'éval.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="eval" style="background:var(--mist)"><div class="wrap two">
+  <div>
+    <h2>Évaluation : le dev monte, le vrai test ne bouge pas</h2>
+    <p>Les 3 697 posts Reddit restants ont été classés, puis 149 vraies questions 2026 ont été réécrites et anonymisées pour devenir le nouveau <b>test</b>. Les 262 anciens cas sont devenus le <b>dev</b>. Les règles du NLU ont été corrigées en lisant seulement les erreurs du dev, puis le test a été mesuré une seule fois.</p>
+    <p>Résultat : +20 points sur le dev, rien sur le test. Les vraies questions sont longues, mélangent plusieurs demandes et nomment des écoles (INSAT, ISI) plutôt que des filières. La détresse sans mot-clé est ratée 5 fois sur 5. Les règles restent la première couche, bonne pour l'extraction (section 99 %, codes 100 %). L'intention et la détresse passent à la couche apprise ou LLM de la cascade.</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">Cas exacts, NLU par règles v2</h3>
+    <div class="bars">
+      <div class="bar"><span>dev (262)</span><span class="track"><i style="width:87%"></i></span><span>87 %</span></div>
+      <div class="bar"><span>test Reddit 2026 (149)</span><span class="track"><i class="lo" style="width:24%"></i></span><span>24 %</span></div>
+      <div class="bar"><span>test, avant correction</span><span class="track"><i class="lo" style="width:25%"></i></span><span>25 %</span></div>
+    </div>
+    <table style="margin-top:18px">
+      <thead><tr><th>Intention (test)</th><th class="n">Juste</th></tr></thead>
+      <tbody>
+        <tr><td>info_filiere</td><td class="n">29 / 38</td></tr>
+        <tr><td>question_admission</td><td class="n">9 / 23</td></tr>
+        <tr><td>recommandations</td><td class="n">8 / 20</td></tr>
+        <tr><td>comparaison</td><td class="n">11 / 49</td></tr>
+        <tr><td>explorer</td><td class="n">0 / 8</td></tr>
+        <tr><td>détresse</td><td class="n">0 / 5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="reste"><div class="wrap">
+  <h2>Ce qui reste, par ordre d'importance</h2>
+  <ul>
+    <li><b>Relire le texte suivi des 86 pages transcrites.</b> Les tableaux sont déjà confirmés par une autre source (pages 18, 28, 68, 69). Restent les 3 intitulés en écart (codes 529, 534, 744) et les nombres non retrouvés dans le PDF (pages 16, 31, 61, 80).</li>
+    <li><b>Contrôle humain du classement Reddit</b> (<code>controle</code> / <code>mesurer</code>) et relecture des cas de test par des locuteurs tunisiens.</li>
+    <li><b>Bonus géographique</b> : il reste 4 établissements à situer (Ksar Saïd, Charguia et deux noms sans ville) et 28 adresses « … de Tunis » à confirmer. La règle de l'établissement le plus proche du chef-lieu reste aussi à faire : faute de distances, l'API répond pour l'instant « indécidable ».</li>
+    <li><b>Noms français des filières</b> : le guide mission en contient, à aligner sur les codes.</li>
+    <li><b>Reclasseur en production</b> : GPU ou API externe, car il prend 10 s par question sur CPU. Une vraie évaluation du RAG, sur les questions du jeu de test, reste aussi à faire.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="commandes" style="background:var(--mist)"><div class="wrap">
+  <h2>Tout reconstruire</h2>
+  <button class="copy" id="cp" type="button">Copier</button>
+<pre id="cmd">cd tawjih-data
+docker compose up -d                          # PostgreSQL 16 + pgvector, 127.0.0.1:5433
+uv run scripts/extraire_guide.py              # catalogue 2026
+uv run scripts/valider.py                     # « Résultat : OK »
+uv run scripts/verifier_transcriptions.py     # pages lues sur l'image vs autres sources
+uv run scripts/gouvernorats.py                # gouvernorats + filières sans bonus
+uv run scripts/charger_base.py                # tables SQL
+uv sync --extra rag
+uv run scripts/construire_rag.py passages     # 989 passages
+uv run scripts/construire_rag.py indexer      # BGE-M3 sur CPU
+uv run scripts/construire_rag.py evaluer      # rappel@5, avec et sans reclasseur (~9 min CPU)
+cd ../tawjih-eval
+uv run tawjih-eval valider                    # 411 cas, 0 problème
+uv run tawjih-eval predire && uv run tawjih-eval noter resultats/nlu.jsonl --split test</pre>
+</div></section>
+
+<script>
+{
+  const rappel = [{"nom":"dense","pct":75},{"nom":"lexicale","pct":40},{"nom":"plein texte","pct":45},{"nom":"hybride (RRF)","pct":70},{"nom":"hybride + reclasseur","pct":85},{"nom":"dense + reclasseur","pct":100}];
+  document.getElementById('bars').innerHTML = rappel.map(r =>
+    `<div class="bar"><span>${r.nom}</span><span class="track"><i style="width:${r.pct}%"></i></span><span>${r.pct} %</span></div>`).join('');
+  const b = document.getElementById('cp');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); b.textContent = 'Copié'; }
+    catch { b.textContent = 'Sélectionnez le texte'; }
+  });
+}
+</script>
+</body>
+</html>
