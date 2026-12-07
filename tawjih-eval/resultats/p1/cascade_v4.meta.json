@@ -1,0 +1,8 @@
+{
+  "modele": "gemini/gemini-3.1-flash-lite",
+  "part_llm": 0.37,
+  "appels": 152,
+  "rejoue_depuis": "llm_seul",
+  "jetons": 128213,
+  "cout_usd": 0.05796847299270078
+}

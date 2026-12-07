@@ -1,0 +1,40 @@
+{
+ "jeu": "dev",
+ "modele": "gemini/gemini-3.5-flash-lite",
+ "n": 40,
+ "planifiees": 37,
+ "redaction_llm_servie": 0,
+ "taux_repli": 1.0,
+ "motifs_repli": {
+  "repli:llm_indisponible": 37
+ },
+ "nombres_non_justifies_servis": 0,
+ "reussite": 0.875,
+ "latence_bout_en_bout_ms": {
+  "p50": 10000.0,
+  "p95": 10002.2,
+  "max": 10002.8
+ },
+ "appels_llm": {
+  "nlu_v5": {
+   "appels": 40,
+   "echecs": 40,
+   "secondes": 6.9387808879546355,
+   "attente": 194.6056975970132,
+   "jetons": 0,
+   "cout_usd": 0.0,
+   "par_modele": {},
+   "sautes": 39
+  },
+  "redaction": {
+   "appels": 37,
+   "echecs": 37,
+   "secondes": 0.00032058598299045116,
+   "attente": 179.65394484803255,
+   "jetons": 0,
+   "cout_usd": 0.0,
+   "par_modele": {},
+   "sautes": 37
+  }
+ }
+}

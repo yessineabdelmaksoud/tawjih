@@ -1,0 +1,38 @@
+{
+ "seuils": {
+  "dense_haut": 0.54,
+  "dense_bas": 0.46,
+  "reclasseur": -4,
+  "n": 5
+ },
+ "dev": {
+  "rappel5": 0.8217821782178217,
+  "abstention_correcte": 0.8571428571428571,
+  "fausse_abstention": 0.12871287128712872,
+  "part_reclassee": 0.21739130434782608,
+  "n": 115,
+  "repondables": 101,
+  "sans_reponse": 14
+ },
+ "admissibles": 522,
+ "references": {
+  "dense seul (jamais de reclasseur)": {
+   "rappel5": 0.8217821782178217,
+   "abstention_correcte": 0.35714285714285715,
+   "fausse_abstention": 0.009900990099009901,
+   "part_reclassee": 0.0,
+   "n": 115,
+   "repondables": 101,
+   "sans_reponse": 14
+  },
+  "reclasseur toujours (top-10)": {
+   "rappel5": 0.8910891089108911,
+   "abstention_correcte": 0.7857142857142857,
+   "fausse_abstention": 0.13861386138613863,
+   "part_reclassee": 0.9478260869565217,
+   "n": 115,
+   "repondables": 101,
+   "sans_reponse": 14
+  }
+ }
+}

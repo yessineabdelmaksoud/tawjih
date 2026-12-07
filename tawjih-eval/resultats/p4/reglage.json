@@ -1,0 +1,157 @@
+{
+ "meilleur": {
+  "alignement": 0.8,
+  "faisabilite": 0.1,
+  "notes": 0.1,
+  "contraintes": -0.0,
+  "echelle": {
+   "exact": 1.0,
+   "interet": 0.7,
+   "semantique": 0.8
+  }
+ },
+ "ndcg_reglage": 0.91,
+ "top10": [
+  [
+   0.91,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.1,
+    "contraintes": -0.0,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.7,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9099,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.1,
+    "contraintes": -0.0,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.6
+    }
+   }
+  ],
+  [
+   0.9083,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.05,
+    "contraintes": 0.05,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.7,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9079,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.1,
+    "contraintes": -0.0,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.6,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9074,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.1,
+    "contraintes": -0.0,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9073,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.05,
+    "contraintes": 0.05,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9068,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.05,
+    "contraintes": 0.05,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.6
+    }
+   }
+  ],
+  [
+   0.9056,
+   {
+    "alignement": 0.7,
+    "faisabilite": 0.2,
+    "notes": 0.05,
+    "contraintes": 0.05,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.6
+    }
+   }
+  ],
+  [
+   0.9055,
+   {
+    "alignement": 0.8,
+    "faisabilite": 0.1,
+    "notes": 0.05,
+    "contraintes": 0.05,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.6,
+     "semantique": 0.8
+    }
+   }
+  ],
+  [
+   0.9042,
+   {
+    "alignement": 0.7,
+    "faisabilite": 0.1,
+    "notes": 0.05,
+    "contraintes": 0.15,
+    "echelle": {
+     "exact": 1.0,
+     "interet": 0.5,
+     "semantique": 0.8
+    }
+   }
+  ]
+ ],
+ "n_profils": 30
+}

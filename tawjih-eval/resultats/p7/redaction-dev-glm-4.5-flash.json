@@ -1,0 +1,35 @@
+{
+ "jeu": "dev",
+ "modele": "zai/glm-4.5-flash",
+ "nlu_avec_llm": false,
+ "n": 40,
+ "planifiees": 37,
+ "redaction_llm_servie": 22,
+ "taux_repli": 0.405,
+ "motifs_repli": {
+  "llm": 22,
+  "repli:llm_indisponible": 11,
+  "repli:validateur:nombre_hors_dossier": 4
+ },
+ "nombres_non_justifies_servis": 0,
+ "reussite": 1.0,
+ "latence_bout_en_bout_ms": {
+  "p50": 2093.9,
+  "p95": 8242.4,
+  "max": 19071.1
+ },
+ "appels_llm": {
+  "redaction": {
+   "appels": 37,
+   "echecs": 0,
+   "secondes": 81.00865359493764,
+   "attente": 0.0,
+   "jetons": 22390,
+   "cout_usd": 0.0,
+   "par_modele": {
+    "zai/glm-4.5-flash": 37
+   },
+   "sautes": 0
+  }
+ }
+}

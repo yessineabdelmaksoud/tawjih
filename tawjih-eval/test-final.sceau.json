@@ -1,0 +1,27 @@
+{
+  "sha256": "2075b2c1a0b45e8d1ed8f356e6c4dd71b970903bdaa45598ebb1925116ec4ea0",
+  "nb_cas": 354,
+  "scelle_le": "2026-12-05T13:31:05+00:00",
+  "par_langue": {
+    "en": 88,
+    "mixte": 98,
+    "fr": 24,
+    "arabizi": 127,
+    "darja": 17
+  },
+  "par_origine": {
+    "synthetique": 60,
+    "reddit": 294
+  },
+  "par_annotation": {
+    "double_llm_assistee": 354
+  },
+  "version_schema": {
+    "2": 354
+  },
+  "jalons": [
+    "P3",
+    "P6",
+    "P7"
+  ]
+}

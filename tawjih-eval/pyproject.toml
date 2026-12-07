@@ -1,0 +1,27 @@
+[project]
+name = "tawjih-eval"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Yessine Abdelmaksoud", email = "yessine.abdelmaksoud@youtestme.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.14.4",
+    "tawjih[cascade,llm,rag,postgres]",
+]
+
+[project.scripts]
+tawjih-eval = "tawjih_eval:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+tawjih = { path = "../tawjih-api", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

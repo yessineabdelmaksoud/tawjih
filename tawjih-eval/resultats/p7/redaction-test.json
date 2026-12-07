@@ -1,0 +1,19 @@
+{
+ "jeu": "test",
+ "modele": null,
+ "n": 40,
+ "planifiees": 37,
+ "redaction_llm_servie": 0,
+ "taux_repli": 1.0,
+ "motifs_repli": {
+  "repli:llm_non_configure": 37
+ },
+ "nombres_non_justifies_servis": 0,
+ "reussite": 1.0,
+ "latence_bout_en_bout_ms": {
+  "p50": 5.4,
+  "p95": 103.6,
+  "max": 7555.6
+ },
+ "appels_llm": {}
+}
