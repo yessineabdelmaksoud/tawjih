@@ -1,0 +1,21 @@
+# Base locale de Tawjih : PostgreSQL 16 + pgvector (données officielles + index RAG).
+# docker compose up -d   →   postgresql://tawjih:<TAWJIH_PG_MDP>@127.0.0.1:5433/tawjih
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: tawjih-postgres
+    environment:
+      POSTGRES_DB: tawjih
+      POSTGRES_USER: tawjih
+      POSTGRES_PASSWORD: ${TAWJIH_PG_MDP:-tawjih-local}
+    ports:
+      - "127.0.0.1:5433:5432"   # seulement en local
+    volumes:
+      - tawjih-pg:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro   # schéma appliqué à la première création
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tawjih -d tawjih"]
+      interval: 5s
+      retries: 10
+volumes:
+  tawjih-pg:
