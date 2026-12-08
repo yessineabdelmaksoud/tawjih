@@ -36,33 +36,28 @@ import threading
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from .config import charger_env
+
 log = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
-_ENV = Path(__file__).resolve().parents[2] / ".env"
-
-
-def _charger_env() -> None:
-    """Lit tawjih-api/.env sans écraser l'environnement déjà défini."""
-    if not _ENV.exists():
-        return
-    for ligne in _ENV.read_text(encoding="utf-8").splitlines():
-        ligne = ligne.strip()
-        if ligne and not ligne.startswith("#") and "=" in ligne:
-            cle, val = ligne.split("=", 1)
-            os.environ.setdefault(cle.strip(), val.strip().strip('"').strip("'"))
-
-
-_charger_env()
+charger_env()
 
 
 def modele() -> str | None:
-    return os.environ.get("TAWJIH_LLM_MODELE") or None
+    if m := os.environ.get("TAWJIH_LLM_MODELE", "").strip():
+        return m
+    m = os.environ.get("LLM_MODEL", "").strip()
+    return f"openai/{m.removeprefix('openai/')}" if m and os.environ.get("LLM_API_BASE") else None
+
+
+def _personnalise(m: str) -> bool:
+    brut = os.environ.get("LLM_MODEL", "").strip().removeprefix("openai/")
+    return bool(brut and os.environ.get("LLM_API_BASE") and m == f"openai/{brut}")
 
 
 def dans_api() -> bool:
@@ -102,6 +97,8 @@ _CLES = {"zai": "ZAI_API_KEY", "gemini": "GEMINI_API_KEY", "mistral": "MISTRAL_A
 
 
 def _cle_presente(m: str) -> bool:
+    if _personnalise(m):
+        return bool(os.environ.get("LLM_API_KEY", "").strip())
     nom = _CLES.get(m.split("/", 1)[0])
     if nom:
         return bool(os.environ.get(nom))
@@ -136,6 +133,9 @@ def _quota(e: Exception) -> bool:
 
 def _options(m: str) -> dict:
     """Paramètres propres à un fournisseur."""
+    if _personnalise(m):
+        return {"api_base": os.environ["LLM_API_BASE"].strip().rstrip("/"),
+                "api_key": os.environ.get("LLM_API_KEY", "").strip()}
     if m.startswith("zai/") and os.environ.get("TAWJIH_LLM_REFLEXION", "0") != "1":
         return {"extra_body": {"thinking": {"type": "disabled"}}}
     return {}
@@ -212,7 +212,7 @@ def structure(systeme: str, contenu: str, schema: type[T], *, tache: str, temper
             if _pause.get(m, 0) > time.monotonic():
                 c.sautes += 1
                 continue
-            if m != modeles[0] and not _cle_presente(m):
+            if (m != modeles[0] or _personnalise(m)) and not _cle_presente(m):
                 continue
             c.attente += _cadence()  # seulement avant un vrai appel (un modèle sauté ne coûte pas d'attente)
             try:

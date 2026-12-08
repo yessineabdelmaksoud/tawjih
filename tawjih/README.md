@@ -30,3 +30,20 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+
+## Local network access
+
+With the API running on `127.0.0.1:8000`, start the frontend:
+
+```sh
+npm run dev
+```
+
+Vite listens on all interfaces at port 5173. On another device on the same LAN,
+open `http://<computer-LAN-IP>:5173/#/assistant`. The API remains on loopback;
+requests to `/api` are forwarded by Vite, so no browser API URL or CORS change is needed.
+The frontend exits if port 5173 is occupied instead of silently choosing another port.
+
+Browser microphone recording requires HTTPS when accessing a LAN IP. Chat and WAV
+uploads work over HTTP; use HTTPS to enable microphone recording on other devices.

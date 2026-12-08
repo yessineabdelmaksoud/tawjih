@@ -163,6 +163,9 @@ def references(message: str, historique: list[Tour], profil: ProfilConnu | None 
     m = memoire or lire_historique(historique, profil)
     derniere = m.listes[-1] if m.listes else []
     out: list[Reference] = []
+    premiers = re.search(r"les (?:deux|2) premi(?:eres|ers)|the first (?:two|2)|اول (?:2|زوز|اثنين|اثنتين)(?!\w)|الزوز اللولين", t)
+    if premiers:
+        out.extend(Reference(expression=premiers.group(), type=e.type, valeur=e.valeur) for e in derniere[:2])
     for i, motif in ORDINAUX:
         for x in re.finditer(motif, t):
             if m.options and i in (0, 1, -1):  # réponse au choix que l'assistant vient de proposer
@@ -293,7 +296,7 @@ def ambiguite(c: Comprehension, message: str, profil: ProfilConnu | None) -> lis
     return []
 
 
-ELIGIBLE = re.compile(r"\bouverte?s?\b|\bopen to\b|\baccessibles?\b|maft?ou?7a|مفتوحة|ta9bel|accept\w* (?:le )?bac")
+ELIGIBLE = re.compile(r"\bouverte?s?\b|\bopen to\b|\baccessibles?\b|maft?ou?7a|مفتوح[ه]?|ta9bel|accept\w* (?:le )?bac")
 COMPARER = re.compile(r"\b9aren\w*|\bcompar\w*|\bvs\b|\bversus\b|قارن|farra9|far9|difference|a7sen|\bkhir\b|خير|"
                       r"laquelle|lequel|which one|better|افضل")
 # Seconde demande d'information sur une filière : seuil, débouchés, lieu, inscription, délai.
@@ -324,7 +327,9 @@ def intentions(c: Comprehension, message: str) -> list[str]:
     if ELIGIBLE.search(t) and (c.codes or c.sujets or refs):
         out.append("info_filiere")
     deux = len(set(c.codes) | {r.valeur for r in refs}) >= 2 or len(c.sujets) >= 2 or len(c.ecoles) >= 2
-    if COMPARER.search(t) and deux:
+    comparaison_explicite = re.search(r"compar|قارن|9aren|فرق|far9|difference|\bvs\b", t)
+    preference_seule = c.intention == "recommandations" and c.preferences and not comparaison_explicite
+    if COMPARER.search(t) and deux and not preference_seule:
         out.append("comparaison")
     if c.intention in ("comparaison", "calcul_score", "explorer", "salutation") and INFO.search(t) and (
             contenu or c.intention == "salutation") and (deux or c.intention != "comparaison"):

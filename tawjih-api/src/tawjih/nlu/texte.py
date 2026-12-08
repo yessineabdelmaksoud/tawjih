@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from .nombres import convertir
+
 _CHIFFRES_ARABES = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 _ARABE = re.compile(r"[؀-ۿ]")
 
@@ -19,7 +21,7 @@ def normaliser(texte: str) -> str:
     t = re.sub("[أإآٱ]", "ا", t).replace("ى", "ي").replace("ة", "ه")
     t = re.sub(r"[’`´]", "'", t)
     t = re.sub(r"(\d)[,٫،](\d)", r"\1.\2", t)  # virgule, séparateur décimal arabe (U+066B), virgule arabe
-    return re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"\s+", " ", convertir(t)).strip()
 
 
 def _arabe(alias: str) -> str:

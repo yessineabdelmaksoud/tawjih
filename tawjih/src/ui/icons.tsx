@@ -35,12 +35,14 @@ import {
   ListChecks,
   MapPin,
   MessageCircle,
+  Mic,
   PanelRight,
   Pencil,
   Plus,
   Search,
   Settings,
   SlidersHorizontal,
+  Square,
   Trash2,
   TriangleAlert,
   UserRound,
@@ -58,6 +60,8 @@ function fin(C: LucideIcon): IconType {
 
 export const I = {
   Assistant: fin(MessageCircle),
+  Microphone: fin(Mic),
+  Arreter: fin(Square),
   Recommandations: fin(ListChecks),
   Explorer: fin(Compass),
   Profil: fin(UserRound),

@@ -81,7 +81,7 @@ ADMISSION = re.compile(
     r"\b(?:najem|najjem|nejjem|nnajem|n9der|نجم|نقدر)\s*(?:\?|؟|$)"
 )
 DECOUVERTE = re.compile(
-    r"ma na3r[ae]ch? chnoua n7?h?eb|ma na3rafch chnoua n7?h?eb|ma n3rfch chnoua n7eb|ما نعرفش شنوه نحب|"
+    r"مانيش عارف[ه]?|ما نعرفش شنو[اه] نحب|موش عارف[ه]?|ma na3r[ae]ch? chnoua n7?h?eb|ma na3rafch chnoua n7?h?eb|ma n3rfch chnoua n7eb|ما نعرفش شنوه نحب|"
     r"(?:dont|don't|do not) know what i (?:like|want)|no idea what i want|je sais (?:vraiment )?pas ce que j'?aime|"
     r"je ne sais pas ce que j'?aime|figure (?:it|out) out|trouver une voie|ma3andi 7atta passion|"
     r"chnoua yeliqli|chnoua ylay9li|no passion|pas de passion|everyone needs a goal|kol chay normal|"
@@ -89,7 +89,8 @@ DECOUVERTE = re.compile(
     r"ma3andi(?:ch)? (?:7atta )?fekra|حتي حاجه ما شدتني|comment savoir (?:ce que|quoi)"
 )
 RECOMMANDATION = re.compile(
-    r"chno(?:ua|wa|u|a) (?:naj+e?m |nnajem |nejjem |n9[ae]dd?er )?n[ae]?[9q]ra|شنوه (?:نجم )?نقرا|"
+    r"chno(?:ua|wa|u|a) (?:naj+e?m |nnajem |nejjem |n9[ae]dd?er )?n[ae]?[9q]ra|شنو[اه] (?:نجم )?(?:نقرا|نلق[اي](?:ه|ها)?|نختار)|شنوه (?:نجم )?نقرا|"
+    r"ما (?:الخيارات|الاختيارات)|خيارات|بدا[يئ]ل|شنو[اه] تنصحني|"
     r"what (?:should|can) i (?:study|do|choose)|what do you (?:recommend|suggest)|recommend|"
     r"qu'?est[- ]ce que je peux faire|qu est ce que je peux faire|je peux faire quoi|que faire|"
     r"tans7ouni|tansa7ni|tans7ni|chtans7ouni|tna9ss7ouni|تنصحوني|تنصحني|"
@@ -104,7 +105,7 @@ AVIS_SUR = re.compile(
     r"(?:تنصحوني|تنصحني|tans7ouni|tansa7ni|recommend|conseillez)\W+(?:بيه|بيها|biha|bih|it|la|le|ca)\b|"
     r"(?<![\w])(?<!chnoua )(?<!chnowa )(?<!شنوه )(?:tans7ouni|tansa7ni|تنصحوني|تنصحني)\s*(?:\?|؟|$)"
 )
-DESIR = re.compile(r"n7eb|nheb|n7ib|نحب|j'?aime|j'?adore|i (?:like|love|want)|je veux|passionne|into\b")
+DESIR = re.compile(r"n7eb|nheb|n7ib|نحب|احب|افضل|اريد|j'?aime|j'?adore|i (?:like|love|want)|je veux|passionne|into\b")
 POURQUOI = re.compile(r"\b(?:3lech|3lach|alech|why|pourquoi)\b|علاش|علاه")
 REMPLISSAGE = {"euh", "bon", "ben", "ok", "okay", "w", "ba3d", "alors", "et", "hmm", "donc", "bah", "ah", "wa", "و", "بعد"}
 EXPLORER = re.compile(
@@ -176,12 +177,13 @@ def extraire_notes(t: str) -> tuple[dict[str, float], str]:
     for cle, p in mat.items():
         alias = p.pattern
         for patron in (
-            r"(?<![\w.])" + NOMBRE + r"\s*(?:/20)?\s*(?:fil|fl|f|fel|en|in|في|ف|de|dans)?\s*(?:el |l |al )?(?:" + alias + ")",
+            r"(?<![\w.])" + NOMBRE + r"\s*(?:/20)?\s*(?:fil|fl|f|fel|en|in|في|ف|de|dans)?\s*(?:el |l |al )?(?!(?:و|w)\w)(?:" + alias + ")",
             r"(?:" + alias + r")\s*(?::|=)?\s*" + NOMBRE + r"(?!\s*(?:%|\d))",
         ):
             for m in re.finditer(patron, t):
                 v = float(m.group(1))
-                if 0 <= v <= 20 and cle not in notes:
+                note_explicite = bool(re.search(r"notes?|نوتات|معدل|moyenne|/20", t))
+                if (0 <= v <= 20 or (20 < v < 40 and note_explicite)) and cle not in notes:
                     notes[cle] = v
                     t = effacer(t, *m.span())
     for patron in (MG_AVANT, MG_APRES, MG_BAC, MG_OBTENU, MG_B):
@@ -200,6 +202,8 @@ def extraire_nombre(t: str) -> tuple[float | None, str | None]:
         v = float(m.group(1))
         if not 40 <= v <= 240:
             continue
+        if re.search(r"(?:pas|mouch|موش|مش|not|ليس)\s*(?::|=)?\s*$", t[max(0, m.start()-15):m.start()]):
+            continue  # « pas 140 mais 155 » : ne pas reprendre le nombre rejeté
         apres = t[m.end() : m.end() + 25]
         avant = t[max(0, m.start() - 30) : m.start()]
         if SANS_SCORE.search(apres) or SANS_SCORE.search(avant[-12:]):
@@ -207,7 +211,7 @@ def extraire_nombre(t: str) -> tuple[float | None, str | None]:
         fenetre = t_sens[max(0, m.start() - 35) : m.end() + 20]
         if INDICE_FG.search(fenetre):
             return v, "fg"
-        if INDICE_SCORE.search(fenetre):
+        if INDICE_SCORE.search(fenetre) or re.search(r"(?:score|scor|سكور)\s*t\b", t_sens):
             return v, "score"
         return v, "inconnu"
     return None, None
@@ -251,13 +255,13 @@ def mentions_sujets(t: str) -> list[tuple[int, int, str]]:
 
 
 # « ma n7ebch », « je n'aime pas », « I don't like » : à chercher avant DESIR, qui les contient.
-REFUS = re.compile(r"\bma\s*n[a]?[7h]i?e?b+[eo]?u?(?:ch|sh|ech)\b|ما نحبش|ما نحبوش|\bj(?:e n)?'?\s?aime pas\b|"
+REFUS = re.compile(r"\bma\s*n[a]?[7h]i?e?b+[eo]?u?(?:ch|sh|ech)\b|لا اريد|لا احب|ما نحبش|ما نحبوش|\bj(?:e n)?'?\s?aime pas\b|"
                    r"\bje ne veux pas\b|\bi (?:don'?t|do not) (?:like|love|want)\b|\bje deteste\b|\bi hate\b|"
                    r"\bsurtout pas\b|\bpas (?:de|la|le|les|d')\b|\banything but\b|\bexcept\b|\bsauf\b|"
                    r"\bay 7aja (?:ken|kan|ella)\b|\bkol chay (?:ken|ella)\b|\bno more\b|\bnot (?:into|interested in)\b")
 GOUT = re.compile(DESIR.pattern + r"|\bj\s?aime\b|\bi (?:wanna|want to) (?:study|do)\b|\bje voudrais\b|"
                   r"\bje prefere\b|\bi prefer\b|\bi'd rather\b|\bnfadd?el\b|نفضل|\bnheb akther\b|\bn7eb akther\b")
-COUPURE = re.compile(r"[.!?;]|\b(?:ama|amma|mais|but|cependant|however)\b")
+COUPURE = re.compile(r"[.!?;،]|\b(?:ama|amma|اما|mais|but|cependant|however)\b")
 # Double négation : « manich ma n7ebch », « j'dis pas que j'aime pas », « it's not that I don't like ».
 DOUBLE_NEG = re.compile(r"(?:manich|mech|mich|je dis pas que|j'?dis pas que|je ne dis pas que|not that i)\s*$")
 # Après le sujet : « el math n7ebha », « tob w ena ma n7ebouch », « prépa la, ».
@@ -330,6 +334,8 @@ def intention(t: str, brut: str, sujets_t: list[str], codes: list[str], section:
         return "comparaison"
     if COMPARE_EXPLICITE.search(t) and (sujets_t or codes or len(mots) <= 6):
         return "comparaison"
+    if RECOMMANDATION.search(t) and not sujets_t and not codes:
+        return "recommandations"  # bac/score annoncé + recherche de voie, pas une filière à calculer
     if CALCUL.search(t) and not ADMISSION.search(t):
         return "calcul_score"
     if ADMISSION.search(t) and (contenu or section or notes):
@@ -371,7 +377,9 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
     notes, t = extraire_notes(t)
     nombre, sens = extraire_nombre(t)
     ville = extraire_ville(t)
-    sujets_t = extraire_sujets(t)
+    cible = re.search(r"(?:i (?:would like|want|plan) to study|je (?:veux|souhaite) etudier|j\'aimerais etudier)", t)
+    parcours = re.search(r"i (?:am studying|study)|je suis (?:etudiant|en)", t)
+    sujets_t = extraire_sujets(t[cible.end():] if cible and parcours and parcours.start() < cible.start() else t)
     interets_t = extraire_interets(t)
     preferences = extraire_preferences(t)
     intent = intention_imposee or intention(t, t0, sujets_t, codes, section, notes, nombre, interets_t)

@@ -174,3 +174,41 @@ def test_role_des_nombres_verifie():
     assert not roles_respectes("Ton score pour la filière ⟦f2⟧ est calculé selon ton FG ⟦f1⟧.", faits)
     assert not roles_respectes("Le seuil pour ⟦f2⟧ en 2025 est de ⟦f3⟧.", faits)
     assert not roles_respectes("Ton FG est ⟦f2⟧.", faits)
+
+
+@pytest.mark.parametrize("texte", [
+    "T(167.25) = 167.25.",
+    "T(160.10) = 167.25.",
+    "T(10700.00) = 167.25.",
+])
+def test_score_ne_remplace_pas_le_code_de_t(texte):
+    r = Reponse(blocs=[Texte(texte=texte)])
+    assert R.valider(r, FAITS)["motif"] == "code_filiere"
+
+
+def test_code_de_t_valide_reste_accepte():
+    r = Reponse(blocs=[Texte(texte="T(10700) = 167.25.")])
+    assert R.valider(r, FAITS)["ok"]
+
+
+def test_role_code_t_masque_refuse_avant_demasquage():
+    faits = ["FG = ⟦f1⟧", "T(34701) = ⟦f2⟧"]
+    assert not R.roles_respectes("T(⟦f2⟧) = ⟦f2⟧.", faits)
+    assert R.roles_respectes("T(34701) = ⟦f2⟧.", faits)
+
+
+def test_repli_si_score_sans_code_de_filiere(monkeypatch):
+    """Réponse observée en test réel : valeur correcte mais filière remplacée par le score."""
+    from tawjih.agent.graphe import executer_agent
+    from tawjih.chat.faits import Profil
+
+    monkeypatch.setattr(llm, "dans_api", lambda: True)
+    monkeypatch.setattr(llm, "disponible", lambda: True)
+    monkeypatch.setattr(llm, "modele", lambda: None)
+    monkeypatch.setattr(R, "rediger_llm", lambda m, f: "L score dyalek f 166.00 huwa 166.00.")
+    notes = {"MG": 15, "M": 14, "SP": 15, "SVT": 17, "F": 13, "Ang": 15}
+    e = executer_agent("a7sebli score fil 34701 w najem nodkhel ?",
+                       Profil(section="sciences_experimentales", notes=notes))
+    assert e["reponse"].debug.source == "gabarit" and e["validation"]["ok"]
+    assert "34701" in e["reponse"].blocs[0].texte
+    assert any(b.type == "score" for b in e["reponse"].blocs)

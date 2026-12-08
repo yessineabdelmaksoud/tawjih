@@ -28,6 +28,7 @@ class Sujet:
     diplome: str | None
     hors_guide: bool
     interets: tuple[str, ...] = ()
+    chercher_specialites: bool = False
 
 
 @cache
@@ -35,7 +36,7 @@ def sujets() -> dict[str, Sujet]:
     brut = json.loads(FICHIER_SUJETS.read_text(encoding="utf-8"))["sujets"]
     return {
         s["cle"]: Sujet(s["cle"], s["libelle"], s.get("motif"), s.get("diplome"), s.get("hors_guide", False),
-                        tuple(s.get("interets", ())))
+                        tuple(s.get("interets", ())), s.get("chercher_specialites", False))
         for s in brut
     }
 
@@ -50,7 +51,7 @@ def filieres_par_sujet(cle: str) -> tuple[str, ...]:
     for f in catalogue().filieres.values():
         if s.diplome and diplome(f.nom) == s.diplome:
             codes.append(f.code)
-        elif s.motif and re.search(s.motif, intitule(f.nom)):
+        elif s.motif and re.search(s.motif, intitule(f.nom) + (" " + f.specialites if s.chercher_specialites else "")):
             codes.append(f.code)
     return tuple(sorted(codes))
 
@@ -98,7 +99,7 @@ ALIAS_SECTIONS: dict[str, tuple[str, ...]] = {
     # L'ordre compte : « bac sc info » avant « bac sc ».
     "sciences_informatique": (
         rf"bac {_SC} ?info(?:rmatique)?", r"bac info(?:rmatique)?", r"section info(?:rmatique)?",
-        r"sciences de l'informatique", r"computer science section", "باك اعلاميه", "باك علوم الاعلاميه",
+        r"sciences de l'informatique", r"computer science section", "باك اعلاميه", "باك علوم الاعلاميه", r"باك (?:انفورماتيك|انفرماتيك|انفو)",
     ),
     "economie_gestion": (
         r"(?:bac )?eco(?:nomie)?(?: et | |-)?gestion", r"bac eco(?:nomie|nomics)?",
@@ -147,6 +148,7 @@ SUJETS_MATIERES = {
 INDICE_LICENCE = re.compile(r"licen[cs]e|ijeza|ijaza|اجازه|degree|bachelor|major in|fac de")
 
 ALIAS_SUJETS: dict[str, tuple[str, ...]] = {
+    "comptabilite": (r"comptabilite", r"compta", r"accounting", "محاسبه"),
     "medecine": (r"medecine", r"medcine", r"medicine", r"medical school", r"med school", r"fac de med", r"med",
                  r"tob", r"tib", "طب", "كليه الطب"),
     "dentaire": (r"(?:medecine )?dentaire", r"dentist(?:e|ry)?", r"dental", "طب الاسنان"),
@@ -216,12 +218,13 @@ ALIAS_SUJETS: dict[str, tuple[str, ...]] = {
 ALIAS_INTERETS: dict[str, tuple[str, ...]] = {
     "tech": (r"coding", r"code", r"programm\w*", r"robots?", r"robotique", r"(?:fil|fl|f|in|el|the) ai", r"a\.i\.?", r"machine learning",
              r"intelligence artificielle",
-             r"tech", r"technolog\w*", r"computers?", r"data", r"ordinateurs?"),
+             r"tech", r"technolog\w*", r"computers?", r"data", r"ordinateurs?",
+             "برمجه", "حواسيب", "ذكاء اصطناعي", "روبوتات"),
     "science": (r"physics", r"science", r"space", r"espace", r"recherche", r"research", r"astronom\w*"),
     "sante": (r"sante", r"health", r"healthcare", r"medical", r"soigner", "صحه"),
-    "business": (r"business", r"numbers", r"chiffres", r"entrepreneur\w*", r"finance", r"argent", r"بزنس", "فينانس"),
+    "business": (r"business", r"comptabilite", r"compta", r"accounting", "محاسبه", r"numbers", r"chiffres", r"entrepreneur\w*", r"finance", r"argent", r"بزنس", "فينانس"),
     "creativite": (r"creati\w*", r"design", r"art", r"arts", r"dessin", r"drawing", r"innovation", r"building stuff",
-                   r"ecriture", r"writing", "كتابه", "رسم"),
+                   r"ecriture", r"writing", "كتابه", "رسم", "تصميم", "ديزاين"),
     "aider": (r"aider (?:les gens|les autres)", r"help(?:ing)? (?:people|others)", r"social", r"n3awen\w*", r"m3a (?:e)?nn?es", "نعاون"),
     "langues": (r"langues", r"languages", r"loughat", r"lougha", "لغات"),
     "sport": (r"sports?",),

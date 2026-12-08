@@ -12,12 +12,25 @@ def depuis_profil(profil) -> ProfilReco:
                       mobilite=getattr(profil, "mobilite", "peut_bouger"))
 
 
-def recommander(profil):
+def recommander(profil, ville: str | None = None, interets_requis: list[str] | None = None):
     """(bloc recommandations | None, étapes, textes, suggestions) pour le chat."""
     from tawjih.chat.blocs import ItemReco, Raison, Recommandations
     from tawjih.chat.gabarits import ETAPE, manquantes_fg
 
     items = evaluer(depuis_profil(profil))
+    if ville:
+        from tawjih.nlu.vocabulaire import VILLES
+
+        localite = VILLES.get(ville)
+        items = [i for i in items if localite and localite in (i.etablissement + " " + i.gouvernorat)]
+        if not items:
+            return (None, [ETAPE["chercher"]],
+                    [f"Je n’ai pas de proposition correspondant à ces critères à {ville}. Veux-tu élargir à une autre ville ?"], [])
+    if interets_requis:
+        items = [i for i in items if set(interets_requis) & set(i.alignement["interets_correspondants"])]
+        if not items:
+            return (None, [ETAPE["chercher"]],
+                    ["Aucune formation du domaine demandé n’est ouverte à ta section dans ce catalogue avec ces contraintes. Veux-tu élargir le domaine ?"], [])
     correspond = [i for i in items if i.categorie == "correspond"]
     choix = (correspond or [i for i in items if i.categorie in ("ambitieux", "explorer")])[:3]
     if not choix:

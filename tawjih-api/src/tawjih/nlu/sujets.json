@@ -478,6 +478,16 @@
     "tech",
     "science"
    ]
+  },
+  {
+   "cle": "comptabilite",
+   "libelle": "Comptabilité",
+   "motif": "محاسب",
+   "hors_guide": false,
+   "interets": [
+    "business"
+   ],
+   "chercher_specialites": true
   }
  ]
 }

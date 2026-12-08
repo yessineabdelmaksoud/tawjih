@@ -121,8 +121,11 @@ def sante() -> dict:
     cat = catalogue()
     from tawjih.chat.memoire import memoire
 
+    from tawjih import stt
+
     return {"statut": "ok", "filieres": len(cat.filieres), "annee_regles": _regles().annee,
-            "memoire": type(memoire()).__name__, "llm_dans_api": llm.dans_api()}
+            "memoire": type(memoire()).__name__, "llm_dans_api": llm.dans_api(),
+            "llm_disponible": llm.disponible(), "stt_disponible": stt.disponible()}
 
 
 @app.get("/api/regles")
@@ -382,5 +385,7 @@ def comprendre_message(req: RequeteComprendre) -> ReponseComprendre:
 
 
 from .routes_chat import routeur as _routeur_chat  # noqa: E402
+from .routes_audio import routeur as _routeur_audio  # noqa: E402
 
 app.include_router(_routeur_chat)
+app.include_router(_routeur_audio)

@@ -31,7 +31,7 @@ from . import outils as O
 
 MAX_ETAPES = 6
 DOCUMENTS = re.compile(
-    r"kifech nsajel|nsajjel|inscri|tasjil|تسجيل|calendrier|\bdates?\b|delai|deadline|mawe3id|مواعيد|"
+    r"اخر اجل|اخر موعد|كيفاش نسجل|نسجل|kifech nsajel|nsajjel|inscri|tasjil|تسجيل|calendrier|\bdates?\b|delai|deadline|mawe3id|مواعيد|"
     r"procedure|comment (?:faire|remplir)|fiche de choix|choix en ligne|tour (?:principal|1|2)|dawra|"
     r"bonus|ta9rib|تقريب|geographi|reorientation|quota|wathi9a|وثيقة|papiers|documents?\b|conditions? d'acces|"
     r"chroot|شروط|regle|9anoun", re.I)
@@ -161,6 +161,8 @@ def simple(e: Etat) -> Etat:
     from tawjih.chat.service import repondre
 
     c, x = e["c"], e["entrees"]
+    if c.intention == "comparaison" and not c.codes and len(x["codes"]) >= 2:
+        c = c.model_copy(update={"codes": list(x["codes"])[:3]})
     if c.intention in ("calcul_score", "question_admission", "info_filiere") and not c.codes and not c.sujets:
         # « w najem nodkhel ? » : la filière vient de l'état du dialogue (références, tours précédents)
         if x["codes"]:

@@ -26,6 +26,7 @@ import {AssistantMessage, SuggestedActions} from './AssistantMessage';
 import {LoadingState} from './etats';
 import {useEstMobile} from './shell';
 import {api} from '../services/api';
+import {VoiceInput} from './VoiceInput';
 
 // Astryx empile la zone de texte et le bouton d'envoi. On les met sur une
 // seule ligne, texte centré verticalement à côté du bouton.
@@ -117,14 +118,14 @@ function Accueil({onChoisir}: {onChoisir: (message: string) => void}) {
 function ModeLlm() {
   const [llm, setLlm] = useState<boolean | null>(null);
   useEffect(() => {
-    api.sante().then(s => setLlm(s.llm_dans_api)).catch(() => setLlm(null));
+    api.sante().then(s => setLlm(s.llm_dans_api && s.llm_disponible)).catch(() => setLlm(null));
   }, []);
   if (llm == null) return null;
   return (
     <Text type="supporting" color="secondary">
       {llm
         ? 'LLM externe activé (démonstration, profils fictifs) : les nombres de l’élève ne lui sont jamais envoyés.'
-        : 'LLM externe désactivé : réponses déterministes, aucun message ne quitte le serveur.'}
+        : 'Réponses déterministes ; le modèle de langage externe est inactif.'}
     </Text>
   );
 }
@@ -132,6 +133,7 @@ function ModeLlm() {
 export function ChatWorkspace() {
   const {active, enCours, envoyer} = useTawjih();
   const [brouillon, setBrouillon] = useState('');
+  const [audioOccupe, setAudioOccupe] = useState(false);
   const messages = active?.messages ?? [];
   const estOccupe = enCours != null;
   const enCoursIci = enCours != null && active != null && enCours.conversationId === active.id;
@@ -170,7 +172,7 @@ export function ChatWorkspace() {
   }, [nb, dernierId, dernierRole, enCoursIci]);
 
   const envoyerTexte = (texte: string) => {
-    if (estOccupe || !texte.trim()) return;
+    if (estOccupe || audioOccupe || !texte.trim()) return;
     envoyer(texte, {nouvelle: active == null});
     setBrouillon('');
   };
@@ -182,14 +184,17 @@ export function ChatWorkspace() {
         density="spacious"
         style={{flex: 1, minHeight: 0}}
         composer={
-          <VStack gap={1}>
+          <VStack gap={1} style={{backgroundColor: 'var(--color-background-body)'}}>
             <ChatComposer
               value={brouillon}
               onChange={setBrouillon}
               onSubmit={envoyerTexte}
+              isDisabled={estOccupe || audioOccupe}
               placeholder="Ekteb sou2alek…"
               input={<ChatComposerInput maxRows={6} />}
             />
+            <VoiceInput isDisabled={estOccupe} onBusyChange={setAudioOccupe}
+              onTexte={texte => setBrouillon(ancien => [ancien.trimEnd(), texte].filter(Boolean).join(' '))} />
             <ModeLlm />
           </VStack>
         }>

@@ -21,6 +21,7 @@ from .. import llm
 from . import politique
 from .modele import Comprehension, Intention, Interet, ProfilConnu, Section, SensNombre, Tour
 from .vocabulaire import VILLES, sujets
+from .nombres import convertir
 
 Matiere = Literal["MG", "M", "SP", "SVT", "F", "Ang", "A", "PH", "HG", "Ec", "Ge", "TE", "Algo", "STI", "Info",
                   "SB", "SpSport", "EP", "All", "IT", "Esp"]
@@ -47,7 +48,7 @@ def masquer(texte: str) -> tuple[str, dict[str, float]]:
         valeurs[ref] = float(brut.replace(",", "."))
         return f"⟦{ref}⟧"
 
-    return NOMBRE.sub(remplacer, texte), valeurs
+    return NOMBRE.sub(remplacer, convertir(texte)), valeurs
 
 
 class NoteCitee(BaseModel):
@@ -83,7 +84,7 @@ Les nombres de l'élève sont remplacés par des renvois ⟦n1⟧, ⟦n2⟧… T
 2. comparaison : hésite entre deux options nommées ou plus (« X wala Y », « X ou Y », « lequel choisir »).
 3. calcul_score : veut qu'on calcule son score pour une filière.
 4. question_admission : demande s'il peut entrer quelque part, ses chances, si son score « passe ».
-5. recommandations : demande quoi étudier, sans filière précise ou en donnant ses goûts, contraintes ou refus.
+5. recommandations : demande quoi étudier, sans filière précise ou en donnant ses goûts, contraintes ou refus. « باك انفورماتيك و سكور متاعي ⟦n1⟧ شنوا نجم نلقاه » est une recherche de voie : recommandations, section=sciences_informatique, sujets=[], interets=[], nombre=n1. Annoncer un score ne demande pas de le calculer. Réserver question_admission à une formation/institution visée ; ne pas la déduire de la seule section du bac.
 6. explorer : veut une liste de filières (par ville, par domaine large).
 7. decouverte : ne sait pas ce qu'il aime et veut de l'aide pour le trouver.
 8. info_filiere : informations sur une filière, une école ou un domaine précis (contenu, durée, débouchés, « behya ? », bon choix ?).
@@ -94,13 +95,13 @@ Les nombres de l'élève sont remplacés par des renvois ⟦n1⟧, ⟦n2⟧… T
 - notes : MG = moyenne générale ; M maths, SP physique, SVT, F français, Ang anglais, A arabe, PH philo, HG histoire-géo, Ec économie, Ge gestion, TE technologie, Algo, STI, Info. Une moyenne de trimestre n'est pas la MG.
 - nombre : renvoi d'un FG ou d'un score (pas une note sur 20, pas le seuil d'une autre année). sens_nombre = fg si l'élève dit FG, score s'il dit score, inconnu sinon.
 - sujets : clés de la liste permise, dans l'ordre du message ; une matière n'est un sujet que si l'élève veut en faire une licence.
-- interets : seulement ce que l'élève dit aimer.
+- interets : seulement ce que l'élève dit aimer. Sa section ne constitue pas un intérêt. Distinguer son parcours de sa cible : « I am studying mathematics; I would like to study computer science » vise informatique, pas maths. Ne propose jamais des sujets que l'élève n'a pas demandés. Le profil_connu sert à comprendre les relances, pas à inventer des informations dans CE message.
 - ville : une ville citée pour étudier ; « tounes » / « Tunisie » est le pays, pas Tunis."""
 
 
 def _contenu(message: str, historique: list[Tour]) -> tuple[str, dict[str, float]]:
     masque, valeurs = masquer(message)
-    tours = "".join(f"<tour role=\"{t.role}\">{NOMBRE.sub('⟦·⟧', t.texte)}</tour>\n" for t in historique[-4:])
+    tours = "".join(f"<tour role=\"{t.role}\">{NOMBRE.sub('⟦·⟧', convertir(t.texte))}</tour>\n" for t in historique[-4:])
     contexte = f"<historique>\n{tours}</historique>\n" if tours else ""
     return f"{contexte}<message>{masque}</message>", valeurs
 
@@ -117,6 +118,8 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
 
     notes = {n.matiere: valeurs[n.renvoi] for n in x.notes if n.renvoi in valeurs and 0 <= valeurs[n.renvoi] <= 20}
     nombre = valeurs.get(x.nombre) if x.nombre else None
+    if nombre is not None and not 40 <= nombre <= 240:
+        nombre = None
     sens = x.sens_nombre if nombre is not None else None
     codes = [c for c in dict.fromkeys(x.codes) if re.fullmatch(r"\d{5}", c) and c in message]
     sujets_x = list(dict.fromkeys(x.sujets))

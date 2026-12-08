@@ -294,7 +294,10 @@ async function appeler<T>(chemin: string, init?: RequestInit): Promise<T> {
   try {
     r = await fetch(`${BASE}${chemin}`, {
       ...init,
-      headers: {'Content-Type': 'application/json', ...init?.headers},
+      headers: {
+        ...(init?.body instanceof FormData ? {} : {'Content-Type': 'application/json'}),
+        ...init?.headers,
+      },
     });
   } catch {
     throw new ErreurApi(0, 'reseau', 'Le serveur Tawjih ne répond pas. Vérifie ta connexion, puis réessaie.');
@@ -324,7 +327,24 @@ export const api = {
   catalogue: () => appeler<CatalogueApi>('/api/catalogue'),
   regles: () => appeler<ReglesApi>('/api/regles'),
   /** État du service : mémoire utilisée et traitement par LLM externe (TAWJIH_LLM_DANS_API). */
-  sante: () => appeler<{statut: string; memoire: string; llm_dans_api: boolean}>('/api/sante'),
+  sante: (signal?: AbortSignal) => appeler<{
+    statut: string; memoire: string; llm_dans_api: boolean; llm_disponible: boolean; stt_disponible: boolean;
+  }>('/api/sante', {signal}),
+  transcrire: async (audio: Blob, signal?: AbortSignal) => {
+    signal?.throwIfAborted();
+    let contenu: ArrayBuffer;
+    try {
+      // Détacher l’envoi du fichier disque choisi dans le navigateur : certains
+      // navigateurs intégrés échouent à transmettre un File directement.
+      contenu = await audio.arrayBuffer();
+    } catch {
+      throw new ErreurApi(0, 'audio_illisible', 'Le fichier WAV n’a pas pu être lu. Sélectionne-le à nouveau.');
+    }
+    signal?.throwIfAborted();
+    const corps = new FormData();
+    corps.append('file', new Blob([contenu], {type: 'audio/wav'}), 'enregistrement.wav');
+    return appeler<{text: string}>('/api/transcriptions', {method: 'POST', body: corps, signal});
+  },
   score: (code: string, section: SectionApi, notes: Notes, signal?: AbortSignal) =>
     post<ScoreApi>('/api/score', {code, section, notes}, signal),
   scores: (section: SectionApi, notes: Notes, codes?: string[], signal?: AbortSignal) =>

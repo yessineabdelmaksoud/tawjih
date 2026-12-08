@@ -26,6 +26,42 @@ Les données viennent de `../tawjih-data/data` (ou du dossier indiqué par `TAWJ
 (723 filières identiques, mêmes tests).
 Origines CORS autorisées : `TAWJIH_ORIGINES` (par défaut `http://localhost:5173`, le front).
 
+## Qwen personnalisé et saisie vocale OmniASR
+
+La configuration reste dans `tawjih-api/.env`, ignoré par Git. Renseigner `LLM_API_KEY` et `STT_API_KEY`
+avec les jetons Bearer (sans le préfixe `Bearer`), puis redémarrer l'API. Aucun secret n'est envoyé au navigateur.
+
+```dotenv
+LLM_API_BASE=https://lambda-way.deslabcloud.com
+LLM_API_KEY=
+LLM_MODEL=Qwen/Qwen3.5-122B-A10B-GPTQ-Int4
+STT_API_URL=https://lambda-way.deslabcloud.com/omniasr/transcriptions
+STT_API_KEY=
+STT_MODEL=omniasr
+STT_LANGUAGE=ar
+```
+
+Le modèle personnalisé passe par la passerelle LiteLLM existante, avec les mêmes schémas, masquages et
+validateurs. `TAWJIH_LLM_MODELE`, s'il est renseigné, reste prioritaire. Pour activer le LLM en démonstration :
+`TAWJIH_LLM_DANS_API=1`, `TAWJIH_DEMO_FICTIF=1`, `TAWJIH_MEMOIRE=ram`. Les profils de cette démo sont fictifs et
+ne persistent pas au redémarrage. Les règles existantes de validation du fournisseur restent applicables aux
+vrais élèves. Un délai de 120 secondes peut être configuré avec `TAWJIH_LLM_DELAI=120`.
+
+Dans le chat, **Dicter** enregistre jusqu'à 60 secondes, convertit l'audio en WAV PCM 16 bits mono et appelle
+`POST /api/transcriptions`. **Importer un WAV** accepte aussi un fichier existant (PCM 16 bits, 60 secondes,
+10 Mo maximum). Le backend transmet le fichier au service OmniASR avec `model_name` et `language`, attend au
+maximum 120 secondes et renvoie `{ "text": "…" }`. Les réponses amont `{ "text": "…" }` et
+`{ "transcription": "…" }` sont acceptées. L'audio n'est pas enregistré. Le texte est ajouté au brouillon :
+l'élève peut le corriger avant d'appuyer sur **Envoyer**. Les contrôles vocaux restent désactivés sans clé STT.
+
+`GET /api/sante` expose uniquement les disponibilités `llm_disponible` et `stt_disponible`, sans les secrets.
+
+```bash
+uv sync --extra cascade --extra llm --extra postgres
+# Démarrage qui respecte les choix du .env (scripts/demo.sh force le mode déterministe) :
+.venv/bin/python -m uvicorn tawjih.api.app:app --host 127.0.0.1 --port 8000
+```
+
 ## Routes
 
 | Méthode | Route | Rôle |
@@ -63,13 +99,16 @@ Erreurs structurées (`{erreur, message, details}`), pour que l'assistant sache 
 message ─► NLU v5 (voie rapide ; voie LLM seulement si TAWJIH_LLM_DANS_API=1)
         ─► notes validées contre la section ─► faits enregistrés (contradiction → carte de confirmation)
         ─► le message répond à la carte en attente ? ─► reprise de la demande en attente
+        ─► conseil général : clarifier FG/T → section connue → intérêts → propositions motivées
         ─► sinon graphe LangGraph : lire → maj_etat → router ─┬─ simple : gabarit déterministe (une demande)
                                                              └─ planifier → outils → vérifier → rédiger → valider
 ```
 
 - **Une seule source de vérité** : les faits (profil) et les tours stockés. L'état du dialogue (sujets, filières, ville
   en cours) est recalculé à chaque tour par la NLU v5 ; `attente` ne garde que la carte posée et, pour une demande
-  composée, le message d'origine à reprendre.
+  composée, le message d'origine à reprendre. Le parcours de conseil garde aussi dans le contexte de cette
+  conversation le nombre annoncé, son sens confirmé et la ville demandée ; il ne les transforme pas en notes
+  du profil. Les codes des cartes affichées sont résumés dans le tour assistant pour résoudre « la première ».
 - **Isolation** : une conversation n'est reprise que pour son élève ; sinon une nouvelle est créée.
 - **Outils servis** : calcul du score (moteur déterministe), seuils historiques, accès à la filière, comparaison,
   recommandation (P4), recherche documentaire avec citations (P5, pgvector + BGE, si l'extra `rag` est installé).
@@ -81,6 +120,50 @@ message ─► NLU v5 (voie rapide ; voie LLM seulement si TAWJIH_LLM_DANS_API=1
   entière quand l'élève répond (score et seuils, pas seulement la dernière intention).
 - **Rédaction** : gabarit déterministe par défaut. Avec `TAWJIH_LLM_DANS_API=1`, le LLM rédige à partir du dossier
   de faits (nombres masqués), le validateur vérifie, gabarit sinon.
+
+## Conseil guidé et nombres dictés
+
+`chat/conseil.py` accompagne une recherche générale de voie avant de lancer un calcul pour une filière.
+Exemple : « باك انفورماتيك و سكور متاعي مية و ثمانين شنوا نجم نلقاه » reconnaît la section informatique
+et le nombre 180. La section ne devient pas automatiquement un domaine souhaité. Le bot demande si le nombre
+est un FG ou un T ; après « FG », il demande les intérêts déjà manquants et propose au plus trois options du
+moteur existant, avec raisons et sources. Un T sans cible demande sa formation et son établissement, sans ouvrir
+tout le catalogue. « Je ne sais pas » permet d'explorer ses intérêts ; aucune admission n'est déduite du seul FG.
+
+La ville donnée dans une relance est conservée et filtrée sans substitution silencieuse par une autre ville.
+Les intérêts reconnus explicitement par les règles priment sur des intérêts supplémentaires inférés par le modèle.
+Les réponses fermées courtes à la question FG/T sont traitées localement sans appel externe.
+
+`nlu/nombres.py` reconnaît les cardinaux arabes/darja courants de 0 à 999 et certaines décimales dictées, avant
+extraction **et** masquage des nombres dans les messages et l'historique envoyés au LLM. Ce parseur limité ne
+constitue pas une reconnaissance générale de toutes les variantes de nombres parlés.
+
+Les consignes NLU distinguent le parcours scolaire de la formation visée. La rédaction demande une réponse
+à la question, les raisons documentées et une prochaine étape utile ; les faits manquants ne sont pas inventés.
+La disponibilité de la recherche documentaire reste indépendante de ces consignes.
+
+Régressions : `uv run pytest tests/test_conseil.py -q` (exemple darja, FG/T, choix et réponses tapées, intérêts,
+ville, références aux cartes, interruption de demande, masquage, soutien).
+
+## Régressions issues de conversations étudiantes
+
+`tests/test_personas.py` rejoue des problèmes observés sur des profils fictifs de bacheliers tunisiens :
+moyenne sur 20 confondue avec FG/T, correction d'un score, notes arabes mal associées, refus et préférences,
+comparaison des dernières cartes, ville conservée et conditions supplémentaires du catalogue.
+
+Les questions d'éligibilité et de durée utilisent le catalogue avant de demander des notes. Une condition
+publiée (par exemple un accès marqué « + ») reste visible ; la présence d'une offre ne garantit pas l'admission.
+La comptabilité est reconnue comme spécialisation des licences de gestion qui la mentionnent, sans créer
+un intitulé de diplôme absent du guide. Les préférences simples et les entrées numériques explicites peuvent
+être traitées localement ; le LLM reste disponible pour les messages qui nécessitent une compréhension plus
+large. Une indisponibilité documentaire n'autorise pas l'invention de modules, de dates ou de procédures.
+
+`chat/explications.py` fournit ces suivis factuels, l'explication d'absence de garantie, la reprise lorsque les
+notes ne sont pas disponibles et une méthode de choix quand l'élève demande comment décider.
+
+```bash
+uv run pytest tests/test_personas.py tests/test_conseil.py -q
+```
 
 ## Structure
 

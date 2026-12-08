@@ -230,6 +230,10 @@ def score(intention: str, sujet: SujetVise | None, p: Params, profil: Profil) ->
         return clarif("type_nombre", intention, p)
     if profil.section is None:
         return clarif("section", intention, p)
+    if candidates and not any(profil.section in f.offres for f in candidates):
+        nom = sujet.libelle if sujet and sujet.libelle else intitule(candidates[0])
+        return Reponse(blocs=[Texte(texte=f"D’après le guide 2026, aucune des formations « {nom} » demandées n’est ouverte à la section {SECTIONS[profil.section]}. Le score ne change pas cette condition d’accès.")],
+                       suggestions=["Chnowa najm na9ra ?"], sources=[source_filiere(f) for f in candidates])
     if len(candidates) != 1:
         return clarif("filiere", intention, Params(codes=[f.code for f in candidates], sujets=p.sujets,
                                                    score_indique=p.score_indique, nombre=p.nombre))
