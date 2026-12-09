@@ -70,8 +70,9 @@ function Accueil({onChoisir}: {onChoisir: (message: string) => void}) {
           Aaslema{prenom ? ` ${prenom}` : ''}! 👋 Nlawjou 3la el orientation elli tnesbek.
         </Heading>
         <Text size={estMobile ? 'base' : 'lg'} color="secondary">
-          Pose ta question en darja, en français ou en arabe. Je t’explique les filières, je
-          calcule ton score et je le compare aux années passées.
+          On part de ta section et de ce que tu aimes, on précise les parcours et les villes,
+          puis on compare les établissements et tes scores. Réponds en darja, français ou arabe,
+          à l’écrit ou au micro.
         </Text>
       </VStack>
       <Grid columns={{minWidth: 260}} gap={estMobile ? 2 : 3}>

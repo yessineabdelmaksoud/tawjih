@@ -149,6 +149,11 @@ def _reprendre_clarif(mem: Memoire, eleve: str, attente: dict, rep: RepClarif,
     """Réponse à une carte de clarification : on complète le profil et on reprend l'intention en attente."""
     mode, suite, codes = attente["mode"], attente["suite"], attente.get("codes") or []
     v = rep.valeur
+    if suite == "orientation" and mode in ("parcours", "villes"):
+        autorises = {o["valeur"] for o in attente.get("options", [])}
+        if not isinstance(v, list) or any(not isinstance(k, str) or k not in autorises for k in v):
+            return Reponse(blocs=[Texte(texte="Choisis une option proposée, ou écris ta préférence."),
+                                 Clarif(**{k: val for k, val in attente.items() if k not in ("message", "historique")})])
     p = Params(codes=codes, score_indique=attente.get("scoreIndique"))
     orientation = suite == "orientation"
     if mode == "type_nombre" and orientation:
@@ -214,6 +219,11 @@ def _repond_a_l_attente(c: Comprehension, attente: dict, message: str = "") -> R
     import re
 
     t = normaliser(message).strip(" .!?؟")
+    from .parcours import lire_choix
+
+    guide = lire_choix(message, attente)
+    if guide is not None:
+        return RepClarif(bloc_id=attente["id"], valeur=guide)
     if mode == "type_nombre" and (c.sujets or c.codes):
         return None  # une nouvelle demande précise n’est pas une réponse à l’ancienne carte
     if mode == "type_nombre" and len(t.split()) <= 8 and c.nombre is None:
@@ -313,12 +323,17 @@ def tour(req: RequeteChat, mem: Memoire | None = None, comprendre=None) -> Repon
             r"(?:fg|score t|سكور t|c'est (?:le )?fg|it is (?:my )?fg|je ne sais pas|i don.t know|ما نعرفش|مانعرفش)[ .!?؟]*",
             normaliser(message)))
         t_normalise = normaliser(message)
+        from . import parcours
+
+        guide = parcours.lire_choix(message, attente)
         # Réponses fermées et questions factuelles explicites : le catalogue suffit,
         # sans attendre le fournisseur de langage pour relire « la première » ou un délai.
         from tawjih.nlu.comprendre import CALCUL, RECOMMANDATION
 
         suivi_factuel = bool(re.search(r"tadh?men|garanti|guarantee|تضمن|مفتوح[ه]?|اخر اجل|اخر موعد|كيفاش نسجل|شنو.*نعمل.*نختار|comment (?:faire pour )?choisir", t_normalise))
-        suivi_factuel = suivi_factuel and not CALCUL.search(t_normalise) and not RECOMMANDATION.search(t_normalise)
+        suivi_factuel = (suivi_factuel or guide is not None or parcours.demande_details(message, attente)) and not CALCUL.search(t_normalise) and not RECOMMANDATION.search(t_normalise)
+        suivi_factuel = suivi_factuel or bool(re.search(
+            r"changer les villes|change cities|نبدل المدن|revoir les parcours|review study paths|نشوف مسارات اخري", t_normalise))
         if contexte.get("montrees") and re.search(r"شنو.*نعمل.*نختار|comment (?:faire pour )?choisir", t_normalise):
             suivi_factuel = True
         lecture_interets = None
@@ -346,6 +361,26 @@ def tour(req: RequeteChat, mem: Memoire | None = None, comprendre=None) -> Repon
         if lecture_interets and comprendre is None and c.intention != "detresse" and not c.alerte_detresse:
             c = c.model_copy(update={"interets": lecture_interets.interets, "intention": "recommandations",
                                      "intentions": ["recommandations"]})
+        orientation = contexte.get("orientation")
+        if orientation is not None and c.intention != "detresse" and not c.alerte_detresse:
+            from tawjih.agent.graphe import _besoin_documents
+
+            documents = _besoin_documents(message)
+            precise = documents or c.intention in ("info_filiere", "calcul_score", "question_admission", "comparaison")
+            if not precise or guide is not None:
+                parcours.actualiser(orientation, c, message)
+            # Une préférence de lieu ou un changement d'étape ne relance pas un catalogue générique.
+            changement = re.search(r"changer les villes|change cities|نبدل المدن", t_normalise)
+            autre_parcours = re.search(r"revoir les parcours|review study paths|نشوف مسارات اخري", t_normalise)
+            if changement:
+                orientation["villes_confirmees"] = False
+            if autre_parcours:
+                orientation.pop("parcours_confirmes", None)
+                orientation.pop("parcours", None)
+            ville_seule = (not precise and not c.sujets and parcours.villes_dites(message)
+                           and len(t_normalise.split()) <= 12)
+            if not c.codes and not documents and not CALCUL.search(t_normalise) and (changement or autre_parcours or ville_seule):
+                c = c.model_copy(update={"intention": "recommandations", "intentions": ["recommandations"]})
         c, refusees = _notes_de_section(c, profil)
         tour_id = mem.ajouter_tour(conv.id, "eleve", message, c.intention)
         demandes = F.enregistrer(mem, eleve, c, tour_id)
@@ -361,8 +396,6 @@ def tour(req: RequeteChat, mem: Memoire | None = None, comprendre=None) -> Repon
         elif repris:  # réponse tapée à une carte (« sc exp ») : même suite que par la carte
             if attente.get("suite") == "orientation":
                 orientation = contexte.setdefault("orientation", {})
-                if c.ville:
-                    orientation["ville"] = c.ville
                 if attente["mode"] == "type_nombre" and c.nombre is not None:
                     orientation["nombre"] = c.nombre
             r = _reprendre_clarif(mem, eleve, attente, rep, contexte)

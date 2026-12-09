@@ -96,7 +96,7 @@ export const STATUT_INFO: Record<StatutFait, {label: string; explication: string
 export const ACTIONS_ACCUEIL = [
   {
     titre: 'Chnowa najm na9ra?',
-    description: 'Des filières qui collent à ta section et à tes goûts.',
+    description: 'Tes intérêts, les parcours et les villes, puis une sélection d’établissements.',
     message: 'Chnowa najm na9ra ?',
     icone: 'reco',
   },

@@ -127,8 +127,8 @@ def rapide(message: str, historique: list[Tour] | None = None, profil: ProfilCon
     return _finir(_base(message, historique, profil), message, historique, profil)
 
 
-def trivial(c: Comprehension, message: str) -> bool:
-    """Messages pour lesquels le LLM n'apporte rien : salutation courte, détresse vue par le lexique."""
+def trivial(c: Comprehension, message: str, profil: ProfilConnu | None = None) -> bool:
+    """Messages dont les règles et le profil connu suffisent à interpréter les champs."""
     t = normaliser(message)
     if c.intention == "detresse" and c.source == "regles":
         return True
@@ -147,7 +147,7 @@ def trivial(c: Comprehension, message: str) -> bool:
         if not _besoin_documents(message) and len(c.codes) == 1 and c.nombre is not None and c.sens_nombre == "score":
             return True
         if not _besoin_documents(message) and (c.intention == "decouverte" or (
-                c.intention == "recommandations" and c.section and (c.interets or c.nombre is not None or c.preferences))):
+                c.intention == "recommandations" and (c.section or (profil and profil.section)) and (c.interets or c.nombre is not None or c.preferences))):
             return True  # profil explicite et demande générale : les règles ont les champs nécessaires
     if c.intention == "recommandations" and c.source == "regles" and c.preferences and not INFO.search(t):
         return True  # un goût explicite sans question ne nécessite pas un appel distant
@@ -326,7 +326,7 @@ def comprendre(message: str, historique: list[Tour] | None = None, profil: Profi
                avec_llm: bool = True) -> Comprehension:
     historique, profil = historique or [], profil or ProfilConnu()
     base = _base(message, historique, profil)
-    if avec_llm and llm.disponible() and not trivial(base, message):
+    if avec_llm and llm.disponible() and not trivial(base, message, profil):
         x = _avec_llm(base, message, historique, profil)
         if x is not None:
             # Filet détresse : l'alerte de la voie rapide reste levée.

@@ -55,7 +55,7 @@ export function Eligibilite({f}: {f: Filiere}) {
  * Les faits d'une carte, sans icônes : établissement (arabe, RTL), puis
  * code · université · (diplôme ·) durée. Rien qui ne soit dans le guide.
  */
-export function MetaProgramme({f, avecDiplome = false}: {f: Filiere; avecDiplome?: boolean}) {
+export function MetaProgramme({f, avecDiplome = false, masquerEtablissement = false}: {f: Filiere; avecDiplome?: boolean; masquerEtablissement?: boolean}) {
   const faits = [
     `Code ${f.code}`,
     f.universiteFr,
@@ -63,7 +63,7 @@ export function MetaProgramme({f, avecDiplome = false}: {f: Filiere; avecDiplome
   ].filter(Boolean);
   return (
     <VStack gap={0.5}>
-      <TexteArabe color="secondary">{f.etablissement}</TexteArabe>
+      {!masquerEtablissement ? <TexteArabe color="secondary">{f.etablissement}</TexteArabe> : null}
       <Text color="secondary">{faits.join(' · ')}</Text>
     </VStack>
   );

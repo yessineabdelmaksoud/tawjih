@@ -50,8 +50,8 @@ function BlocVue({bloc, messageId}: {bloc: Bloc; messageId: string}) {
     case 'recommandations':
       return (
         <VStack gap={4}>
-          {(bloc.items.length ? bloc.items : bloc.codes.map(code => ({code, raisons: [], ecarts: []}))).map(it => (
-            <RecommendationCard key={it.code} r={it} isCompact />
+          {(bloc.items.length ? bloc.items : bloc.codes.map(code => ({code, raisons: [], ecarts: []}))).map((it, index) => (
+            <RecommendationCard key={it.code} r={it} isCompact rang={index + 1} />
           ))}
         </VStack>
       );

@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ClarifMode = Literal["type_nombre", "section", "filiere", "notes", "interets"]
+ClarifMode = Literal["type_nombre", "section", "filiere", "notes", "interets", "parcours", "villes"]
 
 
 class _B(BaseModel):
@@ -42,6 +42,12 @@ class Seuils(_B):
     origine: Literal["eleve", "calcule"] = "eleve"  # T donné par l'élève, ou calculé par le moteur de score
 
 
+class Choix(_B):
+    valeur: str
+    label: str
+    description: str = ""
+
+
 class Clarif(_B):
     type: Literal["clarif"] = "clarif"
     id: str
@@ -50,6 +56,12 @@ class Clarif(_B):
     codes: list[str] = Field(default_factory=list)
     nombre: float | None = None
     scoreIndique: float | None = None
+    options: list[Choix] = Field(default_factory=list)
+    titre: str | None = None
+    etape: str | None = None
+    resume: list[str] = Field(default_factory=list)
+    validerLabel: str | None = None
+    passerLabel: str | None = None
     reponse: str | None = None
 
 

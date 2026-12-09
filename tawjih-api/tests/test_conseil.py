@@ -48,6 +48,15 @@ def envoyer(mem, message=None, precedente=None, valeur=None):
                 comprendre=lambda m, h, p: v5.comprendre(m, h, p, avec_llm=False))
 
 
+def terminer(mem, r):
+    for _ in range(2):
+        q = next((b for b in r.blocs if b.type == "clarif"), None)
+        if not q or q.mode not in ("parcours", "villes"):
+            break
+        r = envoyer(mem, precedente=r, valeur=[])
+    return r
+
+
 def question(r):
     return next(b for b in r.blocs if b.type == "clarif")
 
@@ -71,6 +80,7 @@ def test_fg_puis_interets_conserve_le_contexte_et_propose_trois_options(tape):
     assert question(r).mode == "interets"
     assert r.profil.section == "sciences_informatique" and r.profil.notes == {}
     r = envoyer(mem, "نحب البرمجة" if tape else None, r, valeur=None if tape else ["tech"])
+    r = terminer(mem, r)
     bloc = next(b for b in r.blocs if b.type == "recommandations")
     assert 1 <= len(bloc.codes) <= 3
     assert r.contexte["orientation"]["sens"] == "fg"
@@ -100,6 +110,7 @@ def test_je_ne_sais_pas_ne_boucle_pas_sur_fg_et_aide_a_decouvrir():
     assert not any(b.type in ("clarif", "programme", "recommandations", "action") for b in r.blocs)
     assert len(r.suggestions) == 3
     r = envoyer(mem, r.suggestions[0], r)
+    r = terminer(mem, r)
     assert any(b.type == "recommandations" for b in r.blocs)
 
 
@@ -197,6 +208,7 @@ def test_ville_donnee_avec_les_interets_et_reference_a_la_premiere_carte():
     r = envoyer(mem, EXEMPLE)
     r = envoyer(mem, "FG", r)
     r = envoyer(mem, "نحب البرمجة و نحب نقرا في سوسة", r)
+    r = terminer(mem, r)
     bloc = next(b for b in r.blocs if b.type == "recommandations")
     assert r.contexte["orientation"]["ville"] == "Sousse"
     for code in bloc.codes:

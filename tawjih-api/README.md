@@ -126,7 +126,7 @@ message ─► NLU v5 (voie rapide ; voie LLM seulement si TAWJIH_LLM_DANS_API=1
 `chat/conseil.py` accompagne une recherche générale de voie avant de lancer un calcul pour une filière.
 Exemple : « باك انفورماتيك و سكور متاعي مية و ثمانين شنوا نجم نلقاه » reconnaît la section informatique
 et le nombre 180. La section ne devient pas automatiquement un domaine souhaité. Le bot demande si le nombre
-est un FG ou un T ; après « FG », il demande les intérêts déjà manquants et propose au plus trois options du
+est un FG ou un T ; après « FG », il demande les intérêts manquants, précise les parcours et les villes, puis propose au plus trois options du
 moteur existant, avec raisons et sources. Un T sans cible demande sa formation et son établissement, sans ouvrir
 tout le catalogue. « Je ne sais pas » permet d'explorer ses intérêts ; aucune admission n'est déduite du seul FG.
 
@@ -144,6 +144,28 @@ La disponibilité de la recherche documentaire reste indépendante de ces consig
 
 Régressions : `uv run pytest tests/test_conseil.py -q` (exemple darja, FG/T, choix et réponses tapées, intérêts,
 ville, références aux cartes, interruption de demande, masquage, soutien).
+
+## Choix progressifs des parcours et des établissements
+
+Le conseil suit maintenant les intérêts → les parcours → les villes → les établissements.
+`chat/parcours.py` regroupe les offres ouvertes à la section par intitulé officiel, avec des exemples de
+spécialités du catalogue (variables selon l’établissement). Ces pistes sont des aides au choix, sans création
+de diplôme ou de programme de cours. Les réponses libres et les cartes permettent de choisir plusieurs
+parcours et plusieurs villes, de ne pas préciser de lieu, ou de revenir sur un choix. Une ville déjà fournie
+n’est pas redemandée ; la localisation de l’établissement est utilisée, pas celle de son université de tutelle.
+
+La sélection finale respecte ces filtres, les refus et l’ouverture à la section, et propose jusqu’à trois
+établissements distincts. Quand les notes permettent de calculer T, les offres dépassant au moins un seuil
+historique passent avant celles sous tous les seuils connus. Sans notes suffisantes, le classement reste un
+classement d’intérêts, sans diagnostic d’admission ; un FG annoncé seul n’est pas appliqué aux seuils.
+Les conditions particulières publiées sont affichées. Aucune offre compatible : les contraintes restent
+visibles et l’élève peut changer les villes ou revoir les parcours, sans substitution silencieuse.
+
+Le contrat `Clarif` ajoute `parcours` et `villes`, les options, leurs descriptions et le résumé des choix.
+Le frontend propose une sélection multiple et une recherche de villes, puis affiche les établissements en
+premier dans les recommandations du chat. Les suivis explicites ne dépendent pas d’un appel au LLM.
+
+Vérification : `uv run pytest tests/test_parcours.py -q`.
 
 ## Régressions issues de conversations étudiantes
 

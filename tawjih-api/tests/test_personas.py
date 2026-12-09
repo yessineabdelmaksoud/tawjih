@@ -19,7 +19,20 @@ class Etudiant:
             req.update(eleve_id=self.last.eleve_id, conversation_id=self.last.conversation_id)
         self.last = tour(RequeteChat(**req), self.mem,
                          comprendre=lambda m, h, p: v5.comprendre(m, h, p, avec_llm=False))
-        return self.last
+        return self.terminer(self.last)
+
+    def terminer(self, r):
+        # Ces scénarios de suivi gardent toutes les pistes et villes ; les choix
+        # guidés eux-mêmes sont couverts séparément dans test_parcours.py.
+        from tawjih.chat.service import RepClarif
+        for _ in range(2):
+            q = next((b for b in r.blocs if b.type == 'clarif'), None)
+            if not q or q.mode not in ('parcours', 'villes'):
+                break
+            r = tour(RequeteChat(eleve_id=r.eleve_id, conversation_id=r.conversation_id,
+                     clarification=RepClarif(bloc_id=q.id, valeur=[])), self.mem)
+        self.last = r
+        return r
 
 
 def texte(r):
@@ -177,6 +190,7 @@ def test_reponse_par_carte_conserve_les_options_pour_une_demande_de_methode():
     q=next(b for b in r.blocs if b.type=='clarif')
     r=tour(RequeteChat(eleve_id=r.eleve_id,conversation_id=r.conversation_id,
                       clarification=RepClarif(bloc_id=q.id,valeur=['tech'])),e.mem)
+    r=e.terminer(r)
     assert r.contexte['montrees']==next(b.codes for b in r.blocs if b.type=='recommandations')
 
 
@@ -223,6 +237,7 @@ def test_reponses_d_interets_et_methode_ne_font_pas_d_appel_distant(monkeypatch)
     monkeypatch.setattr(llm,'structure',interdit)
     r=tour(RequeteChat(message='نحب البرمجة وما نجمش نخرج من سوسة',eleve_id=r.eleve_id,
                       conversation_id=r.conversation_id),e.mem)
+    r=e.terminer(r)
     assert any(b.type=='recommandations' for b in r.blocs)
     r=tour(RequeteChat(message='شنوة تنصحني نعمل توة باش نختار؟',eleve_id=r.eleve_id,
                       conversation_id=r.conversation_id),e.mem)

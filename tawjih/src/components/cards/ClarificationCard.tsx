@@ -5,6 +5,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Button} from '@astryxdesign/core/Button';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
+import {TextInput} from '@astryxdesign/core/TextInput';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Typeahead, createStaticSource, type SearchableItem} from '@astryxdesign/core/Typeahead';
@@ -230,8 +231,17 @@ function ChoixFiliere({
 export function ClarificationCard({messageId, bloc}: {messageId: string; bloc: Clarif}) {
   const {repondreClarif, enCours, profil} = useTawjih();
   const [interets, setInterets] = useState<InteretId[]>([]);
+  const [choix, setChoix] = useState<string[]>([]);
+  const [recherche, setRecherche] = useState('');
+  const [tout, setTout] = useState(false);
+  const ar = /[\u0621-\u064a]/.test(bloc.titre ?? '');
+  const en = bloc.validerLabel?.startsWith('Continue with') ?? false;
+  const filtre = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+  const options = (bloc.options ?? []).filter(o => filtre(o.label + ' ' + o.valeur).includes(filtre(recherche)));
+  const visibles = recherche || tout || bloc.mode !== 'villes' ? options : options.slice(0, 8);
   const estOccupe = enCours != null;
-  const repondre = (v: string | number | InteretId[] | Record<string, number>, label: string) =>
+  const repondre = (v: string | number | string[] | Record<string, number>, label: string) =>
     repondreClarif(messageId, bloc.id, v, label);
 
   const question: Record<Clarif['mode'], string> = {
@@ -240,6 +250,8 @@ export function ClarificationCard({messageId, bloc}: {messageId: string; bloc: C
     notes: '9addech jebt fi kol matière ?',
     interets: 'Chnowa y3ajbek akther ?',
     filiere: 'Ama filière ?',
+    parcours: bloc.titre ?? 'Les parcours qui t’attirent',
+    villes: bloc.titre ?? 'Tes villes d’études',
   };
 
   const filieresProposees = useMemo(() => {
@@ -266,10 +278,54 @@ export function ClarificationCard({messageId, bloc}: {messageId: string; bloc: C
   return (
     <Card padding={5}>
       <VStack gap={4}>
+        {bloc.etape ? <Text type="supporting" color="secondary" dir="auto">{bloc.etape}</Text> : null}
+        {bloc.resume?.length ? <Text type="supporting" dir="auto">{bloc.resume.join(' · ')}</Text> : null}
         <HStack gap={2} vAlign="center">
           <Icon icon={I.Question} size="md" color="accent" />
           <Heading level={3}>{question[bloc.mode]}</Heading>
         </HStack>
+
+        {bloc.mode === 'parcours' || bloc.mode === 'villes' ? (
+          <VStack gap={3}>
+            {bloc.mode === 'villes' ? <TextInput type="search" hasClear
+              label={ar ? 'لوّج على مدينة' : en ? 'Find a city' : 'Chercher une ville'}
+              value={recherche} onChange={setRecherche} isDisabled={estOccupe} /> : null}
+            <Text type="supporting" color="secondary" dir="auto">
+              {ar ? 'اختار أكثر من واحد كان تحب، وتنجم تكتب إجابتك زادة.'
+                : en ? 'Choose one or several. You can also type your answer.'
+                : 'Choisis une ou plusieurs options. Tu peux aussi répondre dans le chat.'}
+            </Text>
+            <VStack gap={2}>
+              {visibles.map(o => <VStack key={o.valeur} gap={0.5}>
+                <HStack>
+                  <ToggleButton label={o.label} size="lg" isPressed={choix.includes(o.valeur)}
+                    isDisabled={estOccupe} onPressedChange={on => setChoix(l => on
+                      ? [...l, o.valeur] : l.filter(x => x !== o.valeur))}>
+                    <Text dir="auto">{o.label}</Text>
+                  </ToggleButton>
+                </HStack>
+                <Text type="supporting" color="secondary" dir="auto">{o.description}</Text>
+              </VStack>)}
+              {visibles.length === 0 ? <Text role="status" color="secondary">
+                {ar ? 'ما لقيتش مدينة بالاسم هذا.' : en ? 'No matching city.' : 'Aucune ville trouvée.'}
+              </Text> : null}
+            </VStack>
+            {options.length > visibles.length ? <HStack><Button variant="ghost"
+              label={ar ? 'المدن الكل' : en ? 'Show all cities' : 'Afficher toutes les villes'}
+              onClick={() => setTout(true)} /></HStack> : null}
+            {choix.length ? <Text type="supporting" role="status" dir="auto">
+              {(bloc.options ?? []).filter(o => choix.includes(o.valeur)).map(o => o.label).join(' · ')}
+            </Text> : null}
+            <HStack gap={2} wrap="wrap">
+              <Button variant="primary" size="lg" label={bloc.validerLabel ?? 'Continuer'}
+                isDisabled={estOccupe || choix.length === 0}
+                onClick={() => repondre(choix, (bloc.options ?? []).filter(o => choix.includes(o.valeur))
+                  .map(o => o.label).join(' · '))} />
+              <Button variant="ghost" size="lg" label={bloc.passerLabel ?? 'Garder toutes les options'}
+                isDisabled={estOccupe} onClick={() => repondre([], bloc.passerLabel ?? 'Toutes les options')} />
+            </HStack>
+          </VStack>
+        ) : null}
 
         {bloc.mode === 'type_nombre' ? (
           <>

@@ -116,6 +116,10 @@ def test_note_manquante_nommee():
 def test_recommandations_avec_raisons(mem):
     e, c = eleve_se()
     j = envoyer(message="n7eb informatique, chnowa tnasa7ni ?", eleve_id=e, conversation_id=c)
+    for _ in range(2):
+        q = next((b for b in j["blocs"] if b["type"] == "clarif"), None)
+        if q and q["mode"] in ("parcours", "villes"):
+            j = envoyer(eleve_id=e, conversation_id=c, clarification={"bloc_id":q["id"], "valeur":[]})
     reco = next(b for b in j["blocs"] if b["type"] == "recommandations")
     assert reco["codes"] and all(i["raisons"] for i in reco["items"])
     assert "informatique" in j["profil"]["sujets_aimes"]  # la préférence est enregistrée

@@ -11,7 +11,7 @@ from tawjih.moteur import catalogue, libelles
 from tawjih.nlu import Comprehension
 from tawjih.nlu.texte import normaliser
 
-from .blocs import Debug, Programme, Reponse, Texte
+from .blocs import Clarif, Debug, Programme, Reponse, Texte
 from .conseil import _texte, guider, langue
 from .faits import Profil
 from .gabarits import source_filiere
@@ -26,6 +26,19 @@ def directe(message: str, c: Comprehension, profil: Profil, contexte: dict, atte
     if c.intention == "detresse" or c.alerte_detresse:
         return None
     t, style = normaliser(message), _langue(message, contexte)
+    from .parcours import demande_details
+
+    if demande_details(message, attente):
+        options = attente.get("options") or []
+        intro = _texte(style,
+            "ما فماش مسار أحسن للناس الكل؛ نختاروا حسب شنوّة يشدّك. هاذم أمثلة اختصاصات يذكرها الدليل، وتتبدّل حسب المؤسسة. المواد المفصّلة يلزم نثبتوها في البرنامج الرسمي قبل القرار.",
+            "Il n’y a pas de meilleur parcours pour tout le monde. Voici les spécialités mentionnées dans le guide pour les pistes proposées ; elles varient selon l’établissement. Il faudra vérifier les modules et conditions de choix du parcours dans le programme officiel.",
+            "There is no single best path for everyone. Here are the catalogue specialisations for the suggested paths; they vary by institution. Check the official curriculum and specialisation selection rules before deciding.",
+            "Ma famech parcours a7sen lel nes el kol. Hedhom spécialités fil guide selon l’établissement. Les modules w chourout choix du parcours lezem nthabtouhom fil programme officiel.")
+        lignes = [o["label"] + " — " + o.get("description", "") for o in options[:3]]
+        return Reponse(blocs=[Texte(texte=intro), *[Texte(texte=l) for l in lignes],
+            Clarif(**{k:v for k,v in attente.items() if k not in ("message", "historique")})],
+            debug=Debug(intention="recommandations", source="regles"))
     if contexte.get("montrees") and re.search(r"شنو.*نعمل.*نختار|comment (?:faire pour )?choisir|how (?:do i |to )?choose", t):
         codes = contexte["montrees"][:2]
         return Reponse(blocs=[Texte(texte=_texte(style,

@@ -93,7 +93,7 @@ RECOMMANDATION = re.compile(
     r"ما (?:الخيارات|الاختيارات)|خيارات|بدا[يئ]ل|شنو[اه] تنصحني|"
     r"what (?:should|can) i (?:study|do|choose)|what do you (?:recommend|suggest)|recommend|"
     r"qu'?est[- ]ce que je peux faire|qu est ce que je peux faire|je peux faire quoi|que faire|"
-    r"tans7ouni|tansa7ni|tans7ni|chtans7ouni|tna9ss7ouni|تنصحوني|تنصحني|"
+    r"tans7ouni|tansa7ni|tans7ni|tnasa7ni|tnas7ni|chtans7ouni|tna9ss7ouni|تنصحوني|تنصحني|"
     r"is (?:engineering|it) for me|what fits me|path after|quelle voie|quoi choisir|chnoua n7ot|"
     r"what can i do|aidez[- ]moi a choisir|"
     r"suggest|propose[sz]?[- ]moi|propos(?:er|ez)|\boptions?\b|pour moi|for me|تقترحلي|تقترح|ta9tara7|t9tare7|"

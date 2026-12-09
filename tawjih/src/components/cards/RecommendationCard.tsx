@@ -124,11 +124,13 @@ export function RecommendationCard({
   r,
   poids,
   isCompact = false,
+  rang,
 }: {
   r: RecoVue;
   /** Poids des critères du classement, tels que le serveur les renvoie. */
   poids?: Record<string, number>;
   isCompact?: boolean;
+  rang?: number;
 }) {
   const {profil} = useTawjih();
   const scores = useScores();
@@ -151,13 +153,20 @@ export function RecommendationCard({
     <Card padding={isCompact || estMobile ? 4 : 5}>
       <VStack gap={isCompact ? 4 : 5}>
         <VStack gap={1}>
+          {rang ? <Text type="supporting" color="secondary">Établissement {rang}</Text> : null}
           <HStack gap={2} hAlign="between" vAlign="start" wrap="wrap">
             <StackItem size="fill">
-              <TitreProgramme code={f.code} nom={f.intitule} />
+              <TitreProgramme code={f.code} nom={isCompact ? f.etablissement : f.intitule} />
             </StackItem>
             {position ? <BadgePosition position={position} /> : null}
           </HStack>
-          <MetaProgramme f={f} />
+          {isCompact ? <Text dir="rtl" weight="medium">{f.intitule}</Text> : null}
+          <MetaProgramme f={f} masquerEtablissement={isCompact} />
+          {isCompact && !position ? <Text type="supporting" color="secondary">
+            {profil.section == null ? 'Section du bac à préciser' : !f.sections.includes(profil.section)
+              ? 'Non ouverte à ta section actuelle'
+              : `${f.restriction.trim() ? 'Conditions de candidature à vérifier' : 'Ouverte à ta section'} · Admission à évaluer avec tes notes`}
+          </Text> : null}
           {position ? (
             <HStack gap={1.5} vAlign="start">
               <Icon icon={I.Attention} size="sm" color="secondary" />

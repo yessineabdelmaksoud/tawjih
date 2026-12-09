@@ -13,7 +13,7 @@
 
 import type {Matiere, RefSource, Section} from './modele';
 
-export type ClarifMode = 'type_nombre' | 'section' | 'notes' | 'interets' | 'filiere';
+export type ClarifMode = 'type_nombre' | 'section' | 'notes' | 'interets' | 'filiere' | 'parcours' | 'villes';
 
 /** Raison d'une recommandation, liée au champ calculé qui la justifie. */
 export interface RaisonBloc {
@@ -55,6 +55,12 @@ export type Bloc =
       suite: string;
       codes: string[];
       nombre?: number | null;
+      options?: {valeur: string; label: string; description: string}[];
+      titre?: string | null;
+      etape?: string | null;
+      resume?: string[];
+      validerLabel?: string | null;
+      passerLabel?: string | null;
       /** Score T déjà confirmé comme tel par l'élève (à comparer, pas à recalculer). */
       scoreIndique?: number | null;
       /** Réponse de l'élève, ajoutée par le front une fois la carte répondue. */
